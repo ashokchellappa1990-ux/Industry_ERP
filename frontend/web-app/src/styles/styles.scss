@@ -1,0 +1,20 @@
+@use 'abstracts/tokens';
+
+@use 'bootstrap/scss/bootstrap' with (
+  $primary: tokens.$color-primary,
+  $font-family-sans-serif: tokens.$font-family-base,
+  $border-radius: tokens.$radius-md,
+  $border-radius-sm: tokens.$radius-sm,
+  $border-radius-lg: tokens.$radius-lg,
+  $enable-shadows: false,
+  $enable-negative-margins: true
+);
+
+@use 'themes/light';
+@use 'base/reset';
+@use 'base/typography';
+@use 'components/buttons';
+@use 'components/inputs';
+@use 'components/cards';
+@use 'components/alerts';
+@use 'components/auth-layout';

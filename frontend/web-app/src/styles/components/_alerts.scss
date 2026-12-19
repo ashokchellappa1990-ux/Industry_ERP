@@ -1,0 +1,14 @@
+.app-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-3) var(--app-spacing-4);
+  border-radius: var(--app-radius-md);
+  font-size: 0.875rem;
+}
+
+.app-alert--danger {
+  background-color: var(--app-color-danger-subtle);
+  color: var(--app-color-danger);
+  border: 1px solid var(--app-color-danger);
+}

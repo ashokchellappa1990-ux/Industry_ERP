@@ -1,0 +1,32 @@
+@use '../abstracts/tokens';
+
+:root {
+  --app-color-primary: #{tokens.$color-primary};
+  --app-color-primary-dark: #{tokens.$color-primary-dark};
+  --app-color-primary-subtle: #{tokens.$color-primary-subtle};
+
+  --app-color-text: #{tokens.$color-text};
+  --app-color-text-muted: #{tokens.$color-text-muted};
+  --app-color-border: #{tokens.$color-border};
+  --app-color-surface: #{tokens.$color-surface};
+  --app-color-surface-muted: #{tokens.$color-surface-muted};
+  --app-color-danger: #{tokens.$color-danger};
+  --app-color-danger-subtle: #{tokens.$color-danger-subtle};
+  --app-color-success: #{tokens.$color-success};
+
+  --app-radius-sm: #{tokens.$radius-sm};
+  --app-radius-md: #{tokens.$radius-md};
+  --app-radius-lg: #{tokens.$radius-lg};
+
+  --app-spacing-1: #{tokens.$spacing-1};
+  --app-spacing-2: #{tokens.$spacing-2};
+  --app-spacing-3: #{tokens.$spacing-3};
+  --app-spacing-4: #{tokens.$spacing-4};
+  --app-spacing-5: #{tokens.$spacing-5};
+  --app-spacing-6: #{tokens.$spacing-6};
+  --app-spacing-8: #{tokens.$spacing-8};
+
+  --app-shadow-card: #{tokens.$shadow-card};
+  --app-control-height: #{tokens.$control-height};
+  --app-transition-fast: #{tokens.$transition-fast};
+}

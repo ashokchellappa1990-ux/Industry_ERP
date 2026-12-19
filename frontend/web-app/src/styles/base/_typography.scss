@@ -1,0 +1,19 @@
+@use '../abstracts/tokens';
+
+body {
+  font-family: tokens.$font-family-base;
+  color: var(--app-color-text);
+  background-color: var(--app-color-surface-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  color: var(--app-color-text);
+}

@@ -1,0 +1,33 @@
+import { env, isProduction } from './environment.config';
+
+export const securityConfig = {
+  session: {
+    secret: env.SESSION_SECRET,
+    cookieName: env.SESSION_COOKIE_NAME,
+    maxAgeMs: env.SESSION_MAX_AGE_MS,
+    cookie: {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax' as const,
+      maxAge: env.SESSION_MAX_AGE_MS,
+    },
+  },
+  cookieSecret: env.COOKIE_SECRET,
+  cors: {
+    origin: env.FRONTEND_URL,
+    credentials: true,
+  },
+  loginRateLimit: {
+    windowMs: env.LOGIN_RATE_LIMIT_WINDOW_MS,
+    max: env.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
+  },
+  accountLockout: {
+    threshold: env.ACCOUNT_LOCKOUT_THRESHOLD,
+    durationMs: env.ACCOUNT_LOCKOUT_DURATION_MS,
+  },
+  argon2: {
+    memoryCost: 19_456,
+    timeCost: 2,
+    parallelism: 1,
+  },
+} as const;

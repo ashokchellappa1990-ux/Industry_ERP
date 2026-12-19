@@ -1,0 +1,78 @@
+@use '../abstracts/mixins';
+
+.app-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-2);
+  margin-bottom: var(--app-spacing-4);
+}
+
+.app-field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-color-text);
+}
+
+.app-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.app-input {
+  width: 100%;
+  height: var(--app-control-height);
+  padding-inline: var(--app-spacing-3);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-surface);
+  color: var(--app-color-text);
+  font-size: 0.9375rem;
+  transition: border-color var(--app-transition-fast), box-shadow var(--app-transition-fast);
+
+  @include mixins.focus-ring;
+
+  &:focus-visible {
+    border-color: var(--app-color-primary);
+  }
+
+  &.is-invalid {
+    border-color: var(--app-color-danger);
+  }
+}
+
+.app-input--with-trailing-action {
+  padding-right: 2.75rem;
+}
+
+.app-input__trailing-action {
+  position: absolute;
+  right: var(--app-spacing-1);
+  height: 2rem;
+  width: 2rem;
+  border: none;
+  background: transparent;
+  color: var(--app-color-text-muted);
+  border-radius: var(--app-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: var(--app-color-text);
+    background-color: var(--app-color-surface-muted);
+  }
+}
+
+.app-field__error {
+  font-size: 0.8125rem;
+  color: var(--app-color-danger);
+}
+
+.app-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+}

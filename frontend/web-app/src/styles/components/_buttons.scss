@@ -1,0 +1,57 @@
+@use '../abstracts/mixins';
+
+.app-btn {
+  height: var(--app-control-height);
+  padding-inline: var(--app-spacing-4);
+  border-radius: var(--app-radius-md);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-spacing-2);
+  transition: background-color var(--app-transition-fast), border-color var(--app-transition-fast),
+    opacity var(--app-transition-fast);
+  width: 100%;
+
+  @include mixins.focus-ring;
+
+  &:disabled,
+  &.is-loading {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.app-btn--primary {
+  background-color: var(--app-color-primary);
+  border-color: var(--app-color-primary);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background-color: var(--app-color-primary-dark);
+    border-color: var(--app-color-primary-dark);
+  }
+}
+
+.app-btn--secondary {
+  background-color: transparent;
+  border: 1px solid var(--app-color-border);
+  color: var(--app-color-text);
+
+  &:hover:not(:disabled) {
+    background-color: var(--app-color-surface-muted);
+  }
+}
+
+.app-btn__spinner {
+  width: 1rem;
+  height: 1rem;
+  animation: app-btn-spin 0.8s linear infinite;
+}
+
+@keyframes app-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

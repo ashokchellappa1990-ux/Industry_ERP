@@ -1,0 +1,11 @@
+process.env.NODE_ENV = 'test';
+process.env.PORT = '3999';
+process.env.DATABASE_HOST = process.env.DATABASE_HOST ?? 'localhost';
+process.env.DATABASE_PORT = process.env.DATABASE_PORT ?? '5432';
+process.env.DATABASE_NAME = process.env.DATABASE_NAME ?? 'erp_platform_test';
+process.env.DATABASE_USER = process.env.DATABASE_USER ?? 'erp_app';
+process.env.DATABASE_PASSWORD = process.env.DATABASE_PASSWORD ?? 'test_password';
+process.env.SESSION_SECRET = 'test-session-secret-please-change';
+process.env.COOKIE_SECRET = 'test-cookie-secret-please-change';
+process.env.FRONTEND_URL = 'http://localhost:4200';
+process.env.LOG_LEVEL = 'silent';

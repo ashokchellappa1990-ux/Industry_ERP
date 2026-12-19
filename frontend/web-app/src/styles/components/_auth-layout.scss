@@ -1,0 +1,76 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--app-spacing-4);
+  background-color: var(--app-color-surface-muted);
+}
+
+.login-page__card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--app-spacing-6) var(--app-spacing-5);
+}
+
+.login-page__brand {
+  text-align: center;
+  margin-bottom: var(--app-spacing-6);
+
+  h1 {
+    font-size: 1.5rem;
+    margin: 0 0 var(--app-spacing-1);
+  }
+}
+
+.login-page__tagline {
+  color: var(--app-color-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.login-page__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--app-spacing-5);
+}
+
+.login-page__link {
+  color: var(--app-color-primary);
+  font-size: 0.875rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.login-page__footer {
+  margin: var(--app-spacing-5) 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--app-color-text-muted);
+}
+
+.login-page__success h2 {
+  font-size: 1.125rem;
+  margin-bottom: var(--app-spacing-2);
+}
+
+.login-page__note {
+  color: var(--app-color-text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: var(--app-spacing-2);
+  }
+
+  .login-page__card {
+    max-width: 100%;
+    box-shadow: none;
+    border: none;
+  }
+}
