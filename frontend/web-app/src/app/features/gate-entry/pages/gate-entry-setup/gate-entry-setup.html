@@ -1,0 +1,437 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Gate Entry Setup'"
+    [description]="
+      isEditMode()
+        ? 'Update this gate entry\'s details. You can review everything before the changes are saved.'
+        : 'Record a vehicle at the gate. You can review everything before it\'s saved.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Operations' },
+      { label: 'Transport Operations' },
+      { label: 'Vehicle Gate Entry' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 4v16M20 4v16M4 10h16M9 4v6M4 15h5M15 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToGateEntryList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loadingEditDetail()) {
+    <app-loader size="small" label="Loading this gate entry's details…" />
+  }
+
+  <form
+    class="org-setup-page__form"
+    [class.org-setup-page__form--hidden]="loadingEditDetail()"
+    [formGroup]="form"
+    (ngSubmit)="openConfirmation()"
+    novalidate
+  >
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+
+    <div class="org-setup-layout">
+      <aside class="org-setup-summary-rail">
+        <section class="app-card org-setup-section">
+          <div class="org-setup-section__header org-setup-section__header--accent">
+            <div class="org-setup-section__title-group">
+              <span class="org-setup-section__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <rect x="5" y="6" width="14" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M8.5 11.5h7M8.5 15h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h2 class="org-setup-section__title">Entry Summary</h2>
+            </div>
+          </div>
+
+          <div class="org-setup-section__body">
+            <dl class="org-setup-confirm__list org-setup-field--full">
+              @for (item of summaryItems(); track item.label) {
+                <div class="org-setup-confirm__row" [class.org-setup-confirm__row--highlight]="item.highlight">
+                  <dt>{{ item.label }}</dt>
+                  <dd>{{ item.value }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        </section>
+      </aside>
+
+      <div class="org-setup-layout__content">
+        <section class="app-card org-setup-section">
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <span class="org-setup-section__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <h2 class="org-setup-section__title">Transport Details</h2>
+            </div>
+          </div>
+
+          <div class="org-setup-section__body">
+            <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+              <app-select
+                label="Vehicle"
+                hint="Active vehicles belonging to your organization."
+                formControlName="vehicleId"
+                [options]="vehicleOptions()"
+                [required]="true"
+                [leadingIcon]="true"
+                [trailingAction]="true"
+                [invalid]="!!vehicleIdError()"
+                [errorMessage]="vehicleIdError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+                <button
+                  trailing-action
+                  type="button"
+                  class="app-input__trailing-action app-input__trailing-action--add"
+                  title="Register a new vehicle"
+                  aria-label="Register a new vehicle"
+                  (click)="openVehicleQuickAdd()"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </app-select>
+
+              <app-select
+                label="Vehicle Type (optional)"
+                hint="Auto-fills from the selected vehicle's master record - adjust here if different."
+                formControlName="vehicleTypeId"
+                [options]="vehicleTypeOptions()"
+                [leadingIcon]="true"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+              </app-select>
+
+              <app-select
+                label="Transport Company (optional)"
+                hint="Auto-fills from the selected vehicle's master record - adjust here if different."
+                formControlName="transportCompanyId"
+                [options]="transportCompanyOptions()"
+                [leadingIcon]="true"
+                [trailingAction]="true"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+                <button
+                  trailing-action
+                  type="button"
+                  class="app-input__trailing-action app-input__trailing-action--add"
+                  title="Register a new transport company"
+                  aria-label="Register a new transport company"
+                  (click)="openTransportCompanyQuickAdd()"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </app-select>
+            </div>
+          </div>
+
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <span class="org-setup-section__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                  <path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h2 class="org-setup-section__title">{{ isRawMaterial() ? 'Supplier & Material Details' : 'Dispatch & Material Details' }}</h2>
+            </div>
+          </div>
+
+          <div class="org-setup-section__body">
+            @if (isRawMaterial()) {
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Supplier"
+                  hint="Active suppliers belonging to your organization."
+                  formControlName="supplierId"
+                  [options]="supplierOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!supplierIdError()"
+                  [errorMessage]="supplierIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-select>
+
+                <app-select
+                  label="Item Category (optional)"
+                  hint="The broad category of material being received on this vehicle."
+                  formControlName="itemCategoryId"
+                  [options]="itemCategoryOptions()"
+                  placeholder="No category"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-select>
+              </div>
+            } @else {
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Dispatch Type (optional)"
+                  hint="How this dispatch is being moved out, if known."
+                  formControlName="dispatchType"
+                  [options]="dispatchTypeOptions"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-select>
+
+                <app-select
+                  label="Item Category (optional)"
+                  hint="The broad category of material being dispatched on this vehicle."
+                  formControlName="itemCategoryId"
+                  [options]="itemCategoryOptions()"
+                  placeholder="No category"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-select>
+              </div>
+
+              @if (isCustomerDispatch()) {
+                <div class="org-setup-field--full org-setup-row">
+                  <app-select
+                    label="Customer"
+                    hint="Active customers belonging to your organization."
+                    formControlName="customerId"
+                    [options]="customerOptions()"
+                    [required]="true"
+                    [leadingIcon]="true"
+                    [invalid]="!!customerIdError()"
+                    [errorMessage]="customerIdError()"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  </app-select>
+                </div>
+              }
+            }
+          </div>
+
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <span class="org-setup-section__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="9" cy="7" r="3.25" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M3.5 19c1-3.5 4-5 5.5-5s4.5 1.5 5.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h2 class="org-setup-section__title">Driver Details</h2>
+            </div>
+          </div>
+
+          <div class="org-setup-section__body">
+            <p class="org-setup-field--full app-field__hint">Captured fresh at the gate - the actual driver entering may differ from anyone planned earlier.</p>
+
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input class="org-setup-field--compact" label="Driver Name (optional)" formControlName="driverName" [maxLength]="150" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+          </div>
+        </section>
+
+        <div class="org-setup-page__actions">
+          <app-button type="button" variant="outline" (click)="goToGateEntryList()">Cancel</app-button>
+          <app-button type="submit">{{ submitButtonLabel() }}</app-button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <app-modal [open]="confirmationOpen()" [title]="confirmModalTitle()" (closed)="closeConfirmation()">
+    @if (savedSuccessfully()) {
+      <div class="org-setup-success">
+        <span class="org-setup-success__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <p>
+          Gate Entry <strong>{{ savedGateEntryNo() }}</strong>
+          {{ isEditMode() ? 'was updated successfully.' : 'was created successfully.' }}
+        </p>
+      </div>
+    } @else if (confirmationOpen()) {
+      @let summary = confirmationSummary();
+      <p class="org-setup-confirm__intro">{{ confirmModalIntro() }}</p>
+
+      <dl class="org-setup-confirm__list">
+        <div class="org-setup-confirm__row">
+          <dt>Organization</dt>
+          <dd>{{ summary.organization }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Branch</dt>
+          <dd>{{ summary.branch }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Entry Type</dt>
+          <dd>{{ summary.entryType }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Vehicle No</dt>
+          <dd>{{ summary.vehicleNo }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Party</dt>
+          <dd>{{ summary.party }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Item Category</dt>
+          <dd>{{ summary.itemCategory }}</dd>
+        </div>
+      </dl>
+    }
+
+    <div modal-footer>
+      @if (savedSuccessfully()) {
+        <app-button variant="outline" (click)="goToListAfterSave()">Back to List Page</app-button>
+        <app-button variant="outline" (click)="goToViewAfterSave()">View Gate Entry</app-button>
+        <app-button (click)="goToDashboardAfterSave()">Go to Dashboard</app-button>
+      } @else {
+        <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
+        <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">{{ confirmSubmitLabel() }}</app-button>
+      }
+    </div>
+  </app-modal>
+
+  <app-modal [open]="vehicleQuickAddOpen()" [title]="'Register a New Vehicle'" (closed)="closeVehicleQuickAdd()">
+    <form [formGroup]="vehicleQuickAddForm" (ngSubmit)="submitVehicleQuickAdd()">
+      @if (vehicleQuickAddError()) {
+        <app-alert [message]="vehicleQuickAddError()!" />
+      }
+
+      <p class="org-setup-confirm__intro">Only the essentials are needed here - the full vehicle profile can be completed later from Vehicle Master.</p>
+
+      <app-text-input label="Vehicle Number" formControlName="vehicleNo" [maxLength]="20" [required]="true" [leadingIcon]="true">
+        <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </app-text-input>
+
+      <app-select label="Owner Type" formControlName="ownerType" [options]="ownerTypeOptions" [required]="true" [leadingIcon]="true">
+        <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </app-select>
+
+      <app-select label="Vehicle Type (optional)" formControlName="vehicleTypeId" [options]="vehicleTypeOptions()" [leadingIcon]="true">
+        <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </app-select>
+    </form>
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="closeVehicleQuickAdd()">Cancel</app-button>
+      <app-button [loading]="vehicleQuickAddSubmitting()" (click)="submitVehicleQuickAdd()">Save Vehicle</app-button>
+    </div>
+  </app-modal>
+
+  <app-modal [open]="transportCompanyQuickAddOpen()" [title]="'Register a New Transport Company'" (closed)="closeTransportCompanyQuickAdd()">
+    <form [formGroup]="transportCompanyQuickAddForm" (ngSubmit)="submitTransportCompanyQuickAdd()">
+      @if (transportCompanyQuickAddError()) {
+        <app-alert [message]="transportCompanyQuickAddError()!" />
+      }
+
+      <p class="org-setup-confirm__intro">Only the essentials are needed here - the full profile (additional addresses/contacts) can be completed later from Transport Company Master.</p>
+
+      <div class="org-setup-row org-setup-row--thirds">
+        <app-text-input label="Transport Company Code" formControlName="transportCompanyCode" [maxLength]="40" [required]="true" [leadingIcon]="true">
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </app-text-input>
+
+        <app-text-input label="Transport Company Name" formControlName="transportCompanyName" [maxLength]="150" [required]="true" [leadingIcon]="true">
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+        </app-text-input>
+
+        <app-text-input label="GSTIN (optional)" formControlName="gstin" [maxLength]="20" [leadingIcon]="true">
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </app-text-input>
+      </div>
+
+      <app-text-input label="Address Line 1" formControlName="addressLine1" [maxLength]="150" [required]="true" [leadingIcon]="true">
+        <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          <circle cx="12" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </app-text-input>
+
+      <div class="org-setup-row org-setup-row--thirds">
+        <app-select label="Country" formControlName="countryCode" [options]="countryOptions()" [required]="true" [leadingIcon]="true">
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </app-select>
+
+        <app-select label="State" formControlName="stateId" [options]="stateOptions()" [required]="true" [leadingIcon]="true">
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </app-select>
+
+        <app-text-input label="City / Town / Village" formControlName="city" [maxLength]="100" [required]="true" [leadingIcon]="true">
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </app-text-input>
+      </div>
+
+      <app-text-input label="PIN / Postal Code (optional)" formControlName="postalCode" [maxLength]="20" [leadingIcon]="true">
+        <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </app-text-input>
+    </form>
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="closeTransportCompanyQuickAdd()">Cancel</app-button>
+      <app-button [loading]="transportCompanyQuickAddSubmitting()" (click)="submitTransportCompanyQuickAdd()">Save Transport Company</app-button>
+    </div>
+  </app-modal>
+</div>

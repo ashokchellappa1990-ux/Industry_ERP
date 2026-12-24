@@ -60,7 +60,7 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message = 'Resource already exists') {
-    super(message, 409);
+  constructor(message = 'Resource already exists', errors?: FieldError[]) {
+    super(message, 409, errors);
   }
 }

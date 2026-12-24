@@ -1,0 +1,62 @@
+<div class="dashboard-page">
+  <app-page-header
+    [title]="'Welcome, ' + (currentUser()?.fullName ?? '')"
+    [description]="'You\'re signed in as ' + currentUser()?.username + '.'"
+    [breadcrumbs]="[{ label: 'Dashboard' }]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+    </svg>
+  </app-page-header>
+
+  <div class="dashboard-page__card app-card">
+    @if (justCreated() && organization()) {
+      <app-alert variant="success" [message]="'Organization \'' + organization()!.organizationName + '\' was created successfully.'" />
+    }
+
+    @if (logoWarning()) {
+      <app-alert
+        variant="danger"
+        message="Your organization was created, but the logo could not be uploaded. You can try uploading it again later."
+      />
+    }
+
+    @if (!organizationLoading()) {
+      @if (organization(); as org) {
+        <div class="dashboard-page__org-card">
+          <h2>{{ org.displayName || org.organizationName }}</h2>
+          <dl class="dashboard-page__org-details">
+            <dt>Organization code</dt>
+            <dd>{{ org.organizationCode }}</dd>
+            <dt>Organization type</dt>
+            <dd>{{ org.organizationTypeName }}</dd>
+            <dt>Industry</dt>
+            <dd>{{ org.industryTypeName }}</dd>
+            <dt>Country</dt>
+            <dd>{{ org.countryName }}</dd>
+            <dt>Business email</dt>
+            <dd>{{ org.businessEmail }}</dd>
+            <dt>Mobile number</dt>
+            <dd>{{ org.mobileNumber }}</dd>
+          </dl>
+        </div>
+      } @else {
+        <div class="dashboard-page__action">
+          <h2>Set up your organization</h2>
+          <p>
+            Create your organization structure - companies, branches and departments - to start
+            using the ERP platform.
+          </p>
+          <app-button type="button" (click)="goToOrganizationSetup()">Set Up Organization</app-button>
+        </div>
+      }
+    }
+
+    <p class="dashboard-page__note">
+      The full ERP dashboard and additional modules are part of upcoming development milestones.
+    </p>
+  </div>
+</div>

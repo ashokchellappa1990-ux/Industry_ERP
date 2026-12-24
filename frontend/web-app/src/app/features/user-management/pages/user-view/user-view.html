@@ -1,0 +1,115 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'User Details'"
+    description="Everything saved for this user, including their organization and assigned role."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'User & Role' },
+      { label: 'User Master', route: '/dashboard/users' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+
+    @if (detail() && canEdit()) {
+      <app-button page-header-actions (click)="goToEdit()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Edit
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading user details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+              <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>User Summary</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Full Name</span>
+            <strong>{{ detail.fullName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Username</span>
+            <strong>{{ detail.username }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Organization</span>
+            <strong>{{ detail.organizationName }} ({{ detail.organizationCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Role</span>
+            <strong>{{ detail.roleName }} ({{ detail.roleCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Linked Employee</span>
+            <strong>{{ detail.employeeFullName ? detail.employeeFullName + ' (' + detail.employeeCode + ')' : 'Not linked' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Email</span>
+            <strong>{{ detail.email }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Mobile Number</span>
+            <strong>{{ detail.mobileNumber }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ detail.userStatus === 'active' ? 'Active' : 'Suspended' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Audit Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Created On</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Last Updated On</span>
+            <strong>{{ detail.updatedAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>

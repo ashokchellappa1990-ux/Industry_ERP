@@ -1,0 +1,682 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Vehicle Setup'"
+    [description]="
+      isEditMode()
+        ? 'Update this vehicle\'s details. You can review everything before the changes are saved.'
+        : 'Tell us about this vehicle. You can review everything before it\'s saved.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Master' },
+      { label: 'Vehicle Master' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <circle cx="7" cy="18" r="1.8" stroke="currentColor" stroke-width="2" />
+      <circle cx="17" cy="18" r="1.8" stroke="currentColor" stroke-width="2" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToVehicleList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loadingEditDetail()) {
+    <app-loader size="small" label="Loading this vehicle's details…" />
+  }
+
+  <form
+    class="org-setup-page__form"
+    [class.org-setup-page__form--hidden]="loadingEditDetail()"
+    [formGroup]="form"
+    (ngSubmit)="openConfirmation()"
+    novalidate
+  >
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+
+    @if (isEditMode() && !loadingEditDetail()) {
+      <div class="org-setup-identity">
+        <div class="org-setup-identity__info">
+          <strong>{{ form.controls.vehicleNo.value || 'Untitled vehicle' }}</strong>
+          <span>{{ ownerTypeLabel(form.controls.ownerType.value) }}</span>
+          @if (selectedOrganizationCode(); as organizationCode) {
+            <span>{{ organizationCode }}</span>
+          }
+        </div>
+
+        <div class="org-setup-status-control">
+          <label for="vehicleStatus">Status</label>
+          <select
+            id="vehicleStatus"
+            formControlName="vehicleStatus"
+            [class.org-setup-status-control__select--inactive]="form.controls.vehicleStatus.value === 'inactive'"
+          >
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    <div class="org-setup-layout">
+      <nav class="org-setup-rail" role="tablist">
+        @for (tab of tabs(); track tab.key; let i = $index; let last = $last) {
+          <div class="org-setup-rail__item">
+            <button
+              type="button"
+              role="tab"
+              class="org-setup-rail__step"
+              [class.org-setup-rail__step--completed]="i < activeTabIndex()"
+              [class.org-setup-rail__step--active]="activeTabIndex() === i"
+              [attr.aria-selected]="activeTabIndex() === i"
+              (click)="goToTab(i)"
+            >
+              <span class="org-setup-rail__indicator">
+                @if (i < activeTabIndex()) {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                } @else {
+                  <span class="org-setup-rail__dot"></span>
+                }
+              </span>
+              <span class="org-setup-rail__text">
+                <span class="org-setup-rail__step-number">Step {{ i + 1 }}</span>
+                <span class="org-setup-rail__step-label">{{ tab.label }}</span>
+              </span>
+            </button>
+            @if (!last) {
+              <span class="org-setup-rail__connector" [class.org-setup-rail__connector--completed]="i < activeTabIndex()"></span>
+            }
+          </div>
+        }
+      </nav>
+
+      <div class="org-setup-layout__content">
+    <section class="app-card org-setup-section">
+      <div class="org-setup-section__header">
+        <div class="org-setup-section__title-group">
+          <span class="org-setup-section__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 11v5.5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2 class="org-setup-section__title">{{ tabs()[activeTabIndex()].label }}</h2>
+        </div>
+        <span class="org-setup-section__step-badge">Step {{ activeTabIndex() + 1 }} of {{ tabs().length }}</span>
+      </div>
+
+      @if (activeTabKey() === 'scope') {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row">
+            <app-select
+              label="Organization"
+              hint="The organization this vehicle belongs to. Determines which branches and transport companies are available."
+              formControlName="organizationId"
+              [options]="organizationOptions()"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!organizationIdError()"
+              [errorMessage]="organizationIdError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </app-select>
+
+            <div class="app-field">
+              <label class="app-field__label">Organization Code</label>
+              <p class="app-field__hint">Automatically populated from the selected organization.</p>
+              <input class="app-input" type="text" [value]="selectedOrganizationCode() ?? ''" disabled readonly />
+            </div>
+          </div>
+
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Associated With<span class="app-field__required" aria-hidden="true">*</span></label>
+            <p class="app-field__hint">A vehicle can be available across the whole organization, or scoped to one specific branch only.</p>
+            <div class="app-checkbox-grid">
+              @for (option of associatedWithOptions; track option.value) {
+                <label class="app-checkbox-card">
+                  <input type="radio" formControlName="associatedWith" [value]="option.value" />
+                  <span class="app-checkbox-card__body">
+                    <span class="app-checkbox-card__label">{{ option.label }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+          </div>
+
+          @if (isBranchScoped()) {
+            <div class="org-setup-field--full org-setup-row">
+              <app-select
+                label="Branch"
+                hint="Active branches belonging to the selected organization."
+                formControlName="branchId"
+                [options]="branchOptions()"
+                [required]="true"
+                [leadingIcon]="true"
+                [invalid]="!!branchIdError()"
+                [errorMessage]="branchIdError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <circle cx="12" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-select>
+            </div>
+          }
+
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Owner Type<span class="app-field__required" aria-hidden="true">*</span></label>
+            <p class="app-field__hint">Gates the rest of this form - "Own" shows the full vehicle profile, everything else shows a short details section only.</p>
+            <div class="app-checkbox-grid">
+              @for (option of ownerTypeOptions; track option.value) {
+                <label class="app-checkbox-card">
+                  <input type="radio" formControlName="ownerType" [value]="option.value" />
+                  <span class="app-checkbox-card__body">
+                    <span class="app-checkbox-card__label">{{ option.label }}</span>
+                    <span class="app-checkbox-card__hint">{{ option.hint }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (activeTabKey() === 'basic') {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+            <app-text-input
+              label="Vehicle No"
+              hint="The vehicle's registration number. Unique within your tenant."
+              formControlName="vehicleNo"
+              [maxLength]="40"
+              [charPattern]="vehicleNoCharPattern"
+              [uppercase]="true"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!vehicleNoError()"
+              [errorMessage]="vehicleNoError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </app-text-input>
+
+            <app-select
+              label="Vehicle Type (optional)"
+              hint="The kind of vehicle this is."
+              formControlName="vehicleTypeId"
+              [options]="vehicleTypeOptions()"
+              [leadingIcon]="true"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </app-select>
+          </div>
+
+          @if (isOwnVehicle()) {
+            <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+              <app-text-input label="Vehicle Category (optional)" hint="e.g. Heavy Vehicle." formControlName="vehicleCategory" [maxLength]="100" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="Make (optional)" hint="The vehicle's manufacturer." formControlName="make" [maxLength]="100" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="Model (optional)" hint="The manufacturer's model name." formControlName="model" [maxLength]="100" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+              <app-text-input
+                label="Manufacturing Year (optional)"
+                hint="Between 1950 and 2100."
+                inputMode="numeric"
+                formControlName="manufacturingYear"
+                [maxLength]="4"
+                [charPattern]="integerCharPattern"
+                [leadingIcon]="true"
+                [invalid]="!!manufacturingYearError()"
+                [errorMessage]="manufacturingYearError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input
+                label="Registration Date (optional)"
+                hint="Date first registered with the RTO."
+                type="date"
+                formControlName="registrationDate"
+                [leadingIcon]="true"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </app-text-input>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTabKey() === 'capacity') {
+        <div class="org-setup-section__body">
+            <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+              <app-text-input
+                label="Capacity (optional)"
+                hint="The vehicle's rated load capacity."
+                inputMode="decimal"
+                formControlName="capacity"
+                [maxLength]="10"
+                [charPattern]="decimalCharPattern"
+                [leadingIcon]="true"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="Capacity Unit (optional)" hint="e.g. Tons" formControlName="capacityUnit" [maxLength]="20" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input
+                label="Number of Axles (optional)"
+                hint="Total number of axles on this vehicle."
+                inputMode="numeric"
+                formControlName="numberOfAxles"
+                [maxLength]="2"
+                [charPattern]="integerCharPattern"
+                [leadingIcon]="true"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+              <app-select label="Body Type (optional)" formControlName="bodyTypeId" [options]="bodyTypeOptions()" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+              </app-select>
+
+              <app-select label="Fuel Type (optional)" formControlName="fuelTypeId" [options]="fuelTypeOptions()" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-select>
+
+              <app-text-input label="Colour (optional)" formControlName="colour" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+              <app-text-input label="Engine Number (optional)" formControlName="engineNumber" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="Chassis Number (optional)" formControlName="chassisNumber" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+        </div>
+      }
+
+      @if (activeTabKey() === 'transporter') {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row">
+            <app-select
+              label="Transporter (optional)"
+              hint="Sourced from Transport Company Master. Use the + button to add a new one without leaving this form."
+              formControlName="transportCompanyId"
+              [options]="transportCompanyOptions()"
+              [leadingIcon]="true"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </app-select>
+
+            <div class="app-field org-setup-field--compact">
+              <label class="app-field__label">Add New Transporter</label>
+              <p class="app-field__hint">Create one without leaving this form.</p>
+              <app-button type="button" variant="outline" (click)="openAddTransportCompany()">
+                <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Add Transport Company
+              </app-button>
+            </div>
+          </div>
+
+          @if (isOwnVehicle()) {
+            <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+              <app-text-input label="Contract Reference (optional)" formControlName="contractReference" [maxLength]="100" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="Effective From (optional)" type="date" formControlName="effectiveFrom" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="Effective To (optional)" type="date" formControlName="effectiveTo" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTabKey() === 'tracking') {
+        <div class="org-setup-section__body">
+            <div class="org-setup-field--full">
+              <label class="app-field__label">Tracking</label>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input label="RFID Tag No (optional)" formControlName="rfidTagNo" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="GPS Device ID (optional)" formControlName="gpsDeviceId" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input label="Fastag ID (optional)" formControlName="fastagId" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full">
+              <label class="app-field__label">Compliance</label>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input label="Registration No (optional)" formControlName="registrationNo" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+              <app-text-input label="Registration Valid Upto (optional)" type="date" formControlName="registrationValidUpto" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input label="Insurance No (optional)" formControlName="insuranceNo" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+              <app-text-input label="Insurance Valid Upto (optional)" type="date" formControlName="insuranceValidUpto" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input label="Fitness No (optional)" formControlName="fitnessNo" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+              <app-text-input label="Fitness Valid Upto (optional)" type="date" formControlName="fitnessValidUpto" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input label="Pollution (PUC) No (optional)" formControlName="pollutionNo" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+              <app-text-input label="Pollution Valid Upto (optional)" type="date" formControlName="pollutionValidUpto" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+            </div>
+
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input label="Permit No (optional)" formControlName="permitNo" [maxLength]="50" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+              <app-text-input label="Permit Valid Upto (optional)" type="date" formControlName="permitValidUpto" [leadingIcon]="true">
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" /></svg>
+              </app-text-input>
+            </div>
+        </div>
+      }
+
+      @if (activeTabKey() === 'notes') {
+        <div class="org-setup-section__body">
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Remarks (optional)</label>
+            <textarea class="app-input app-textarea" formControlName="remarks" maxlength="500" rows="3"></textarea>
+            <span class="app-field__counter">{{ form.controls.remarks.value.length }} / 500</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <div class="org-setup-page__actions">
+      <app-button type="button" variant="outline" [disabled]="activeTabIndex() === 0" (click)="goBack()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Back
+      </app-button>
+
+      @if (isLastTab()) {
+        <app-button type="submit">{{ submitButtonLabel() }}</app-button>
+      } @else {
+        <app-button type="button" (click)="goNext()">
+          Next
+          <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </app-button>
+      }
+    </div>
+      </div>
+    </div>
+  </form>
+
+  <app-modal [open]="addTransportCompanyOpen()" [title]="'Add Transport Company'" (closed)="closeAddTransportCompany()">
+    @if (addTransportCompanyError()) {
+      <app-alert [message]="addTransportCompanyError()!" />
+    }
+    <div class="org-setup-field--full">
+      <div class="app-field">
+        <label class="app-field__label">Code<span class="app-field__required" aria-hidden="true">*</span></label>
+        <input
+          class="app-input"
+          type="text"
+          maxlength="40"
+          [value]="newTransportCompanyCode()"
+          (input)="newTransportCompanyCode.set($any($event.target).value)"
+        />
+      </div>
+      <div class="app-field">
+        <label class="app-field__label">Name<span class="app-field__required" aria-hidden="true">*</span></label>
+        <input
+          class="app-input"
+          type="text"
+          maxlength="150"
+          [value]="newTransportCompanyName()"
+          (input)="newTransportCompanyName.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <p class="app-field__hint org-setup-field--full">
+      Every transport company is also a supplier, and needs at least one address.
+    </p>
+
+    <div class="org-setup-field--full">
+      <div class="app-field">
+        <label class="app-field__label">Address Line 1<span class="app-field__required" aria-hidden="true">*</span></label>
+        <input
+          class="app-input"
+          type="text"
+          maxlength="150"
+          [value]="newTransportCompanyAddressLine1()"
+          (input)="newTransportCompanyAddressLine1.set($any($event.target).value)"
+        />
+      </div>
+      <div class="app-field">
+        <label class="app-field__label">Country<span class="app-field__required" aria-hidden="true">*</span></label>
+        <select
+          class="app-input"
+          [value]="newTransportCompanyCountryCode()"
+          (change)="onNewTransportCompanyCountryChange($any($event.target).value)"
+        >
+          <option value="">Select a country</option>
+          @for (option of newTransportCompanyCountryOptions(); track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="org-setup-field--full">
+      <div class="app-field">
+        <label class="app-field__label">State / Province<span class="app-field__required" aria-hidden="true">*</span></label>
+        <select
+          class="app-input"
+          [value]="newTransportCompanyStateId()"
+          (change)="newTransportCompanyStateId.set($any($event.target).value)"
+        >
+          <option value="">Select a state</option>
+          @for (option of newTransportCompanyStateOptions(); track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="app-field">
+        <label class="app-field__label">City / Town / Village<span class="app-field__required" aria-hidden="true">*</span></label>
+        <input
+          class="app-input"
+          type="text"
+          maxlength="100"
+          [value]="newTransportCompanyCity()"
+          (input)="newTransportCompanyCity.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="closeAddTransportCompany()">Cancel</app-button>
+      <app-button [loading]="addTransportCompanySubmitting()" (click)="submitAddTransportCompany()">Add</app-button>
+    </div>
+  </app-modal>
+
+  <app-modal [open]="confirmationOpen()" [title]="confirmModalTitle()" (closed)="closeConfirmation()">
+    @if (savedSuccessfully()) {
+      <div class="org-setup-success">
+        <span class="org-setup-success__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <p>
+          Vehicle <strong>{{ savedVehicleNo() }}</strong>
+          {{ isEditMode() ? 'was updated successfully.' : 'was created successfully.' }}
+        </p>
+      </div>
+    } @else if (confirmationOpen()) {
+      @let summary = confirmationSummary();
+      <p class="org-setup-confirm__intro">{{ confirmModalIntro() }}</p>
+
+      <dl class="org-setup-confirm__list">
+        <div class="org-setup-confirm__row">
+          <dt>Organization</dt>
+          <dd>{{ summary.organization }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Associated With</dt>
+          <dd>{{ summary.branch }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Owner Type</dt>
+          <dd>{{ summary.ownerType }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Vehicle No</dt>
+          <dd>{{ summary.vehicleNo }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Vehicle Type</dt>
+          <dd>{{ summary.vehicleType }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Transporter</dt>
+          <dd>{{ summary.transportCompany }}</dd>
+        </div>
+        @if (summary.capacity) {
+          <div class="org-setup-confirm__row">
+            <dt>Capacity</dt>
+            <dd>{{ summary.capacity }}</dd>
+          </div>
+        }
+        @if (summary.status) {
+          <div class="org-setup-confirm__row">
+            <dt>Status</dt>
+            <dd>{{ summary.status }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div modal-footer>
+      @if (savedSuccessfully()) {
+        <app-button variant="outline" (click)="goToListAfterSave()">Back to List Page</app-button>
+        <app-button (click)="goToDashboardAfterSave()">Go to Dashboard</app-button>
+      } @else {
+        <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
+        <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">{{ confirmSubmitLabel() }}</app-button>
+      }
+    </div>
+  </app-modal>
+</div>

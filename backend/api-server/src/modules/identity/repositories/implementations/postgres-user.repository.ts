@@ -1,16 +1,17 @@
 import type { DatabaseClient } from '../../../../core/database/connection/database-client.interface';
 import { queryExecutor } from '../../../../core/database/query-executor/query-executor';
-import type { User } from '../../models/user.model';
+import type { AccountStatus, User } from '../../models/user.model';
 import type { CreateUserInput } from '../../types/auth.types';
 import { UserQueries } from '../../queries/user.queries';
-import type { UserRepository } from '../interfaces/user.repository';
+import type { UpdateUserProfileRow, UserRepository } from '../interfaces/user.repository';
 
 interface UserRow {
   id: string;
-  email: string;
-  password_hash: string;
+  username: string;
+  email: string | null;
+  mobile_number: string;
   full_name: string;
-  is_active: boolean;
+  account_status: AccountStatus;
   email_verified_at: Date | null;
   failed_login_attempts: number;
   locked_until: Date | null;
@@ -22,10 +23,11 @@ interface UserRow {
 function mapRowToUser(row: UserRow): User {
   return {
     id: row.id,
+    username: row.username,
     email: row.email,
-    passwordHash: row.password_hash,
+    mobileNumber: row.mobile_number,
     fullName: row.full_name,
-    isActive: row.is_active,
+    accountStatus: row.account_status,
     emailVerifiedAt: row.email_verified_at,
     failedLoginAttempts: row.failed_login_attempts,
     lockedUntil: row.locked_until,
@@ -48,13 +50,25 @@ export class PostgresUserRepository implements UserRepository {
     return result.rows[0] ? mapRowToUser(result.rows[0]) : null;
   }
 
+  async existsByUsername(username: string): Promise<boolean> {
+    const result = await this.db.query(UserQueries.existsByUsername, [username]);
+    return result.rows.length > 0;
+  }
+
   async create(input: CreateUserInput): Promise<User> {
     const result = await this.db.query<UserRow>(UserQueries.create, [
+      input.username,
       input.email,
-      input.passwordHash,
+      input.mobileNumber,
       input.fullName,
+      input.accountStatus,
     ]);
     return mapRowToUser(result.rows[0]);
+  }
+
+  async updateProfile(id: string, input: UpdateUserProfileRow): Promise<User | null> {
+    const result = await this.db.query<UserRow>(UserQueries.updateProfile, [id, input.fullName, input.email, input.mobileNumber]);
+    return result.rows[0] ? mapRowToUser(result.rows[0]) : null;
   }
 
   async updateLoginSuccess(id: string, loginAt: Date): Promise<void> {

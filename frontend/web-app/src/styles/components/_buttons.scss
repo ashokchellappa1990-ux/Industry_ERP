@@ -13,6 +13,14 @@
   transition: background-color var(--app-transition-fast), border-color var(--app-transition-fast),
     opacity var(--app-transition-fast);
   width: 100%;
+  // Every variant below only sets border-color, never border-width/border-style, so without this
+  // the browser's native <button> default (border-style: outset) still applies - "outset" doesn't
+  // render a flat line, it synthesizes darker shading on the bottom/right edges from border-color,
+  // which read as a stray navy/blue sliver once border-color became teal instead of the primary blue
+  // it used to coincidentally blend in with.
+  appearance: none;
+  border-width: 1px;
+  border-style: solid;
 
   @include mixins.focus-ring;
 
@@ -35,12 +43,36 @@
 }
 
 .app-btn--secondary {
-  background-color: transparent;
-  border: 1px solid var(--app-color-border);
-  color: var(--app-color-text);
+  background-color: var(--app-color-secondary);
+  border-color: var(--app-color-secondary);
+  color: #fff;
 
   &:hover:not(:disabled) {
-    background-color: var(--app-color-surface-muted);
+    filter: brightness(0.92);
+  }
+}
+
+// A lightweight secondary action (e.g. "Back") that should not compete visually with the
+// page's primary call-to-action button.
+.app-btn--outline {
+  background-color: transparent;
+  border: 1px solid var(--app-color-primary);
+  color: var(--app-color-primary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--app-color-primary-subtle);
+  }
+}
+
+// Reserved for important/selective actions only (spec: "do not use orange for every primary
+// button") - most screens should have zero or one of these, never several.
+.app-btn--accent {
+  background-color: var(--app-color-accent);
+  border-color: var(--app-color-accent);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.92);
   }
 }
 
@@ -48,6 +80,17 @@
   width: 1rem;
   height: 1rem;
   animation: app-btn-spin 0.8s linear infinite;
+}
+
+// Default size for a plain icon (back/next arrow, "+") placed directly inside an app-button with
+// no sizing of its own - otherwise an un-sized inline <svg> renders at its unconstrained
+// intrinsic size and breaks the button's layout. Written with :where() (zero specificity) so it
+// never outranks a page's own, more specific icon class (e.g. a submit-icon with a deliberately
+// different size).
+:where(.app-btn-icon) {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 }
 
 @keyframes app-btn-spin {

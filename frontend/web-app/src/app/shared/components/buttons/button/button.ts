@@ -8,6 +8,8 @@ import { Component, input } from '@angular/core';
       class="app-btn"
       [class.app-btn--primary]="variant() === 'primary'"
       [class.app-btn--secondary]="variant() === 'secondary'"
+      [class.app-btn--accent]="variant() === 'accent'"
+      [class.app-btn--outline]="variant() === 'outline'"
       [class.is-loading]="loading()"
       [disabled]="disabled() || loading()"
     >
@@ -23,7 +25,7 @@ import { Component, input } from '@angular/core';
 })
 export class ButtonComponent {
   readonly type = input<'button' | 'submit'>('button');
-  readonly variant = input<'primary' | 'secondary'>('primary');
+  readonly variant = input<'primary' | 'secondary' | 'accent' | 'outline'>('primary');
   readonly disabled = input(false);
   readonly loading = input(false);
 }

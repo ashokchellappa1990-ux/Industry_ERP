@@ -1,0 +1,326 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Role Setup'"
+    [description]="
+      isEditMode()
+        ? 'Update this role\'s details and permissions. You can review everything before the changes are saved.'
+        : 'Tell us about this role and the permissions it grants. You can review everything before it\'s saved.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'User & Role' },
+      { label: 'Role Master' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3 3 7.5v6C3 17.5 7 21 12 21s9-3.5 9-7.5v-6L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <path d="m8.5 12.5 2.5 2.5L16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToRoleList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loadingEditDetail()) {
+    <app-loader size="small" label="Loading this role's details…" />
+  }
+
+  <form
+    class="org-setup-page__form"
+    [class.org-setup-page__form--hidden]="loadingEditDetail()"
+    [formGroup]="form"
+    (ngSubmit)="openConfirmation()"
+    novalidate
+  >
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+
+    @if (isEditMode() && !loadingEditDetail()) {
+      <div class="org-setup-identity">
+        <div class="org-setup-identity__info">
+          <strong>{{ form.controls.roleName.value || 'Untitled role' }}</strong>
+          <span>{{ form.controls.roleCode.value }}</span>
+          @if (selectedOrganizationCode(); as organizationCode) {
+            <span>{{ organizationCode }}</span>
+          }
+        </div>
+
+        <div class="org-setup-status-control">
+          <label for="roleStatus">Status</label>
+          <select
+            id="roleStatus"
+            formControlName="roleStatus"
+            [class.org-setup-status-control__select--inactive]="form.controls.roleStatus.value === 'inactive'"
+          >
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    <div class="org-setup-layout">
+      <nav class="org-setup-rail" role="tablist">
+        @for (tab of tabs; track tab.label; let i = $index; let last = $last) {
+          <div class="org-setup-rail__item">
+            <button
+              type="button"
+              role="tab"
+              class="org-setup-rail__step"
+              [class.org-setup-rail__step--completed]="i < activeTabIndex()"
+              [class.org-setup-rail__step--active]="activeTabIndex() === i"
+              [attr.aria-selected]="activeTabIndex() === i"
+              (click)="goToTab(i)"
+            >
+              <span class="org-setup-rail__indicator">
+                @if (i < activeTabIndex()) {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                } @else {
+                  <span class="org-setup-rail__dot"></span>
+                }
+              </span>
+              <span class="org-setup-rail__text">
+                <span class="org-setup-rail__step-number">Step {{ i + 1 }}</span>
+                <span class="org-setup-rail__step-label">{{ tab.label }}</span>
+              </span>
+            </button>
+            @if (!last) {
+              <span class="org-setup-rail__connector" [class.org-setup-rail__connector--completed]="i < activeTabIndex()"></span>
+            }
+          </div>
+        }
+      </nav>
+
+      <div class="org-setup-layout__content">
+        <section class="app-card org-setup-section">
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <span class="org-setup-section__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                  <path d="M12 11v5.5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h2 class="org-setup-section__title">{{ tabs[activeTabIndex()].label }}</h2>
+            </div>
+            <span class="org-setup-section__step-badge">Step {{ activeTabIndex() + 1 }} of {{ tabs.length }}</span>
+          </div>
+
+          @if (activeTabIndex() === 0) {
+            <div class="org-setup-section__body">
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Organization"
+                  hint="The organization this role belongs to. Members of this organization can be assigned this role."
+                  formControlName="organizationId"
+                  [options]="organizationOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!organizationIdError()"
+                  [errorMessage]="organizationIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </app-select>
+
+                <div class="app-field">
+                  <label class="app-field__label">Organization Code</label>
+                  <p class="app-field__hint">Automatically populated from the selected organization.</p>
+                  <input class="app-input" type="text" [value]="selectedOrganizationCode() ?? ''" disabled readonly />
+                </div>
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-text-input
+                  label="Role Name"
+                  hint="The display name of this role."
+                  formControlName="roleName"
+                  [maxLength]="100"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!roleNameError()"
+                  [errorMessage]="roleNameError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 10 10 4l10 10-6 6L4 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Role Code"
+                  hint="A short, unique code identifying this role within its organization."
+                  formControlName="roleCode"
+                  [maxLength]="50"
+                  [charPattern]="roleCodeCharPattern"
+                  [uppercase]="true"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!roleCodeError()"
+                  [errorMessage]="roleCodeError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="m12 3 1.9 4.6 5 .4-3.8 3.3 1.2 4.9L12 13.8 7.7 16.2l1.2-4.9-3.8-3.3 5-.4L12 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="app-field org-setup-field--full">
+                <label class="app-field__label">Description (optional)</label>
+                <p class="app-field__hint">A short internal description of this role.</p>
+                <textarea class="app-input app-textarea" formControlName="description" maxlength="255" rows="3"></textarea>
+                <span class="app-field__counter">{{ form.controls.description.value.length }} / 255</span>
+              </div>
+            </div>
+          }
+
+          @if (activeTabIndex() === 1) {
+            <div class="org-setup-section__body">
+              <p class="org-setup-permission-summary">
+                <strong>{{ selectedPermissionCount() }}</strong> of {{ totalPermissionCount() }} permissions granted.
+              </p>
+
+              <div class="org-setup-field--full" [formGroup]="permissionsGroup">
+                <table class="org-setup-permission-table">
+                  <thead>
+                    <tr>
+                      <th>Module</th>
+                      @for (column of actionColumns; track column.code) {
+                        <th>{{ column.label }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (group of permissionCatalog(); track group.moduleCode) {
+                      <tr>
+                        <th scope="row">
+                          <span class="org-setup-permission-table__module">
+                            <input
+                              type="checkbox"
+                              class="org-setup-permission-table__checkbox"
+                              [checked]="isModuleRowFullyChecked(group)"
+                              (change)="toggleModuleRow(group, $any($event.target).checked)"
+                              [attr.aria-label]="'Select all permissions for ' + group.moduleName"
+                            />
+                            {{ group.moduleName }}
+                          </span>
+                        </th>
+                        @for (column of actionColumns; track column.code) {
+                          <td>
+                            @if (findAction(group, column.code); as action) {
+                              <input
+                                type="checkbox"
+                                class="org-setup-permission-table__checkbox"
+                                [formControlName]="action.id"
+                                [attr.aria-label]="group.moduleName + ' - ' + column.label"
+                              />
+                            }
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        </section>
+
+        <div class="org-setup-page__actions">
+          <app-button type="button" variant="outline" [disabled]="activeTabIndex() === 0" (click)="goBack()">
+            <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Back
+          </app-button>
+
+          @if (isLastTab()) {
+            <app-button type="submit">{{ submitButtonLabel() }}</app-button>
+          } @else {
+            <app-button type="button" (click)="goNext()">
+              Next
+              <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </app-button>
+          }
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <app-modal [open]="confirmationOpen()" [title]="confirmModalTitle()" (closed)="closeConfirmation()">
+    @if (savedSuccessfully()) {
+      <div class="org-setup-success">
+        <span class="org-setup-success__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <p>
+          Role <strong>{{ savedRoleName() }}</strong>
+          {{ isEditMode() ? 'was updated successfully.' : 'was created successfully.' }}
+        </p>
+      </div>
+    } @else if (confirmationOpen()) {
+      @let summary = confirmationSummary();
+      <p class="org-setup-confirm__intro">{{ confirmModalIntro() }}</p>
+
+      <dl class="org-setup-confirm__list">
+        <div class="org-setup-confirm__row">
+          <dt>Organization</dt>
+          <dd>{{ summary.organization }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Role</dt>
+          <dd>{{ summary.roleName }} &middot; {{ summary.roleCode }}</dd>
+        </div>
+        @if (summary.description) {
+          <div class="org-setup-confirm__row">
+            <dt>Description</dt>
+            <dd>{{ summary.description }}</dd>
+          </div>
+        }
+        <div class="org-setup-confirm__row">
+          <dt>Permissions</dt>
+          <dd>{{ summary.permissionsSummary }}</dd>
+        </div>
+        @if (summary.status) {
+          <div class="org-setup-confirm__row">
+            <dt>Status</dt>
+            <dd>{{ summary.status }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div modal-footer>
+      @if (savedSuccessfully()) {
+        <app-button variant="outline" (click)="goToListAfterSave()">Back to List Page</app-button>
+        <app-button (click)="goToDashboardAfterSave()">Go to Dashboard</app-button>
+      } @else {
+        <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
+        <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">{{ confirmSubmitLabel() }}</app-button>
+      }
+    </div>
+  </app-modal>
+</div>

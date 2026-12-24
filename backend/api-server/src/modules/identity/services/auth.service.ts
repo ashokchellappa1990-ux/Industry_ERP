@@ -1,7 +1,8 @@
 import { securityConfig } from '../../../config/security.config';
-import { verifyPassword } from '../../../core/authentication/password-hasher';
-import { AccountInactiveError, AccountLockedError, InvalidCredentialsError } from '../../../core/exceptions/app-error';
+import { hashPassword, verifyPassword } from '../../../core/authentication/password-hasher';
+import { AccountInactiveError, AccountLockedError, InvalidCredentialsError, UnauthorizedError, ValidationError } from '../../../core/exceptions/app-error';
 import type { AuthAuditRepository } from '../repositories/interfaces/auth-audit.repository';
+import type { UserCredentialRepository } from '../repositories/interfaces/user-credential.repository';
 import type { UserRepository } from '../repositories/interfaces/user.repository';
 import type { PublicUser, User } from '../models/user.model';
 import { toPublicUser } from '../models/user.model';
@@ -15,6 +16,7 @@ export interface LoginContext {
 export class AuthService {
   constructor(
     private readonly userRepository: UserRepository,
+    private readonly userCredentialRepository: UserCredentialRepository,
     private readonly authAuditRepository: AuthAuditRepository,
   ) {}
 
@@ -28,7 +30,14 @@ export class AuthService {
 
     this.assertAccountIsUsable(user);
 
-    const passwordMatches = await verifyPassword(user.passwordHash, credentials.password);
+    const credential = await this.userCredentialRepository.findByUserId(user.id);
+
+    if (!credential) {
+      await this.recordFailure(user.id, context, { reason: 'credential_missing' });
+      throw new InvalidCredentialsError();
+    }
+
+    const passwordMatches = await verifyPassword(credential.passwordHash, credentials.password);
 
     if (!passwordMatches) {
       await this.handleFailedAttempt(user, context);
@@ -42,11 +51,11 @@ export class AuthService {
       userAgent: context.userAgent,
     });
 
-    return toPublicUser(user);
+    return toPublicUser(user, credential.mustChangePassword);
   }
 
   private assertAccountIsUsable(user: User): void {
-    if (!user.isActive) {
+    if (user.accountStatus !== 'active') {
       throw new AccountInactiveError();
     }
 
@@ -103,6 +112,24 @@ export class AuthService {
 
   async getSessionUser(userId: string): Promise<PublicUser | null> {
     const user = await this.userRepository.findById(userId);
-    return user ? toPublicUser(user) : null;
+    if (!user) return null;
+
+    const credential = await this.userCredentialRepository.findByUserId(userId);
+    return toPublicUser(user, credential?.mustChangePassword ?? false);
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+    const credential = await this.userCredentialRepository.findByUserId(userId);
+    if (!credential) {
+      throw new UnauthorizedError('No active session');
+    }
+
+    const passwordMatches = await verifyPassword(credential.passwordHash, currentPassword);
+    if (!passwordMatches) {
+      throw new ValidationError([{ field: 'currentPassword', message: 'Current password is incorrect' }]);
+    }
+
+    const newPasswordHash = await hashPassword(newPassword);
+    await this.userCredentialRepository.updatePassword(userId, newPasswordHash);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, signal } from '@angular/core';
+import { Component, ElementRef, forwardRef, input, output, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
@@ -7,17 +7,26 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     <div class="app-field">
       <label class="app-field__label" [for]="inputId()">{{ label() }}</label>
       <div class="app-input-wrapper">
+        @if (leadingIcon()) {
+          <span class="app-input__leading-icon" aria-hidden="true">
+            <ng-content select="[leading-icon]" />
+          </span>
+        }
         <input
+          #inputEl
           [id]="inputId()"
           class="app-input app-input--with-trailing-action"
           [class.is-invalid]="invalid()"
+          [class.app-input--with-leading-icon]="leadingIcon()"
           [type]="isVisible() ? 'text' : 'password'"
           [placeholder]="placeholder()"
           autocomplete="current-password"
+          [attr.maxlength]="maxLength()"
           [disabled]="disabled"
           [value]="value"
           (input)="onInput($event)"
-          (blur)="onTouched()"
+          (focus)="focusedChange.emit(true)"
+          (blur)="onTouched(); focusedChange.emit(false)"
         />
         <button
           type="button"
@@ -48,6 +57,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       </div>
       @if (invalid() && errorMessage()) {
         <span class="app-field__error">{{ errorMessage() }}</span>
+      } @else if (maxLength()) {
+        <span class="app-field__counter">{{ value.length }} / {{ maxLength() }}</span>
       }
     </div>
   `,
@@ -61,10 +72,18 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 })
 export class PasswordInputComponent implements ControlValueAccessor {
   readonly label = input('Password');
+  readonly leadingIcon = input(false);
   readonly placeholder = input('');
+  readonly maxLength = input<number | null>(null);
   readonly invalid = input(false);
   readonly errorMessage = input<string | null>(null);
   readonly inputId = input(`app-password-input-${Math.random().toString(36).slice(2)}`);
+
+  readonly focusedChange = output<boolean>();
+
+  // See TextInputComponent's own writeValue() for why this direct native write is necessary, not
+  // just updating the `value` field the [value] binding reads from.
+  private readonly inputEl = viewChild<ElementRef<HTMLInputElement>>('inputEl');
 
   protected readonly isVisible = signal(false);
   protected value = '';
@@ -75,6 +94,10 @@ export class PasswordInputComponent implements ControlValueAccessor {
 
   writeValue(value: string): void {
     this.value = value ?? '';
+    const element = this.inputEl()?.nativeElement;
+    if (element && element.value !== this.value) {
+      element.value = this.value;
+    }
   }
 
   registerOnChange(fn: (value: string) => void): void {

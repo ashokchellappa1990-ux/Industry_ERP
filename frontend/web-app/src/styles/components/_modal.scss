@@ -1,0 +1,91 @@
+.app-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--app-spacing-5);
+  background-color: rgba(11, 31, 58, 0.55);
+}
+
+.app-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 34rem;
+  max-height: calc(100vh - 4rem);
+  background-color: var(--app-color-surface);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-card);
+  overflow: hidden;
+}
+
+.app-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-4) var(--app-spacing-5);
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+.app-modal__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--app-color-primary);
+}
+
+.app-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  width: 2rem;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--app-color-text-muted);
+  cursor: pointer;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+    color: var(--app-color-text);
+  }
+}
+
+.app-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--app-spacing-5);
+}
+
+.app-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--app-spacing-4) var(--app-spacing-5);
+  border-top: 1px solid var(--app-color-border);
+
+  .app-btn {
+    width: auto;
+  }
+}
+
+// `<div modal-footer>` (every modal's footer markup) is the sole element `app-modal` projects into
+// .app-modal__footer, so that rule's own flex/gap has no sibling to apply it between - the actual
+// buttons are its grandchildren, not its children, and were landing with only incidental template
+// whitespace between them instead of a real, deliberate gap. Styling the projected wrapper itself
+// fixes every modal in the app in one place.
+[modal-footer] {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+}

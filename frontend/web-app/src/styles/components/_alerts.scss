@@ -12,3 +12,20 @@
   color: var(--app-color-danger);
   border: 1px solid var(--app-color-danger);
 }
+
+.app-alert--success {
+  background-color: var(--app-color-success-subtle);
+  color: var(--app-color-success);
+  border: 1px solid var(--app-color-success);
+}
+
+.app-alert--warning {
+  background-color: var(--app-color-warning-subtle);
+  color: var(--app-color-warning);
+  border: 1px solid var(--app-color-warning);
+}
+
+.app-alert--warning ul {
+  margin: var(--app-spacing-1) 0 0;
+  padding-left: var(--app-spacing-4);
+}

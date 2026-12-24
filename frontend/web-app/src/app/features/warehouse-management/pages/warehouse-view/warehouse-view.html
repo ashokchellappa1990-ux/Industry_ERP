@@ -1,0 +1,232 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'Warehouse Details'"
+    description="Everything saved for this warehouse, grouped by section."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Tenant & Organization' },
+      { label: 'Warehouse Management', route: '/dashboard/warehouses' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 9.5 12 3l9 6.5V21H3V9.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M9 21v-7h6v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+
+    @if (detail() && canEdit()) {
+      <app-button page-header-actions (click)="goToEdit()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Edit
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading warehouse details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 9.5 12 3l9 6.5V21H3V9.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M9 21v-7h6v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Warehouse Summary</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Warehouse Name</span>
+            <strong>{{ detail.warehouseName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Warehouse Code</span>
+            <strong>{{ detail.warehouseCode }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Organization</span>
+            <strong>{{ detail.organizationName }} ({{ detail.organizationCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Branch</span>
+            <strong>{{ detail.branchName }} ({{ detail.branchCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Warehouse Type</span>
+            <strong>{{ detail.warehouseTypeName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ detail.warehouseStatus === 'active' ? 'Active' : 'Inactive' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Default Warehouse</span>
+            <strong>{{ detail.isDefault ? 'Yes' : 'No' }}</strong>
+          </div>
+          @if (detail.warehouseDescription) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Warehouse Description</span>
+              <strong>{{ detail.warehouseDescription }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+          <h2>Address &amp; Location</h2>
+        </header>
+        <div class="org-view__grid">
+          @for (address of detail.addresses; track $index) {
+            <div class="org-list-table__expanded-field">
+              <span>Address {{ $index + 1 }}{{ address.isPrimary ? ' (Primary)' : '' }}</span>
+              <strong>{{ address.addressLine1 }}{{ address.addressLine2 ? ', ' + address.addressLine2 : '' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>City / State</span>
+              <strong>{{ address.city }}, {{ address.stateName }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Country / PIN</span>
+              <strong>{{ address.countryName }}{{ address.postalCode ? ' - ' + address.postalCode : '' }}</strong>
+            </div>
+            @if (address.district) {
+              <div class="org-list-table__expanded-field">
+                <span>District</span>
+                <strong>{{ address.district }}</strong>
+              </div>
+            }
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Contact Information</h2>
+        </header>
+        <div class="org-view__grid">
+          @for (contact of detail.contacts; track $index) {
+            <div class="org-list-table__expanded-field">
+              <span>Contact {{ $index + 1 }}{{ contact.isPrimary ? ' (Primary)' : '' }}</span>
+              <strong>{{ contact.contactPerson }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Mobile Number</span>
+              <strong>{{ contact.mobileNumber || '—' }}</strong>
+            </div>
+            @if (contact.email) {
+              <div class="org-list-table__expanded-field">
+                <span>Email</span>
+                <strong>{{ contact.email }}</strong>
+              </div>
+            }
+            @if (contact.landlineNumber) {
+              <div class="org-list-table__expanded-field">
+                <span>Landline Number</span>
+                <strong>{{ contact.landlineNumber }}</strong>
+              </div>
+            }
+          } @empty {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <strong>No contact details were recorded for this warehouse.</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2" />
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>Configuration</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Storage Location Tracking</span>
+            <strong>{{ detail.storageLocationTrackingEnabled ? 'Enabled' : 'Disabled' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Allow Multiple Products</span>
+            <strong>{{ detail.allowMultipleProducts ? 'Yes' : 'No' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Allow Negative Stock</span>
+            <strong>{{ detail.allowNegativeStock ? 'Yes' : 'No' }}</strong>
+          </div>
+          @if (detail.capacity !== null) {
+            <div class="org-list-table__expanded-field">
+              <span>Capacity</span>
+              <strong>{{ detail.capacity }}{{ detail.capacityUomName ? ' ' + detail.capacityUomName : '' }}</strong>
+            </div>
+          }
+          <div class="org-list-table__expanded-field">
+            <span>Storage Locations</span>
+            <strong>{{ detail.storageLocationCount }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Audit Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Created On</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Last Updated On</span>
+            <strong>{{ detail.updatedAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          @if (detail.remarks) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Remarks</span>
+              <strong>{{ detail.remarks }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>

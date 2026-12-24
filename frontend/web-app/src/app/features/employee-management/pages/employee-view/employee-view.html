@@ -1,0 +1,219 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'Employee Details'"
+    description="Everything saved for this employee, including their address and emergency contact."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'User & Role' },
+      { label: 'Employee Master', route: '/dashboard/employees' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+
+    @if (detail() && canEdit()) {
+      <app-button page-header-actions (click)="goToEdit()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Edit
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading employee details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+              <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>Personal Details</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Full Name</span>
+            <strong>{{ detail.fullName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Employee Code</span>
+            <strong>{{ detail.employeeCode }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Date of Birth</span>
+            <strong>{{ detail.dateOfBirth ? (detail.dateOfBirth | date: 'd MMM y') : '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Gender</span>
+            <strong>{{ detail.gender ? (detail.gender | titlecase) : '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Mobile Number</span>
+            <strong>{{ detail.mobileNumber }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Alternate Mobile Number</span>
+            <strong>{{ detail.alternateMobileNumber || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Personal Email</span>
+            <strong>{{ detail.personalEmail || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ detail.employeeStatus === 'active' ? 'Active' : 'Inactive' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Employment Details</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Organization</span>
+            <strong>{{ detail.organizationName }} ({{ detail.organizationCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Branch</span>
+            <strong>{{ detail.branchName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Department</span>
+            <strong>{{ detail.departmentName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Designation</span>
+            <strong>{{ detail.designationName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Employment Type</span>
+            <strong>{{ detail.employmentTypeName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Date of Joining</span>
+            <strong>{{ detail.dateOfJoining | date: 'd MMM y' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Date of Leaving</span>
+            <strong>{{ detail.dateOfLeaving ? (detail.dateOfLeaving | date: 'd MMM y') : '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Reporting Manager</span>
+            <strong>{{ detail.reportingManagerName || '—' }}</strong>
+          </div>
+          @if (detail.remarks) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Remarks</span>
+              <strong>{{ detail.remarks }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 21s7-6.5 7-11.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+          <h2>Address & Emergency Contact</h2>
+        </header>
+        <div class="org-view__grid">
+          @if (detail.address; as address) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Address</span>
+              <strong>
+                {{ address.addressLine1 }}{{ address.addressLine2 ? ', ' + address.addressLine2 : '' }}, {{ address.city }}{{ address.district ? ', ' + address.district : '' }}{{ address.postalCode ? ' - ' + address.postalCode : '' }}
+              </strong>
+            </div>
+          } @else {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Address</span>
+              <strong>Not provided</strong>
+            </div>
+          }
+
+          @if (detail.emergencyContact; as contact) {
+            <div class="org-list-table__expanded-field">
+              <span>Emergency Contact Name</span>
+              <strong>{{ contact.contactName }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Relationship</span>
+              <strong>{{ contact.relationship || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Emergency Contact Mobile Number</span>
+              <strong>{{ contact.mobileNumber }}</strong>
+            </div>
+            @if (contact.email) {
+              <div class="org-list-table__expanded-field">
+                <span>Emergency Contact Email</span>
+                <strong>{{ contact.email }}</strong>
+              </div>
+            }
+          } @else {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Emergency Contact</span>
+              <strong>Not provided</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Audit Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Created On</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Last Updated On</span>
+            <strong>{{ detail.updatedAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>

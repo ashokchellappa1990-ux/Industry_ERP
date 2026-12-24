@@ -1,0 +1,509 @@
+$sidebar-width: 18.375rem;
+$sidebar-width-collapsed: 4.5rem;
+// Shared by the top application header so it keeps one consistent height across the whole shell.
+$header-height: 4.25rem;
+// The AWS-console-style second row that carries the sidebar-collapse toggle and the page search.
+$subheader-height: 3.25rem;
+
+// The shell occupies exactly one viewport and never itself scrolls - the header stays pinned to
+// the top, the sidebar spans the full height below it, and only .app-shell__main scrolls.
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--app-color-surface-muted);
+}
+
+.app-shell__below {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-sidebar {
+  width: $sidebar-width;
+  height: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--app-color-sidebar-bg);
+  color: #ffffff;
+  transition: width var(--app-transition-fast);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: var(--app-spacing-2);
+  position: relative;
+}
+
+// Collapsing hides the whole sidebar rather than shrinking to an icon-only rail, matching the
+// Claude/ChatGPT pattern: the panel slides fully away and the content area reclaims its space.
+.app-sidebar--collapsed {
+  width: 0;
+  padding-top: 0;
+  border-right: none;
+}
+
+.app-sidebar__section {
+  padding-top: var(--app-spacing-3);
+
+  &:first-of-type {
+    padding-top: var(--app-spacing-2);
+  }
+}
+
+.app-sidebar__section-label {
+  margin: 0;
+  padding: var(--app-spacing-2) var(--app-spacing-4);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.app-sidebar--collapsed .app-sidebar__section-label {
+  display: none;
+}
+
+.app-sidebar__nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-sidebar__nav--nested {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.app-sidebar--collapsed .app-sidebar__nav--nested {
+  display: none;
+}
+
+.app-sidebar__link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-3) var(--app-spacing-4);
+  border-left: 3px solid transparent;
+  background: transparent;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  transition: background-color var(--app-transition-fast), color var(--app-transition-fast), border-color var(--app-transition-fast);
+
+  &:hover {
+    background-color: var(--app-color-sidebar-hover-bg);
+    color: var(--app-color-sidebar-hover-text);
+    font-weight: 600;
+  }
+
+  &.is-active {
+    background-color: var(--app-color-secondary);
+    color: #ffffff;
+    font-weight: 600;
+  }
+}
+
+.app-sidebar__group-toggle.is-expanded {
+  background-color: var(--app-color-primary-dark);
+  border-left-color: var(--app-color-accent);
+}
+
+.app-sidebar__link--nested {
+  padding-left: var(--app-spacing-6);
+}
+
+.app-sidebar__link-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.app-sidebar__group-chevron {
+  margin-left: auto;
+  display: flex;
+  flex-shrink: 0;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--app-transition-fast);
+  }
+}
+
+.app-sidebar__group-toggle.is-expanded .app-sidebar__group-chevron svg {
+  transform: rotate(180deg);
+}
+
+.app-sidebar--collapsed .app-sidebar__group-chevron {
+  display: none;
+}
+
+.app-shell--sidebar-collapsed .app-sidebar__link-label {
+  display: none;
+}
+
+.app-shell__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-shell__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-4);
+  flex-shrink: 0;
+  height: $header-height;
+  padding: 0 var(--app-spacing-5);
+  background-color: var(--app-color-surface);
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+// AWS-console-style sub-header row: sidebar-collapse toggle, with the page search positioned
+// right next to it rather than centered across the whole header.
+.app-shell__subheader {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  flex-shrink: 0;
+  height: $subheader-height;
+  padding: 0 var(--app-spacing-5);
+  background-color: var(--app-color-surface-muted);
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+.app-shell__header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  min-width: 0;
+}
+
+.app-shell__sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--app-control-height);
+  width: var(--app-control-height);
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  color: var(--app-color-primary);
+  cursor: pointer;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+  }
+}
+
+.app-shell__header-separator {
+  width: 1px;
+  height: 1.75rem;
+  flex-shrink: 0;
+  background-color: var(--app-color-border);
+}
+
+.app-shell__brand-logo {
+  height: 2.25rem;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.app-shell__brand-name {
+  font-size: 1.625rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell__org-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: var(--app-radius-sm);
+}
+
+.app-shell__org-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--app-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 16rem;
+}
+
+// An AWS-console-style search bar: a pill input with a leading icon and a keyboard-shortcut
+// hint, opening a dropdown of the app's own pages - functionally real (it actually navigates and
+// the "[Alt+S]" hint actually focuses the input), not a decorative copy of AWS's own search.
+.app-shell__search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 32rem;
+}
+
+.app-shell__search-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--app-spacing-3);
+  transform: translateY(-50%);
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--app-color-text-muted);
+  pointer-events: none;
+}
+
+.app-shell__search-input {
+  width: 100%;
+  height: 2.25rem;
+  padding-left: 2.5rem;
+  padding-right: 4rem;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-pill, 999px);
+  background-color: var(--app-color-surface-muted);
+  color: var(--app-color-text);
+  font-size: 0.875rem;
+  transition: border-color var(--app-transition-fast), background-color var(--app-transition-fast);
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:focus-visible,
+  &:focus {
+    outline: none;
+    border-color: var(--app-color-secondary);
+    background-color: var(--app-color-surface);
+  }
+}
+
+.app-shell__search-shortcut {
+  position: absolute;
+  top: 50%;
+  right: var(--app-spacing-3);
+  transform: translateY(-50%);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--app-color-text-muted);
+  pointer-events: none;
+}
+
+.app-shell__search-dropdown {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--app-spacing-2));
+  left: 0;
+  right: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-card);
+  padding: var(--app-spacing-2);
+}
+
+.app-shell__search-dropdown-label {
+  display: block;
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--app-color-text-muted);
+}
+
+.app-shell__search-empty {
+  margin: 0;
+  padding: var(--app-spacing-3);
+  font-size: 0.875rem;
+  color: var(--app-color-text-muted);
+}
+
+.app-shell__search-result {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+    color: var(--app-color-primary);
+  }
+}
+
+.app-shell__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+}
+
+.app-shell__icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--app-control-height);
+  width: var(--app-control-height);
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--app-color-text-muted);
+  cursor: pointer;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+    color: var(--app-color-primary);
+  }
+}
+
+.app-shell__user-menu {
+  position: relative;
+}
+
+.app-shell__user-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-1) var(--app-spacing-2);
+  background: transparent;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+  }
+}
+
+.app-shell__user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  width: 2rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--app-color-light-teal);
+  color: var(--app-color-primary);
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.app-shell__user-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-color-text);
+  white-space: nowrap;
+}
+
+.app-shell__user-caret {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--app-color-text-muted);
+}
+
+.app-shell__user-dropdown {
+  position: absolute;
+  top: calc(100% + var(--app-spacing-2));
+  right: 0;
+  min-width: 10rem;
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-card);
+  padding: var(--app-spacing-1);
+  z-index: 20;
+}
+
+.app-shell__user-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+    color: var(--app-color-danger);
+  }
+}
+
+.app-shell__main {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--app-spacing-5);
+}
+
+.app-footer--app {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .app-shell__brand-name {
+    display: none;
+  }
+
+  .app-shell__search {
+    display: none;
+  }
+
+  .app-shell__below .app-sidebar {
+    width: $sidebar-width-collapsed;
+  }
+
+  .app-sidebar__link-label {
+    display: none;
+  }
+
+  .app-shell--sidebar-collapsed .app-sidebar {
+    width: 0;
+  }
+}

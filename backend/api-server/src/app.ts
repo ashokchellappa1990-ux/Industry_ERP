@@ -15,7 +15,24 @@ import { notFoundHandler } from './core/middleware/not-found';
 import { requestContext } from './core/middleware/request-context';
 import { logger } from './core/logging/logger';
 import { sendSuccess } from './core/utilities/api-response';
+import branchRoutes from './modules/branch/routes/branch.routes';
+import customerRoutes from './modules/customer/routes/customer.routes';
+import discountRoutes from './modules/discount/routes/discount.routes';
+import employeeManagementRoutes from './modules/employee-management/routes/employee.routes';
+import gateEntryRoutes from './modules/gate-entry/routes/gate-entry.routes';
+import generalSettingsRoutes from './modules/general-settings/routes/general-settings.routes';
 import authRoutes from './modules/identity/routes/auth.routes';
+import itemRoutes from './modules/item/routes/item.routes';
+import organizationRoutes from './modules/organization/routes/organization.routes';
+import platformRoutes from './modules/platform/routes/platform.routes';
+import refNumberSettingRoutes from './modules/ref-number-setting/routes/ref-number-setting.routes';
+import roleManagementRoutes from './modules/role-management/routes/role.routes';
+import storageLocationRoutes from './modules/storage-location/routes/storage-location.routes';
+import supplierRoutes from './modules/supplier/routes/supplier.routes';
+import transportCompanyRoutes from './modules/transport-company/routes/transport-company.routes';
+import userManagementRoutes from './modules/user-management/routes/user-management.routes';
+import vehicleRoutes from './modules/vehicle/routes/vehicle.routes';
+import warehouseRoutes from './modules/warehouse/routes/warehouse.routes';
 import { openApiSpec } from './documentation/swagger';
 
 const PgSessionStore = connectPgSimple(session);
@@ -63,6 +80,23 @@ export function createApp(): Express {
   }
 
   app.use('/api/v1/auth', authRoutes);
+  app.use('/api/v1/platform', platformRoutes);
+  app.use('/api/v1/organizations', organizationRoutes);
+  app.use('/api/v1/branches', branchRoutes);
+  app.use('/api/v1/warehouses', warehouseRoutes);
+  app.use('/api/v1/storage-locations', storageLocationRoutes);
+  app.use('/api/v1/suppliers', supplierRoutes);
+  app.use('/api/v1/customers', customerRoutes);
+  app.use('/api/v1/items', itemRoutes);
+  app.use('/api/v1/discounts', discountRoutes);
+  app.use('/api/v1/transport-companies', transportCompanyRoutes);
+  app.use('/api/v1/vehicles', vehicleRoutes);
+  app.use('/api/v1/roles', roleManagementRoutes);
+  app.use('/api/v1/employees', employeeManagementRoutes);
+  app.use('/api/v1/users', userManagementRoutes);
+  app.use('/api/v1/general-settings', generalSettingsRoutes);
+  app.use('/api/v1/ref-number-settings', refNumberSettingRoutes);
+  app.use('/api/v1/gate-entries', gateEntryRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

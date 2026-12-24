@@ -1,9 +1,12 @@
+export type AccountStatus = 'pending_verification' | 'active' | 'inactive' | 'suspended';
+
 export interface User {
   id: string;
-  email: string;
-  passwordHash: string;
+  username: string;
+  email: string | null;
+  mobileNumber: string;
   fullName: string;
-  isActive: boolean;
+  accountStatus: AccountStatus;
   emailVerifiedAt: Date | null;
   failedLoginAttempts: number;
   lockedUntil: Date | null;
@@ -14,20 +17,24 @@ export interface User {
 
 export interface PublicUser {
   id: string;
-  email: string;
+  username: string;
+  email: string | null;
   fullName: string;
-  isActive: boolean;
+  accountStatus: AccountStatus;
   emailVerifiedAt: Date | null;
   lastLoginAt: Date | null;
+  mustChangePassword: boolean;
 }
 
-export function toPublicUser(user: User): PublicUser {
+export function toPublicUser(user: User, mustChangePassword: boolean): PublicUser {
   return {
     id: user.id,
+    username: user.username,
     email: user.email,
     fullName: user.fullName,
-    isActive: user.isActive,
+    accountStatus: user.accountStatus,
     emailVerifiedAt: user.emailVerifiedAt,
     lastLoginAt: user.lastLoginAt,
+    mustChangePassword,
   };
 }

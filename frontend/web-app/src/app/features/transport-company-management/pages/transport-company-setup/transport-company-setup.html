@@ -1,0 +1,621 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Transport Company Setup'"
+    [description]="
+      isEditMode()
+        ? 'Update this transport company\'s details. You can review everything before the changes are saved.'
+        : 'Tell us about this transport company. You can review everything before it\'s saved.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Master' },
+      { label: 'Transport Company Master' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <circle cx="7" cy="18" r="1.8" stroke="currentColor" stroke-width="2" />
+      <circle cx="17.5" cy="18" r="1.8" stroke="currentColor" stroke-width="2" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loadingEditDetail()) {
+    <app-loader size="small" label="Loading this transport company's details…" />
+  }
+
+  <form
+    class="org-setup-page__form"
+    [class.org-setup-page__form--hidden]="loadingEditDetail()"
+    [formGroup]="form"
+    (ngSubmit)="openConfirmation()"
+    novalidate
+  >
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+
+    @if (isEditMode() && !loadingEditDetail()) {
+      <div class="org-setup-identity">
+        <div class="org-setup-identity__info">
+          <strong>{{ form.controls.transportCompanyName.value || 'Untitled transport company' }}</strong>
+          <span>{{ form.controls.transportCompanyCode.value }}</span>
+          @if (selectedOrganizationCode(); as organizationCode) {
+            <span>{{ organizationCode }}</span>
+          }
+        </div>
+
+        <div class="org-setup-status-control">
+          <label for="transportCompanyStatus">Status</label>
+          <select
+            id="transportCompanyStatus"
+            formControlName="transportCompanyStatus"
+            [class.org-setup-status-control__select--inactive]="form.controls.transportCompanyStatus.value === 'inactive'"
+          >
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    <div class="org-setup-layout">
+      <nav class="org-setup-rail" role="tablist">
+        @for (tab of tabs; track tab.label; let i = $index; let last = $last) {
+          <div class="org-setup-rail__item">
+            <button
+              type="button"
+              role="tab"
+              class="org-setup-rail__step"
+              [class.org-setup-rail__step--completed]="i < activeTabIndex()"
+              [class.org-setup-rail__step--active]="activeTabIndex() === i"
+              [attr.aria-selected]="activeTabIndex() === i"
+              (click)="goToTab(i)"
+            >
+              <span class="org-setup-rail__indicator">
+                @if (i < activeTabIndex()) {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                } @else {
+                  <span class="org-setup-rail__dot"></span>
+                }
+              </span>
+              <span class="org-setup-rail__text">
+                <span class="org-setup-rail__step-number">Step {{ i + 1 }}</span>
+                <span class="org-setup-rail__step-label">{{ tab.label }}</span>
+              </span>
+            </button>
+            @if (!last) {
+              <span class="org-setup-rail__connector" [class.org-setup-rail__connector--completed]="i < activeTabIndex()"></span>
+            }
+          </div>
+        }
+      </nav>
+
+      <div class="org-setup-layout__content">
+    <section class="app-card org-setup-section">
+      <div class="org-setup-section__header">
+        <div class="org-setup-section__title-group">
+          <span class="org-setup-section__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 11v5.5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2 class="org-setup-section__title">{{ tabs[activeTabIndex()].label }}</h2>
+        </div>
+        <span class="org-setup-section__step-badge">Step {{ activeTabIndex() + 1 }} of {{ tabs.length }}</span>
+      </div>
+
+      @if (activeTabIndex() === 0) {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row">
+            <app-select
+              label="Organization"
+              hint="The organization this transport company belongs to. Determines which branches are available."
+              formControlName="organizationId"
+              [options]="organizationOptions()"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!organizationIdError()"
+              [errorMessage]="organizationIdError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </app-select>
+
+            <div class="app-field">
+              <label class="app-field__label">Organization Code</label>
+              <p class="app-field__hint">Automatically populated from the selected organization.</p>
+              <input class="app-input" type="text" [value]="selectedOrganizationCode() ?? ''" disabled readonly />
+            </div>
+          </div>
+
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Associated With<span class="app-field__required" aria-hidden="true">*</span></label>
+            <p class="app-field__hint">
+              A transport company can be available across the whole organization, or scoped to one specific branch only.
+            </p>
+            <div class="app-checkbox-grid">
+              @for (option of associatedWithOptions; track option.value) {
+                <label class="app-checkbox-card">
+                  <input type="radio" formControlName="associatedWith" [value]="option.value" />
+                  <span class="app-checkbox-card__body">
+                    <span class="app-checkbox-card__label">{{ option.label }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+          </div>
+
+          @if (isBranchScoped()) {
+            <div class="org-setup-field--full org-setup-row">
+              <app-select
+                label="Branch"
+                hint="Active branches belonging to the selected organization."
+                formControlName="branchId"
+                [options]="branchOptions()"
+                [required]="true"
+                [leadingIcon]="true"
+                [invalid]="!!branchIdError()"
+                [errorMessage]="branchIdError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <circle cx="12" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-select>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTabIndex() === 1) {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row">
+            <app-text-input
+              label="Transport Company Name"
+              hint="The full name of this transport company."
+              formControlName="transportCompanyName"
+              [maxLength]="150"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!transportCompanyNameError()"
+              [errorMessage]="transportCompanyNameError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </app-text-input>
+
+            <app-text-input
+              label="Transport Company Code"
+              hint="A short, unique code identifying this transport company within its organization."
+              formControlName="transportCompanyCode"
+              [maxLength]="40"
+              [charPattern]="codeCharPattern"
+              [uppercase]="true"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!transportCompanyCodeError()"
+              [errorMessage]="transportCompanyCodeError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="m12 3 1.9 4.6 5 .4-3.8 3.3 1.2 4.9L12 13.8 7.7 16.2l1.2-4.9-3.8-3.3 5-.4L12 3Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </app-text-input>
+          </div>
+
+          <div class="org-setup-field--full org-setup-row">
+            <app-text-input
+              label="GSTIN (optional)"
+              hint="The transport company's GSTIN, if registered. Stored against its linked supplier record."
+              formControlName="gstin"
+              [maxLength]="20"
+              [uppercase]="true"
+              [leadingIcon]="true"
+              [invalid]="!!gstinError()"
+              [errorMessage]="gstinError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                <path
+                  d="M9.5 9a2.5 2.5 0 0 1 2.5-1.5c1.5 0 2.5.8 2.5 2 0 2.5-5 1.5-5 4 0 1.2 1 2 2.5 2s2.5-.6 2.5-1.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </app-text-input>
+          </div>
+
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Remarks (optional)</label>
+            <p class="app-field__hint">Any additional notes about this transport company.</p>
+            <textarea class="app-input app-textarea" formControlName="remarks" maxlength="500" rows="3"></textarea>
+            <span class="app-field__counter">{{ form.controls.remarks.value.length }} / 500</span>
+          </div>
+        </div>
+      }
+
+      @if (activeTabIndex() === 2) {
+        <div class="org-setup-section__body">
+          <app-select
+            label="Country"
+            hint="Shared by every address entered for this transport company. Determines the states available."
+            formControlName="countryCode"
+            [options]="countryOptions()"
+            [required]="true"
+            [leadingIcon]="true"
+            [invalid]="!!countryCodeError()"
+            [errorMessage]="countryCodeError()"
+          >
+            <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6" />
+              <path d="M3.5 12h17M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </app-select>
+
+          @for (addressGroup of addresses.controls; track addressGroup; let i = $index) {
+            <div class="org-setup-repeat-block org-setup-field--full" [formGroup]="addressGroup">
+              <div class="org-setup-repeat-block__header">
+                <h3 class="org-setup-repeat-block__title">Address {{ i + 1 }}</h3>
+                @if (addresses.length > 1) {
+                  <button type="button" class="org-setup-repeat-block__remove" (click)="removeAddress(i)">Remove</button>
+                }
+              </div>
+
+              <div class="org-setup-row">
+                <app-text-input
+                  label="Address Line 1"
+                  hint="The street address or building/plot details."
+                  formControlName="addressLine1"
+                  [maxLength]="150"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!addressError(i, 'addressLine1', { required: 'Address line 1 is required' })"
+                  [errorMessage]="addressError(i, 'addressLine1', { required: 'Address line 1 is required' })"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <circle cx="12" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Address Line 2 (optional)"
+                  hint="Additional address details such as floor, suite or area."
+                  formControlName="addressLine2"
+                  [maxLength]="150"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <circle cx="12" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-row">
+                <app-select
+                  label="State / Province"
+                  hint="Used for tax and compliance purposes."
+                  formControlName="stateId"
+                  [options]="stateOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!addressError(i, 'stateId', { required: 'Please select a state' })"
+                  [errorMessage]="addressError(i, 'stateId', { required: 'Please select a state' })"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 5.5 9 4l6 2 5-1.5v14L15 20l-6-2-5 1.5v-14Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-select>
+
+                <app-text-input
+                  label="District (optional)"
+                  hint="The administrative district this address falls under, if applicable."
+                  formControlName="district"
+                  [maxLength]="100"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 5.5 9 4l6 2 5-1.5v14L15 20l-6-2-5 1.5v-14Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="City / Town / Village"
+                  hint="The locality this address is based in."
+                  formControlName="city"
+                  [maxLength]="100"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!addressError(i, 'city', { required: 'City is required' })"
+                  [errorMessage]="addressError(i, 'city', { required: 'City is required' })"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 21V9.5L12 4l8 5.5V21M4 21h16M9 21v-5h6v5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="PIN / Postal Code (optional)"
+                  hint="Used for verification and shipping."
+                  formControlName="postalCode"
+                  [maxLength]="20"
+                  [charPattern]="postalCodeCharPattern"
+                  [leadingIcon]="true"
+                  [invalid]="!!addressError(i, 'postalCode', {})"
+                  [errorMessage]="addressError(i, 'postalCode', {})"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+            </div>
+          }
+
+          <app-button type="button" variant="outline" class="org-setup-field--full" (click)="addAddress()">
+            <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Add Another Address
+          </app-button>
+        </div>
+      }
+
+      @if (activeTabIndex() === 3) {
+        <div class="org-setup-section__body">
+          <p class="org-setup-section__intro org-setup-field--full">
+            Contacts are optional. Add every person who can be reached at this transport company.
+          </p>
+
+          @for (contactGroup of contacts.controls; track contactGroup; let i = $index) {
+            <div class="org-setup-repeat-block org-setup-field--full" [formGroup]="contactGroup">
+              <div class="org-setup-repeat-block__header">
+                <h3 class="org-setup-repeat-block__title">Contact {{ i + 1 }}</h3>
+                <button type="button" class="org-setup-repeat-block__remove" (click)="removeContact(i)">Remove</button>
+              </div>
+
+              <div class="org-setup-row">
+                <app-text-input
+                  label="Contact Person"
+                  hint="The main point of contact at this transport company."
+                  formControlName="contactPerson"
+                  [maxLength]="150"
+                  [charPattern]="personNameCharPattern"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!contactError(i, 'contactPerson', { required: 'Contact person is required' })"
+                  [errorMessage]="contactError(i, 'contactPerson', { required: 'Contact person is required' })"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M4.5 20c1.4-3.6 4.4-5.5 7.5-5.5s6.1 1.9 7.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Designation (optional)"
+                  hint="The contact person's role or title at this transport company."
+                  formControlName="designation"
+                  [maxLength]="100"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3.5" y="7.5" width="17" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3.5 13h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-row">
+                <div class="app-field-group">
+                  <label class="app-field__label">Mobile Number (optional)</label>
+                  <p class="app-field__hint">A direct contact number, used for verification and alerts.</p>
+                  <div class="app-field-group__row">
+                    <div class="app-field-group__country">
+                      <app-select ariaLabel="Country code" placeholder="Code" formControlName="dialCode" [options]="dialCodeOptions()" />
+                    </div>
+                    <div class="app-field-group__number">
+                      <app-text-input
+                        ariaLabel="Mobile number"
+                        type="tel"
+                        placeholder="4155551234"
+                        inputMode="numeric"
+                        [digitsOnly]="true"
+                        formControlName="mobileNumberLocal"
+                        [maxLength]="14"
+                        [leadingIcon]="true"
+                        [invalid]="!!contactError(i, 'mobileNumberLocal', {})"
+                        [errorMessage]="contactError(i, 'mobileNumberLocal', {})"
+                      >
+                        <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path
+                            d="M6 3.5h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 4.5 5.1 1.5 1.5 0 0 1 6 3.5Z"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </app-text-input>
+                    </div>
+                  </div>
+                </div>
+
+                <app-text-input
+                  label="Alternate Mobile Number (optional)"
+                  hint="A secondary number if the primary number is unavailable."
+                  type="tel"
+                  placeholder="+14155551234"
+                  formControlName="alternateMobileNumber"
+                  [maxLength]="16"
+                  [charPattern]="phoneCharPattern"
+                  [leadingIcon]="true"
+                  [invalid]="!!contactError(i, 'alternateMobileNumber', {})"
+                  [errorMessage]="contactError(i, 'alternateMobileNumber', {})"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M6 3.5h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 4.5 5.1 1.5 1.5 0 0 1 6 3.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-row">
+                <app-text-input
+                  label="Email (optional)"
+                  hint="Used for official communication with this transport company."
+                  type="email"
+                  formControlName="email"
+                  [maxLength]="254"
+                  [leadingIcon]="true"
+                  [invalid]="!!contactError(i, 'email', {})"
+                  [errorMessage]="contactError(i, 'email', {})"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Landline Number (optional)"
+                  hint="A fixed-line number for this transport company, if one exists."
+                  formControlName="landlineNumber"
+                  [maxLength]="20"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="7" y="2.5" width="10" height="19" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M10.5 18h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+            </div>
+          }
+
+          <app-button type="button" variant="outline" class="org-setup-field--full" (click)="addContact()">
+            <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Add Another Contact
+          </app-button>
+        </div>
+      }
+    </section>
+
+    <div class="org-setup-page__actions">
+      <app-button type="button" variant="outline" [disabled]="activeTabIndex() === 0" (click)="goBack()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Back
+      </app-button>
+
+      @if (isLastTab()) {
+        <app-button type="submit">{{ submitButtonLabel() }}</app-button>
+      } @else {
+        <app-button type="button" (click)="goNext()">
+          Next
+          <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </app-button>
+      }
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <app-modal [open]="confirmationOpen()" [title]="confirmModalTitle()" (closed)="closeConfirmation()">
+    @if (savedSuccessfully()) {
+      <div class="org-setup-success">
+        <span class="org-setup-success__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <p>
+          Transport Company <strong>{{ savedTransportCompanyName() }}</strong>
+          {{ isEditMode() ? 'was updated successfully.' : 'was created successfully.' }}
+        </p>
+      </div>
+    } @else if (confirmationOpen()) {
+      @let summary = confirmationSummary();
+      <p class="org-setup-confirm__intro">{{ confirmModalIntro() }}</p>
+
+      <dl class="org-setup-confirm__list">
+        <div class="org-setup-confirm__row">
+          <dt>Organization</dt>
+          <dd>{{ summary.organization }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Associated With</dt>
+          <dd>{{ summary.branch }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Transport Company</dt>
+          <dd>{{ summary.transportCompanyName }} &middot; {{ summary.transportCompanyCode }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>GSTIN</dt>
+          <dd>{{ summary.gstin }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Address</dt>
+          <dd>{{ summary.address }} &middot; {{ summary.country }} ({{ summary.addressCount }} total)</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Contacts</dt>
+          <dd>{{ summary.contactCount }}</dd>
+        </div>
+        @if (summary.status) {
+          <div class="org-setup-confirm__row">
+            <dt>Status</dt>
+            <dd>{{ summary.status }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div modal-footer>
+      @if (savedSuccessfully()) {
+        <app-button variant="outline" (click)="goToListAfterSave()">Back to List Page</app-button>
+        <app-button (click)="goToDashboardAfterSave()">Go to Dashboard</app-button>
+      } @else {
+        <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
+        <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">{{ confirmSubmitLabel() }}</app-button>
+      }
+    </div>
+  </app-modal>
+</div>

@@ -1,0 +1,640 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Employee Setup'"
+    [description]="
+      isEditMode()
+        ? 'Update this employee\'s details. You can review everything before the changes are saved.'
+        : 'Tell us about this employee. You can review everything before it\'s saved.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'User & Role' },
+      { label: 'Employee Master' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToEmployeeList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loadingEditDetail()) {
+    <app-loader size="small" label="Loading this employee's details…" />
+  }
+
+  <form
+    class="org-setup-page__form"
+    [class.org-setup-page__form--hidden]="loadingEditDetail()"
+    [formGroup]="form"
+    (ngSubmit)="openConfirmation()"
+    novalidate
+  >
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+
+    @if (isEditMode() && !loadingEditDetail()) {
+      <div class="org-setup-identity">
+        <div class="org-setup-identity__info">
+          <strong>{{ form.controls.fullName.value || 'Untitled employee' }}</strong>
+          <span>{{ form.controls.employeeCode.value }}</span>
+          @if (selectedOrganizationCode(); as organizationCode) {
+            <span>{{ organizationCode }}</span>
+          }
+        </div>
+
+        <div class="org-setup-status-control">
+          <label for="employeeStatus">Status</label>
+          <select
+            id="employeeStatus"
+            formControlName="employeeStatus"
+            [class.org-setup-status-control__select--inactive]="form.controls.employeeStatus.value === 'inactive'"
+          >
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    <div class="org-setup-layout">
+      <nav class="org-setup-rail" role="tablist">
+        @for (tab of tabs; track tab.label; let i = $index; let last = $last) {
+          <div class="org-setup-rail__item">
+            <button
+              type="button"
+              role="tab"
+              class="org-setup-rail__step"
+              [class.org-setup-rail__step--completed]="i < activeTabIndex()"
+              [class.org-setup-rail__step--active]="activeTabIndex() === i"
+              [attr.aria-selected]="activeTabIndex() === i"
+              (click)="goToTab(i)"
+            >
+              <span class="org-setup-rail__indicator">
+                @if (i < activeTabIndex()) {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                } @else {
+                  <span class="org-setup-rail__dot"></span>
+                }
+              </span>
+              <span class="org-setup-rail__text">
+                <span class="org-setup-rail__step-number">Step {{ i + 1 }}</span>
+                <span class="org-setup-rail__step-label">{{ tab.label }}</span>
+              </span>
+            </button>
+            @if (!last) {
+              <span class="org-setup-rail__connector" [class.org-setup-rail__connector--completed]="i < activeTabIndex()"></span>
+            }
+          </div>
+        }
+      </nav>
+
+      <div class="org-setup-layout__content">
+        <section class="app-card org-setup-section">
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <span class="org-setup-section__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                  <path d="M12 11v5.5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h2 class="org-setup-section__title">{{ tabs[activeTabIndex()].label }}</h2>
+            </div>
+            <span class="org-setup-section__step-badge">Step {{ activeTabIndex() + 1 }} of {{ tabs.length }}</span>
+          </div>
+
+          @if (activeTabIndex() === 0) {
+            <div class="org-setup-section__body">
+              <div class="org-setup-field--full org-setup-row">
+                <app-text-input
+                  label="Full Name"
+                  hint="The employee's full legal name."
+                  formControlName="fullName"
+                  [maxLength]="150"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!fullNameError()"
+                  [errorMessage]="fullNameError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Employee Code"
+                  hint="A short, unique code identifying this employee within their organization."
+                  formControlName="employeeCode"
+                  [maxLength]="30"
+                  [charPattern]="employeeCodeCharPattern"
+                  [uppercase]="true"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!employeeCodeError()"
+                  [errorMessage]="employeeCodeError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="m12 3 1.9 4.6 5 .4-3.8 3.3 1.2 4.9L12 13.8 7.7 16.2l1.2-4.9-3.8-3.3 5-.4L12 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-text-input
+                  label="Date of Birth (optional)"
+                  hint="The employee's date of birth, if known."
+                  type="date"
+                  formControlName="dateOfBirth"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-select
+                  label="Gender (optional)"
+                  hint="The employee's gender, if they choose to share it."
+                  formControlName="gender"
+                  [options]="genderOptions"
+                  placeholder="Select gender…"
+                />
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-text-input
+                  label="Mobile Number"
+                  hint="Include the country code, e.g. +919876543210."
+                  formControlName="mobileNumber"
+                  type="tel"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!mobileNumberError()"
+                  [errorMessage]="mobileNumberError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="6" y="2" width="12" height="20" rx="2" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Alternate Mobile Number (optional)"
+                  hint="An additional number to reach this employee, if any."
+                  formControlName="alternateMobileNumber"
+                  type="tel"
+                  [leadingIcon]="true"
+                  [invalid]="!!alternateMobileNumberError()"
+                  [errorMessage]="alternateMobileNumberError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="6" y="2" width="12" height="20" rx="2" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-field--full">
+                <app-text-input
+                  label="Personal Email (optional)"
+                  hint="A personal email address for this employee, separate from any work email."
+                  formControlName="personalEmail"
+                  type="email"
+                  [maxLength]="254"
+                  [leadingIcon]="true"
+                  [invalid]="!!personalEmailError()"
+                  [errorMessage]="personalEmailError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+            </div>
+          }
+
+          @if (activeTabIndex() === 1) {
+            <div class="org-setup-section__body">
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Organization"
+                  hint="The organization this employee belongs to."
+                  formControlName="organizationId"
+                  [options]="organizationOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!organizationIdError()"
+                  [errorMessage]="organizationIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </app-select>
+
+                <div class="app-field">
+                  <label class="app-field__label">Organization Code</label>
+                  <p class="app-field__hint">Automatically populated from the selected organization.</p>
+                  <input class="app-input" type="text" [value]="selectedOrganizationCode() ?? ''" disabled readonly />
+                </div>
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Branch"
+                  hint="The employee's workplace branch within the selected organization."
+                  formControlName="branchId"
+                  [options]="branchOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!branchIdError()"
+                  [errorMessage]="branchIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-select>
+
+                <app-select
+                  label="Reporting Manager (optional)"
+                  hint="Another employee in the same organization this employee reports to."
+                  formControlName="reportingManagerId"
+                  [options]="reportingManagerSelectOptions()"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-select>
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Department"
+                  formControlName="departmentId"
+                  [options]="departmentOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!departmentIdError()"
+                  [errorMessage]="departmentIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-select>
+
+                <app-select
+                  label="Designation"
+                  formControlName="designationId"
+                  [options]="designationOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!designationIdError()"
+                  [errorMessage]="designationIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 10 10 4l10 10-6 6L4 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-select>
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Employment Type"
+                  formControlName="employmentTypeId"
+                  [options]="employmentTypeOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!employmentTypeIdError()"
+                  [errorMessage]="employmentTypeIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </app-select>
+
+                <div class="org-setup-row">
+                  <app-text-input
+                    label="Date of Joining"
+                    type="date"
+                    formControlName="dateOfJoining"
+                    [required]="true"
+                    [leadingIcon]="true"
+                    [invalid]="!!dateOfJoiningError()"
+                    [errorMessage]="dateOfJoiningError()"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </app-text-input>
+
+                  <app-text-input label="Date of Leaving (optional)" type="date" formControlName="dateOfLeaving" [leadingIcon]="true">
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3.5" y="5" width="17" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </app-text-input>
+                </div>
+              </div>
+
+              <div class="app-field org-setup-field--full">
+                <label class="app-field__label">Remarks (optional)</label>
+                <textarea class="app-input app-textarea" formControlName="remarks" maxlength="500" rows="3"></textarea>
+                <span class="app-field__counter">{{ form.controls.remarks.value.length }} / 500</span>
+              </div>
+            </div>
+          }
+
+          @if (activeTabIndex() === 2) {
+            <div class="org-setup-section__body">
+              <div class="org-setup-repeat-block org-setup-field--full" [formGroup]="form.controls.address">
+                <div class="org-setup-repeat-block__header">
+                  <h3 class="org-setup-repeat-block__title">Address (optional)</h3>
+                </div>
+
+                <div class="org-setup-row">
+                  <app-text-input
+                    label="Address Line 1"
+                    hint="The street address or building/plot details."
+                    formControlName="addressLine1"
+                    [maxLength]="150"
+                    [leadingIcon]="true"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 21s7-6.5 7-11.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                      <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  </app-text-input>
+
+                  <app-text-input
+                    label="Address Line 2 (optional)"
+                    hint="Additional address details such as floor, suite or area."
+                    formControlName="addressLine2"
+                    [maxLength]="150"
+                    [leadingIcon]="true"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 21s7-6.5 7-11.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                  </app-text-input>
+                </div>
+
+                <div class="org-setup-row">
+                  <app-select label="Country" formControlName="countryCode" [options]="countryOptions()" [leadingIcon]="true">
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  </app-select>
+
+                  <app-select label="State" formControlName="stateId" [options]="stateOptions()" [leadingIcon]="true">
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 21s7-6.5 7-11.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                  </app-select>
+                </div>
+
+                <div class="org-setup-row">
+                  <app-text-input
+                    label="District (optional)"
+                    hint="The administrative district this address falls under, if applicable."
+                    formControlName="district"
+                    [maxLength]="100"
+                    [leadingIcon]="true"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 5.5 9 4l6 2 5-1.5v14L15 20l-6-2-5 1.5v-14Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                      <path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  </app-text-input>
+
+                  <app-text-input
+                    label="City / Town / Village"
+                    hint="The locality this address is based in."
+                    formControlName="city"
+                    [maxLength]="100"
+                    [leadingIcon]="true"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 21V9.5L12 4l8 5.5V21M4 21h16M9 21v-5h6v5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                  </app-text-input>
+                </div>
+
+                <div class="org-setup-field--full">
+                  <app-text-input
+                    label="PIN / Postal Code (optional)"
+                    hint="Used for verification and shipping."
+                    formControlName="postalCode"
+                    [maxLength]="20"
+                    [leadingIcon]="true"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                      <path d="m3.5 7 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                  </app-text-input>
+                </div>
+              </div>
+
+              <div class="org-setup-repeat-block org-setup-field--full" [formGroup]="form.controls.emergencyContact">
+                <div class="org-setup-repeat-block__header">
+                  <h3 class="org-setup-repeat-block__title">Emergency Contact (optional)</h3>
+                </div>
+
+                <div class="org-setup-row">
+                  <app-text-input
+                    label="Contact Name"
+                    hint="The person to contact in case of an emergency."
+                    formControlName="contactName"
+                    [maxLength]="150"
+                    [leadingIcon]="true"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </app-text-input>
+
+                  <app-text-input label="Relationship (optional)" hint="e.g. Spouse, Parent, Sibling." formControlName="relationship" [maxLength]="100" [leadingIcon]="true">
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="9" cy="12" r="4" stroke="currentColor" stroke-width="1.6" />
+                      <circle cx="15" cy="12" r="4" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  </app-text-input>
+                </div>
+
+                <div class="org-setup-row">
+                  <app-text-input
+                    label="Mobile Number"
+                    formControlName="mobileNumber"
+                    type="tel"
+                    [leadingIcon]="true"
+                    [invalid]="!!emergencyContactMobileNumberError()"
+                    [errorMessage]="emergencyContactMobileNumberError()"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="6" y="2" width="12" height="20" rx="2" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </app-text-input>
+
+                  <app-text-input label="Alternate Mobile Number (optional)" formControlName="alternateMobileNumber" type="tel" [leadingIcon]="true">
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="6" y="2" width="12" height="20" rx="2" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </app-text-input>
+                </div>
+
+                <div class="org-setup-field--full">
+                  <app-text-input
+                    label="Email (optional)"
+                    formControlName="email"
+                    type="email"
+                    [maxLength]="254"
+                    [leadingIcon]="true"
+                    [invalid]="!!emergencyContactEmailError()"
+                    [errorMessage]="emergencyContactEmailError()"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
+                      <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </app-text-input>
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+
+        <div class="org-setup-page__actions">
+          <app-button type="button" variant="outline" [disabled]="activeTabIndex() === 0" (click)="goBack()">
+            <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Back
+          </app-button>
+
+          @if (isLastTab()) {
+            <app-button type="submit">{{ submitButtonLabel() }}</app-button>
+          } @else {
+            <app-button type="button" (click)="goNext()">
+              Next
+              <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </app-button>
+          }
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <app-modal [open]="confirmationOpen()" [title]="confirmModalTitle()" (closed)="closeConfirmation()">
+    @if (savedSuccessfully()) {
+      <div class="org-setup-success">
+        <span class="org-setup-success__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <p>
+          Employee <strong>{{ savedEmployeeName() }}</strong>
+          {{ isEditMode() ? 'was updated successfully.' : 'was created successfully.' }}
+        </p>
+      </div>
+    } @else if (confirmationOpen()) {
+      @let summary = confirmationSummary();
+      <p class="org-setup-confirm__intro">{{ confirmModalIntro() }}</p>
+
+      <dl class="org-setup-confirm__list">
+        <div class="org-setup-confirm__row">
+          <dt>Organization</dt>
+          <dd>{{ summary.organization }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Branch</dt>
+          <dd>{{ summary.branch }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Employee</dt>
+          <dd>{{ summary.fullName }} &middot; {{ summary.employeeCode }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Department</dt>
+          <dd>{{ summary.department }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Designation</dt>
+          <dd>{{ summary.designation }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Employment Type</dt>
+          <dd>{{ summary.employmentType }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Date of Joining</dt>
+          <dd>{{ summary.dateOfJoining }}</dd>
+        </div>
+        @if (summary.reportingManager) {
+          <div class="org-setup-confirm__row">
+            <dt>Reporting Manager</dt>
+            <dd>{{ summary.reportingManager }}</dd>
+          </div>
+        }
+        <div class="org-setup-confirm__row">
+          <dt>Address</dt>
+          <dd>{{ summary.hasAddress ? 'Provided' : 'Not provided' }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Emergency Contact</dt>
+          <dd>{{ summary.hasEmergencyContact ? 'Provided' : 'Not provided' }}</dd>
+        </div>
+        @if (summary.status) {
+          <div class="org-setup-confirm__row">
+            <dt>Status</dt>
+            <dd>{{ summary.status }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div modal-footer>
+      @if (savedSuccessfully()) {
+        <app-button variant="outline" (click)="goToListAfterSave()">Back to List Page</app-button>
+        <app-button (click)="goToDashboardAfterSave()">Go to Dashboard</app-button>
+      } @else {
+        <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
+        <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">{{ confirmSubmitLabel() }}</app-button>
+      }
+    </div>
+  </app-modal>
+</div>

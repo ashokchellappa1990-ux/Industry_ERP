@@ -1,8 +1,12 @@
+export type AccountStatus = 'pending_verification' | 'active' | 'inactive' | 'suspended';
+
 export interface PublicUser {
   id: string;
-  email: string;
+  username: string;
+  email: string | null;
   fullName: string;
-  isActive: boolean;
+  accountStatus: AccountStatus;
   emailVerifiedAt: string | null;
   lastLoginAt: string | null;
+  mustChangePassword: boolean;
 }

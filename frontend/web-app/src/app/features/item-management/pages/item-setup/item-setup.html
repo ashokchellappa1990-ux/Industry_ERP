@@ -1,0 +1,719 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Item Setup'"
+    [description]="
+      isEditMode()
+        ? 'Update this item\'s details. You can review everything before the changes are saved.'
+        : 'Tell us about this item. You can review everything before it\'s saved.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Masters' },
+      { label: 'Item Management' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToItemList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loadingEditDetail()) {
+    <app-loader size="small" label="Loading this item's details…" />
+  }
+
+  <form class="org-setup-page__form" [class.org-setup-page__form--hidden]="loadingEditDetail()" [formGroup]="form" (ngSubmit)="openConfirmation()" novalidate>
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+
+    @if (isEditMode() && !loadingEditDetail()) {
+      <div class="org-setup-identity">
+        <div class="org-setup-identity__info">
+          <strong>{{ form.controls.itemName.value || 'Untitled item' }}</strong>
+          <span>{{ form.controls.itemCode.value }}</span>
+          @if (selectedOrganizationCode(); as organizationCode) {
+            <span>{{ organizationCode }}</span>
+          }
+        </div>
+
+        <div class="org-setup-status-control">
+          <label for="itemStatus">Status</label>
+          <select
+            id="itemStatus"
+            formControlName="itemStatus"
+            [class.org-setup-status-control__select--inactive]="form.controls.itemStatus.value === 'inactive'"
+          >
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    <div class="org-setup-layout">
+      <nav class="org-setup-rail" role="tablist">
+        @for (tab of tabs; track tab.label; let i = $index; let last = $last) {
+          <div class="org-setup-rail__item">
+            <button
+              type="button"
+              role="tab"
+              class="org-setup-rail__step"
+              [class.org-setup-rail__step--completed]="i < activeTabIndex()"
+              [class.org-setup-rail__step--active]="activeTabIndex() === i"
+              [attr.aria-selected]="activeTabIndex() === i"
+              (click)="goToTab(i)"
+            >
+              <span class="org-setup-rail__indicator">
+                @if (i < activeTabIndex()) {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                } @else {
+                  <span class="org-setup-rail__dot"></span>
+                }
+              </span>
+              <span class="org-setup-rail__text">
+                <span class="org-setup-rail__step-number">Step {{ i + 1 }}</span>
+                <span class="org-setup-rail__step-label">{{ tab.label }}</span>
+              </span>
+            </button>
+            @if (!last) {
+              <span class="org-setup-rail__connector" [class.org-setup-rail__connector--completed]="i < activeTabIndex()"></span>
+            }
+          </div>
+        }
+      </nav>
+
+      <div class="org-setup-layout__content">
+    <section class="app-card org-setup-section">
+      <div class="org-setup-section__header">
+        <div class="org-setup-section__title-group">
+          <span class="org-setup-section__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 11v5.5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2 class="org-setup-section__title">{{ tabs[activeTabIndex()].label }}</h2>
+        </div>
+        <span class="org-setup-section__step-badge">Step {{ activeTabIndex() + 1 }} of {{ tabs.length }}</span>
+      </div>
+
+      @if (activeTabIndex() === 0) {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row">
+            <app-select
+              label="Organization"
+              hint="The organization this item belongs to. Determines which branches and categories are available."
+              formControlName="organizationId"
+              [options]="organizationOptions()"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!organizationIdError()"
+              [errorMessage]="organizationIdError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-select>
+
+            <div class="app-field">
+              <label class="app-field__label">Organization Code</label>
+              <p class="app-field__hint">Automatically populated from the selected organization.</p>
+              <input class="app-input" type="text" [value]="selectedOrganizationCode() ?? ''" disabled readonly />
+            </div>
+          </div>
+
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Associated With<span class="app-field__required" aria-hidden="true">*</span></label>
+            <p class="app-field__hint">
+              An item can be available across the whole organization, or scoped to one specific branch only. Whole-organization
+              items appear in every branch's item list; branch-specific items appear only for that branch.
+            </p>
+            <div class="app-checkbox-grid">
+              @for (option of associatedWithOptions; track option.value) {
+                <label class="app-checkbox-card">
+                  <input type="radio" formControlName="associatedWith" [value]="option.value" />
+                  <span class="app-checkbox-card__body">
+                    <span class="app-checkbox-card__label">{{ option.label }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+          </div>
+
+          @if (isBranchScoped()) {
+            <div class="org-setup-field--full org-setup-row">
+              <app-select
+                label="Branch"
+                hint="Active branches belonging to the selected organization."
+                formControlName="branchId"
+                [options]="branchOptions()"
+                [required]="true"
+                [leadingIcon]="true"
+                [invalid]="!!branchIdError()"
+                [errorMessage]="branchIdError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <circle cx="12" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-select>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTabIndex() === 1) {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+            <app-select
+              label="Item Type"
+              hint="E.g. Raw Material, Finished Goods, Consumable."
+              formControlName="itemTypeId"
+              [options]="itemTypeOptions()"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!itemTypeIdError()"
+              [errorMessage]="itemTypeIdError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="9" width="18" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                <path d="M7 9v2.5M11 9v2.5M15 9v2.5M19 9v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-select>
+
+            <app-select
+              label="Item Category (optional)"
+              hint="Pick an existing category/sub-category, or use the link to view/create one."
+              formControlName="itemCategoryId"
+              [options]="itemCategoryOptions()"
+              placeholder="No category"
+              [leadingIcon]="true"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </app-select>
+
+            <div class="app-field">
+              <label class="app-field__label">Manage Categories</label>
+              <p class="app-field__hint">Browse existing categories, or add a new one for this organization.</p>
+              <app-button
+                type="button"
+                variant="outline"
+                [disabled]="!form.controls.organizationId.value"
+                (click)="openAddCategoryModal()"
+              >
+                <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                View / Add Category
+              </app-button>
+            </div>
+          </div>
+
+          <div class="org-setup-field--full org-setup-row org-setup-row--thirds">
+            <app-text-input
+              label="Item Name"
+              hint="The full name of this item."
+              formControlName="itemName"
+              [maxLength]="150"
+              [charPattern]="itemNameCharPattern"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!itemNameError()"
+              [errorMessage]="itemNameError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-text-input>
+
+            <app-text-input
+              label="Item Code"
+              hint="A short, unique code identifying this item within its organization."
+              formControlName="itemCode"
+              [maxLength]="30"
+              [charPattern]="itemCodeCharPattern"
+              [uppercase]="true"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!itemCodeError()"
+              [errorMessage]="itemCodeError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m12 3 1.9 4.6 5 .4-3.8 3.3 1.2 4.9L12 13.8 7.7 16.2l1.2-4.9-3.8-3.3 5-.4L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </app-text-input>
+
+            <app-text-input
+              label="Display Name (optional)"
+              hint="Shown instead of the item name on documents, if provided."
+              formControlName="displayName"
+              [maxLength]="150"
+              [charPattern]="itemNameCharPattern"
+              [leadingIcon]="true"
+              [invalid]="!!displayNameError()"
+              [errorMessage]="displayNameError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-text-input>
+          </div>
+
+          <div class="org-setup-field--full org-setup-row">
+            <app-select
+              class="org-setup-field--compact"
+              label="Base Unit of Measure"
+              hint="The unit this item is tracked in, e.g. Nos, Kg or Litre."
+              formControlName="baseUomId"
+              [options]="uomOptions()"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!baseUomIdError()"
+              [errorMessage]="baseUomIdError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                <path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-select>
+          </div>
+
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Short Description (optional)</label>
+            <p class="app-field__hint">A short internal description of this item.</p>
+            <textarea class="app-input app-textarea" formControlName="shortDescription" maxlength="500" rows="3"></textarea>
+            <span class="app-field__counter">{{ form.controls.shortDescription.value.length }} / 500</span>
+          </div>
+        </div>
+      }
+
+      @if (activeTabIndex() === 2) {
+        <div class="org-setup-section__body">
+          <div class="org-setup-field--full org-setup-row">
+            <app-text-input
+              class="org-setup-field--compact"
+              label="HSN/SAC Code (optional)"
+              hint="4, 6 or 8-digit Indian HSN/SAC code."
+              inputMode="numeric"
+              formControlName="hsnCode"
+              [maxLength]="8"
+              [charPattern]="hsnCodeCharPattern"
+              [leadingIcon]="true"
+              [invalid]="!!hsnCodeError()"
+              [errorMessage]="hsnCodeError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-text-input>
+
+            <div class="app-field">
+              <label class="app-field__label">GST Rate Type<span class="app-field__required" aria-hidden="true">*</span></label>
+              <p class="app-field__hint">Flat = one rate for the whole value. Slab Based = different rates per value range.</p>
+              <div class="app-checkbox-grid app-checkbox-grid--compact">
+                @for (option of gstRateTypeOptions; track option.value) {
+                  <label class="app-checkbox-card app-checkbox-card--compact">
+                    <input type="radio" formControlName="gstRateType" [value]="option.value" />
+                    <span class="app-checkbox-card__body">
+                      <span class="app-checkbox-card__label">{{ option.label }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            @if (!isSlabBased()) {
+              <app-text-input
+                label="GST Rate % (optional)"
+                hint="The GST rate applicable to this item, between 0 and 100."
+                inputMode="decimal"
+                formControlName="gstRatePercent"
+                [maxLength]="6"
+                [charPattern]="decimalCharPattern"
+                [leadingIcon]="true"
+                [invalid]="!!gstRatePercentError()"
+                [errorMessage]="gstRatePercentError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </app-text-input>
+            }
+          </div>
+
+          @if (isSlabBased()) {
+            <div class="org-setup-field--full">
+              <label class="app-field__label">Tax Slabs<span class="app-field__required" aria-hidden="true">*</span></label>
+              <p class="app-field__hint">
+                An item can have several slabs - each one a value range (minimum, optional maximum) and the GST percent that
+                applies within it. Leave the maximum blank on the topmost slab for "and above".
+              </p>
+
+              @for (slabGroup of taxSlabsArray.controls; track slabGroup; let i = $index) {
+                <div class="org-setup-repeat-block" [formGroup]="slabGroup">
+                  <div class="org-setup-repeat-block__header">
+                    <h3 class="org-setup-repeat-block__title">Slab {{ i + 1 }}</h3>
+                    @if (taxSlabsArray.length > 1) {
+                      <button type="button" class="org-setup-repeat-block__remove" (click)="removeTaxSlab(i)">Remove</button>
+                    }
+                  </div>
+
+                  <div class="org-setup-row org-setup-row--thirds">
+                    <app-text-input
+                      label="Minimum Value"
+                      hint="Start of this slab's value range."
+                      inputMode="decimal"
+                      formControlName="minValue"
+                      [maxLength]="16"
+                      [charPattern]="decimalCharPattern"
+                      [required]="true"
+                      [leadingIcon]="true"
+                      [invalid]="!!taxSlabMinValueError(i)"
+                      [errorMessage]="taxSlabMinValueError(i)"
+                    >
+                      <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3v18M7 7.5c0-1.4 1.6-2.5 5-2.5s5 1.3 5 3-1.6 2.5-5 2.5-5 1.1-5 2.5 1.6 3 5 3 5-1.1 5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                      </svg>
+                    </app-text-input>
+
+                    <app-text-input
+                      label="Maximum Value (optional)"
+                      hint="End of this slab's value range. Leave blank for 'and above'."
+                      inputMode="decimal"
+                      formControlName="maxValue"
+                      [maxLength]="16"
+                      [charPattern]="decimalCharPattern"
+                      [leadingIcon]="true"
+                      [invalid]="!!taxSlabMaxValueError(i)"
+                      [errorMessage]="taxSlabMaxValueError(i)"
+                    >
+                      <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3v18M7 7.5c0-1.4 1.6-2.5 5-2.5s5 1.3 5 3-1.6 2.5-5 2.5-5 1.1-5 2.5 1.6 3 5 3 5-1.1 5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                      </svg>
+                    </app-text-input>
+
+                    <app-text-input
+                      label="GST %"
+                      hint="GST percent applicable within this range."
+                      inputMode="decimal"
+                      formControlName="gstPercent"
+                      [maxLength]="6"
+                      [charPattern]="decimalCharPattern"
+                      [required]="true"
+                      [leadingIcon]="true"
+                      [invalid]="!!taxSlabGstPercentError(i)"
+                      [errorMessage]="taxSlabGstPercentError(i)"
+                    >
+                      <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                        <path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                      </svg>
+                    </app-text-input>
+                  </div>
+                </div>
+              }
+
+              <app-button type="button" variant="outline" class="org-setup-field--full" (click)="addTaxSlab()">
+                <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Add Another Slab
+              </app-button>
+            </div>
+          }
+
+          <div class="org-setup-field--full">
+            <label class="app-checkbox-card app-checkbox-card--inline">
+              <input type="checkbox" formControlName="isStockItem" />
+              <span class="app-checkbox-card__body">
+                <span class="app-checkbox-card__label">Stock item</span>
+                <span class="app-checkbox-card__hint">
+                  @if (stockPlanningFieldsEnabled()) {
+                    Tracked for stock planning - turn off for pure services to hide the fields below.
+                  } @else {
+                    Pure service - Reorder/Minimum/Maximum Stock Level are hidden.
+                  }
+                </span>
+              </span>
+            </label>
+          </div>
+
+          @if (stockPlanningFieldsEnabled()) {
+            <div class="org-setup-field--full org-setup-row">
+              <app-text-input
+                label="Reorder Level (optional)"
+                hint="Stock level at which replenishment should be triggered."
+                inputMode="decimal"
+                formControlName="reorderLevel"
+                [maxLength]="14"
+                [charPattern]="decimalCharPattern"
+                [leadingIcon]="true"
+                [invalid]="!!reorderLevelError()"
+                [errorMessage]="reorderLevelError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="9" width="18" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input
+                label="Minimum Stock Level (optional)"
+                hint="The lowest stock level this item should be allowed to fall to."
+                inputMode="decimal"
+                formControlName="minimumStockLevel"
+                [maxLength]="14"
+                [charPattern]="decimalCharPattern"
+                [leadingIcon]="true"
+                [invalid]="!!minimumStockLevelError()"
+                [errorMessage]="minimumStockLevelError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="9" width="18" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+
+              <app-text-input
+                label="Maximum Stock Level (optional)"
+                hint="The highest stock level this item should be allowed to reach."
+                inputMode="decimal"
+                formControlName="maximumStockLevel"
+                [maxLength]="14"
+                [charPattern]="decimalCharPattern"
+                [leadingIcon]="true"
+                [invalid]="!!maximumStockLevelError()"
+                [errorMessage]="maximumStockLevelError()"
+              >
+                <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="9" width="18" height="6" rx="1" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </app-text-input>
+            </div>
+          }
+
+          <div class="org-setup-field--full org-setup-row">
+            <app-text-input
+              label="Standard Purchase Rate (optional)"
+              hint="An indicative purchase rate for this item."
+              inputMode="decimal"
+              formControlName="standardPurchaseRate"
+              [maxLength]="14"
+              [charPattern]="decimalCharPattern"
+              [leadingIcon]="true"
+              [invalid]="!!standardPurchaseRateError()"
+              [errorMessage]="standardPurchaseRateError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v18M7 7.5c0-1.4 1.6-2.5 5-2.5s5 1.3 5 3-1.6 2.5-5 2.5-5 1.1-5 2.5 1.6 3 5 3 5-1.1 5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-text-input>
+
+            <app-text-input
+              label="Standard Sales Rate (optional)"
+              hint="An indicative sales rate for this item."
+              inputMode="decimal"
+              formControlName="standardSalesRate"
+              [maxLength]="14"
+              [charPattern]="decimalCharPattern"
+              [leadingIcon]="true"
+              [invalid]="!!standardSalesRateError()"
+              [errorMessage]="standardSalesRateError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v18M7 7.5c0-1.4 1.6-2.5 5-2.5s5 1.3 5 3-1.6 2.5-5 2.5-5 1.1-5 2.5 1.6 3 5 3 5-1.1 5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-text-input>
+
+            <app-select label="Currency (optional)" hint="The currency the rates above are quoted in." formControlName="currencyCode" [options]="currencyOptions()" placeholder="Not specified" [leadingIcon]="true">
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                <path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </app-select>
+          </div>
+        </div>
+      }
+
+      @if (activeTabIndex() === 3) {
+        <div class="org-setup-section__body">
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Item Image (optional)</label>
+            <p class="app-field__hint">
+              Shown in the item list and view page.
+              @if (existingImagePresent() && !selectedImageFile()) {
+                An image is already uploaded - choose a new file only if you want to replace it.
+              }
+            </p>
+            <app-file-dropzone
+              accept="image/png,image/jpeg,image/webp"
+              hint="PNG, JPG/JPEG or WEBP. Maximum 5 MB."
+              [previewUrl]="imagePreviewUrl()"
+              [fileName]="selectedImageFile()?.name ?? null"
+              [fileSize]="selectedImageFile()?.size ?? null"
+              [error]="imageFileError()"
+              (fileSelected)="onImageFileChosen($event)"
+              (removed)="removeSelectedImage()"
+            />
+          </div>
+
+          <div class="app-field org-setup-field--full">
+            <label class="app-field__label">Remarks (optional)</label>
+            <p class="app-field__hint">Any additional notes about this item.</p>
+            <textarea class="app-input app-textarea" formControlName="remarks" maxlength="500" rows="3"></textarea>
+            <span class="app-field__counter">{{ form.controls.remarks.value.length }} / 500</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <div class="org-setup-page__actions">
+      <app-button type="button" variant="outline" [disabled]="activeTabIndex() === 0" (click)="goBack()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Back
+      </app-button>
+
+      @if (isLastTab()) {
+        <app-button type="submit">{{ submitButtonLabel() }}</app-button>
+      } @else {
+        <app-button type="button" (click)="goNext()">
+          Next
+          <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </app-button>
+      }
+    </div>
+      </div>
+    </div>
+  </form>
+
+  <app-modal [open]="addCategoryModalOpen()" [title]="'View / Add Category'" (closed)="closeAddCategoryModal()">
+    <div class="org-setup-inline-panel">
+      @if (addCategoryError()) {
+        <app-alert [message]="addCategoryError()!" />
+      }
+
+      <div class="app-field">
+        <label class="app-field__label">Existing Categories</label>
+        <p class="app-field__hint">Every category and sub-category already created for this organization.</p>
+        <div class="org-setup-inline-panel__view-list">
+          @for (option of categoryTreeOptions(); track option.value) {
+            <div>{{ option.label }}</div>
+          } @empty {
+            <div>No categories have been created yet for this organization.</div>
+          }
+        </div>
+      </div>
+
+      <div class="app-card app-card--muted org-setup-inline-panel">
+        <div class="app-field">
+          <label class="app-field__label" for="newCategoryName">Add New Category / Sub-category Name<span class="app-field__required" aria-hidden="true">*</span></label>
+          <input
+            id="newCategoryName"
+            class="app-input"
+            type="text"
+            maxlength="150"
+            [value]="newCategoryName()"
+            (input)="newCategoryName.set($any($event.target).value)"
+          />
+        </div>
+
+        <div class="app-field">
+          <label class="app-field__label" for="newCategoryParentId">Parent Category</label>
+          <select id="newCategoryParentId" class="app-input" [value]="newCategoryParentId()" (change)="newCategoryParentId.set($any($event.target).value)">
+            @for (option of newCategoryParentOptions(); track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+          <p class="app-field__hint">Leave as "No parent / top level" to create a root category.</p>
+        </div>
+      </div>
+    </div>
+
+    <div modal-footer>
+      <app-button type="button" variant="outline" (click)="closeAddCategoryModal()">Cancel</app-button>
+      <app-button type="button" [loading]="addCategorySubmitting()" (click)="submitNewCategory()">Save Category</app-button>
+    </div>
+  </app-modal>
+
+  <app-modal [open]="confirmationOpen()" [title]="confirmModalTitle()" (closed)="closeConfirmation()">
+    @if (savedSuccessfully()) {
+      <div class="org-setup-success">
+        <span class="org-setup-success__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <p>
+          Item <strong>{{ savedItemName() }}</strong>
+          {{ isEditMode() ? 'was updated successfully.' : 'was created successfully.' }}
+        </p>
+        @if (imageUploadWarning()) {
+          <app-alert message="The item was saved, but the image could not be uploaded. You can try again from the edit page." />
+        }
+      </div>
+    } @else if (confirmationOpen()) {
+      @let summary = confirmationSummary();
+      <p class="org-setup-confirm__intro">{{ confirmModalIntro() }}</p>
+
+      <dl class="org-setup-confirm__list">
+        <div class="org-setup-confirm__row">
+          <dt>Organization</dt>
+          <dd>{{ summary.organization }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Associated With</dt>
+          <dd>{{ summary.associatedWith }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Item</dt>
+          <dd>{{ summary.itemName }} &middot; {{ summary.itemCode }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Item Type</dt>
+          <dd>{{ summary.itemType }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Item Category</dt>
+          <dd>{{ summary.itemCategory }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Base UOM</dt>
+          <dd>{{ summary.baseUom }}</dd>
+        </div>
+        @if (summary.status) {
+          <div class="org-setup-confirm__row">
+            <dt>Status</dt>
+            <dd>{{ summary.status }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div modal-footer>
+      @if (savedSuccessfully()) {
+        <app-button variant="outline" (click)="goToListAfterSave()">Back to List Page</app-button>
+        <app-button (click)="goToDashboardAfterSave()">Go to Dashboard</app-button>
+      } @else {
+        <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
+        <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">{{ confirmSubmitLabel() }}</app-button>
+      }
+    </div>
+  </app-modal>
+</div>

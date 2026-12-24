@@ -1,57 +1,211 @@
-<div class="login-page">
-  <div class="login-page__card app-card">
-    <div class="login-page__brand">
-      <h1>ERP Platform</h1>
-      <p class="login-page__tagline">Sign in to your workspace</p>
+<div class="login-split">
+  <section class="login-split__brand-panel">
+    <div class="login-split__brand-logo-plate">
+      <img class="login-split__brand-logo" src="assets/branding/app-logo-full.png" alt="RockToFort ERP — Quarry to Crusher to Customer" />
     </div>
 
-    @if (authenticatedUser(); as user) {
-      <div class="login-page__success" role="status">
-        <h2>Welcome, {{ user.fullName }}</h2>
-        <p>You're signed in as {{ user.email }}.</p>
-        <p class="login-page__note">
-          Company onboarding and the dashboard are part of the next development milestone.
-        </p>
+    <div class="login-split__hero">
+      <h1 class="login-split__heading-main">{{ appConfig().branding.tagline }}</h1>
+      <p class="login-split__description">{{ appConfig().branding.description }}</p>
+
+      <div class="login-split__chips">
+        @for (chip of appConfig().branding.featureHighlights; track chip.code) {
+          <div class="login-split__chip">
+            <span class="login-split__chip-icon" aria-hidden="true">
+              @switch (chip.code) {
+                @case ('PRODUCTION_MANAGEMENT') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="m12 3 8 14H4Zm0 5 5 9H7Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                }
+                @case ('DISPATCH_LOGISTICS') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M3 7h10v8H3Zm10 2h4l4 4v2h-8Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="7" cy="17.5" r="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <circle cx="17" cy="17.5" r="1.5" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                }
+                @case ('INVENTORY_CONTROL') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M4 7.5 12 12l8-4.5M12 12v9"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                }
+                @case ('SALES_BILLING') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 19V5m5 14v-9m5 9V9m5 10V4"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path d="m4 13 5-4 5 2 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                }
+                @case ('PURCHASE_PROCUREMENT') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="9" cy="6" r="2" stroke="currentColor" stroke-width="1.6" />
+                    <path
+                      d="M3 10h5l2 9H5ZM19 4h-4l-1 5h6Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M15 9v10h4V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                }
+                @case ('FLEET_EQUIPMENT') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="11" width="12" height="7" rx="1" stroke="currentColor" stroke-width="1.6" />
+                    <path
+                      d="M6 11V8a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v3M17 13h2l2 2v3h-4Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="19" cy="18.5" r="1.3" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                }
+                @case ('FINANCE_ACCOUNTS') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="5" y="3" width="14" height="18" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M8 7h8M8 11h2m3 0h2m-7 4h2m3 0h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                }
+                @case ('REPORTS_ANALYTICS') {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 19V9m5 10V5m5 14v-6m5 6V3"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="17" cy="7" r="3.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m21.5 11.5-2-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                }
+                @default {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                }
+              }
+            </span>
+            <span class="login-split__chip-label">{{ chip.label }}</span>
+          </div>
+        }
       </div>
-    } @else {
+    </div>
+
+    <div class="login-split__developer">
+      <img
+        class="login-split__developer-logo"
+        src="assets/branding/scopetosolution-logo.png"
+        alt="ScopeToSolution Technologies Pvt. Ltd."
+      />
+      <span class="login-split__developer-divider" aria-hidden="true"></span>
+      <span class="login-split__developer-text">Developed by {{ appConfig().attribution.developerName }}</span>
+      <span class="login-split__developer-copyright">© {{ appConfig().attribution.copyrightYear }} All Rights Reserved.</span>
+    </div>
+  </section>
+
+  <section class="login-split__form-panel">
+    <span class="login-split__form-corner-accent" aria-hidden="true"></span>
+    <span class="login-split__form-watermark" aria-hidden="true">
+      <svg viewBox="0 0 64 40" fill="none">
+        <path d="M2 38 16 14l8 10 6-9 10 15 12-24 10 32Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      </svg>
+    </span>
+
+    <div class="login-split__form-wrapper">
+      <h2 class="login-split__heading">Welcome Back</h2>
+      <p class="login-split__subheading">Sign in to access {{ appConfig().branding.applicationName }}</p>
+
       @if (serverError(); as message) {
         <app-alert [message]="message" />
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
         <app-text-input
-          label="Email"
+          label="Username"
           type="email"
-          placeholder="you@company.com"
+          placeholder="Enter your username"
           autocomplete="username"
           formControlName="email"
+          [leadingIcon]="true"
+          [maxLength]="emailMaxLength"
           [invalid]="!!emailError()"
           [errorMessage]="emailError()"
-        />
+        >
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6" />
+            <path d="M4.5 20c1.4-3.6 4.4-5.5 7.5-5.5s6.1 1.9 7.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </app-text-input>
 
         <app-password-input
           label="Password"
           placeholder="Enter your password"
           formControlName="password"
+          [leadingIcon]="true"
+          [maxLength]="passwordMaxLength"
           [invalid]="!!passwordError()"
           [errorMessage]="passwordError()"
-        />
+        >
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="10.5" width="14" height="9" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </app-password-input>
 
-        <div class="login-page__row">
+        <div class="login-split__row">
           <label class="app-checkbox">
             <input type="checkbox" formControlName="rememberMe" />
             Remember me
           </label>
-          <a routerLink="/forgot-password" class="login-page__link">Forgot password?</a>
+          <a routerLink="/forgot-password" class="login-split__link">Forgot Password?</a>
         </div>
 
-        <app-button type="submit" [loading]="isSubmitting()">Sign In</app-button>
+        <app-button type="submit" [loading]="isSubmitting()">
+          Sign In
+          <svg class="login-split__submit-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </app-button>
       </form>
 
-      <p class="login-page__footer">
+      <p class="login-split__footer-note">
         Don't have an account?
-        <a routerLink="/register" class="login-page__link">Create Account</a>
+        <a routerLink="/register" class="login-split__link">Create Account</a>
       </p>
-    }
-  </div>
+    </div>
+  </section>
 </div>

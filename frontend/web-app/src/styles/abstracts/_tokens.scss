@@ -2,18 +2,37 @@
 // Bootstrap is themed from these values in styles.scss; components reference the CSS custom
 // properties emitted by styles/themes/_light.scss rather than these Sass variables directly.
 
-$color-primary: #1452cc;
-$color-primary-dark: #0e3c99;
+// Rock Fort ERP brand palette. These are the static fallback values baked into the CSS - the
+// ThemeService overrides the resulting custom properties at runtime from the database-driven
+// application_settings (THEME_* keys), so changing the DB value doesn't require touching this
+// file; this file only has to stay correct as the safe fallback if that load ever fails.
+$color-primary: #01387e;
+$color-primary-dark: #022f6c;
 $color-primary-subtle: #e8f0fe;
+$color-secondary: #119cb3;
+$color-accent: #fd530f;
+$color-navigation: #0b1f3a;
+$color-light-teal: #ddf3f6;
+$color-light-orange: #fff0e9;
+$color-info: #119cb3;
+$color-sidebar-bg: #01387e;
+$color-sidebar-hover-bg: #f45116;
+$color-sidebar-hover-text: #ffffff;
 
-$color-text: #1a1f29;
-$color-text-muted: #5b6372;
-$color-border: #d7dce3;
+$color-text: #1f2937;
+$color-text-muted: #64748b;
+$color-border: #e2e8f0;
+// A more visible border specifically for form-field controls (inputs/selects/textareas), so
+// those outlines read clearly without darkening every other bordered surface (cards, dropzones).
+$color-border-strong: #94a3b8;
 $color-surface: #ffffff;
 $color-surface-muted: #f5f7fa;
-$color-danger: #c62828;
+$color-danger: #dc2626;
 $color-danger-subtle: #fdecea;
-$color-success: #1e7e34;
+$color-success: #16a34a;
+$color-success-subtle: #e9f6ec;
+$color-warning: #d97706;
+$color-warning-subtle: #fdf3e2;
 
 $font-family-base: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 

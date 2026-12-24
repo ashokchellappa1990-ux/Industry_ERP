@@ -1,0 +1,241 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'Organization Details'"
+    description="Everything saved for this organization, grouped by section."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Tenant & Organization' },
+      { label: 'Organization Setup', route: '/dashboard/organizations' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading organization details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M4 21h16M13 21V9h6a1 1 0 0 1 1 1v11"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <h2>Basic Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Organization Name</span>
+            <strong>{{ detail.organizationName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Display Name</span>
+            <strong>{{ detail.displayName || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Organization Code</span>
+            <strong>{{ detail.organizationCode }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Organization Type</span>
+            <strong>{{ detail.organizationTypeName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Industry Type</span>
+            <strong>{{ detail.industryTypeName }}</strong>
+          </div>
+          @if (detail.entityNatureName) {
+            <div class="org-list-table__expanded-field">
+              <span>Nature of Entity</span>
+              <strong>{{ detail.entityNatureName }}</strong>
+            </div>
+          }
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ detail.organizationStatus === 'active' ? 'Active' : 'Inactive' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Website</span>
+            <strong>{{ detail.website || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Created On</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          @if (detail.businessDescription) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Business Description</span>
+              <strong>{{ detail.businessDescription }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <h2>Regional Settings</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Country</span>
+            <strong>{{ detail.countryName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Base Currency</span>
+            <strong>{{ detail.baseCurrencyName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Time Zone</span>
+            <strong>{{ detail.timezoneName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Date Format</span>
+            <strong>{{ detail.dateFormatName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Number Format</span>
+            <strong>{{ detail.numberFormatName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Language</span>
+            <strong>{{ detail.languageName }}</strong>
+          </div>
+        </div>
+      </section>
+
+      @if (detail.taxRegistrations.length > 0) {
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <span class="app-section-header__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M9 3h6l4 4v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 0v4a1 1 0 0 0 1 1h5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h2>Tax Registrations</h2>
+          </header>
+          <div class="org-view__grid">
+            @for (tax of detail.taxRegistrations; track $index) {
+              <div class="org-list-table__expanded-field">
+                <span>{{ tax.taxTypeName }}</span>
+                <strong>{{ tax.registrationNumber || '—' }}</strong>
+              </div>
+              <div class="org-list-table__expanded-field">
+                <span>{{ tax.taxTypeName }} Status</span>
+                <strong>{{ tax.registrationStatusName }}</strong>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Contact Details</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Primary Contact Person</span>
+            <strong>{{ detail.primaryContactPerson }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Business Email</span>
+            <strong>{{ detail.businessEmail }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Mobile Number</span>
+            <strong>{{ detail.mobileNumber }}</strong>
+          </div>
+          @if (detail.alternateContactNumber) {
+            <div class="org-list-table__expanded-field">
+              <span>Alternate Contact Number</span>
+              <strong>{{ detail.alternateContactNumber }}</strong>
+            </div>
+          }
+          @for (contact of detail.additionalContacts; track $index) {
+            <div class="org-list-table__expanded-field">
+              <span>Additional Contact</span>
+              <strong>{{ contact.contactPerson }} &middot; {{ contact.mobileNumber }}@if (contact.email) { &middot; {{ contact.email }} }</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+          <h2>Address{{ detail.addresses.length > 1 ? 'es' : '' }}</h2>
+        </header>
+        <div class="org-view__grid">
+          @for (address of detail.addresses; track $index) {
+            <div class="org-list-table__expanded-field">
+              <span>{{ address.addressTypeName }}{{ address.isPrimary ? ' (Primary)' : '' }}</span>
+              <strong>{{ address.addressLine1 }}{{ address.addressLine2 ? ', ' + address.addressLine2 : '' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>City / State</span>
+              <strong>{{ address.city }}, {{ address.stateName }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Country / PIN</span>
+              <strong>{{ address.countryName }} - {{ address.postalCode }}</strong>
+            </div>
+            @if (address.landmark) {
+              <div class="org-list-table__expanded-field">
+                <span>Landmark</span>
+                <strong>{{ address.landmark }}</strong>
+              </div>
+            }
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>

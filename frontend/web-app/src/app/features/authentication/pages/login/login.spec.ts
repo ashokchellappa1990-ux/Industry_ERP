@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../../core/authentication/auth.service';
 import { LoginPage } from './login';
@@ -35,18 +35,21 @@ describe('LoginPage', () => {
     expect(fixture.componentInstance['passwordError']()).toBe('Password is required');
   });
 
-  it('logs in and shows the authenticated user on success', async () => {
+  it('logs in and navigates to the dashboard on success', async () => {
     const user = {
       id: '1',
+      username: 'admin',
       email: 'admin@erp-platform.local',
       fullName: 'Platform Administrator',
-      isActive: true,
+      accountStatus: 'active' as const,
       emailVerifiedAt: null,
       lastLoginAt: null,
     };
     const login = vi.fn().mockResolvedValue(user);
     const fixture = await setup({ login });
     const page = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     page['form'].setValue({ email: 'admin@erp-platform.local', password: 'DevPassword123!', rememberMe: false });
     await page['onSubmit']();
@@ -56,7 +59,7 @@ describe('LoginPage', () => {
       password: 'DevPassword123!',
       rememberMe: false,
     });
-    expect(page['authenticatedUser']()).toEqual(user);
+    expect(navigateSpy).toHaveBeenCalledWith('/dashboard');
   });
 
   it('surfaces the API error message without ever showing the password', async () => {
@@ -73,6 +76,5 @@ describe('LoginPage', () => {
     await page['onSubmit']();
 
     expect(page['serverError']()).toBe('Invalid email or password');
-    expect(page['authenticatedUser']()).toBeNull();
   });
 });

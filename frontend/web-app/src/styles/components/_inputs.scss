@@ -13,17 +13,40 @@
   color: var(--app-color-text);
 }
 
+.app-field__required {
+  margin-left: 0.125rem;
+  color: var(--app-color-accent);
+  font-weight: 700;
+}
+
+// Explains why a field is needed, not what it looks like - sits between the label and the
+// control itself so it reads before the user starts typing. Clipped to one line by default; the
+// native [title] tooltip (set alongside this in each component's template) reveals the full text
+// on hover when it doesn't fit.
+.app-field__hint {
+  margin: -0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .app-input-wrapper {
   position: relative;
   display: flex;
   align-items: center;
+  // Pinned to the control's own fixed height so it can never be stretched taller than the field
+  // by a flex/grid sibling elsewhere in the row - that mismatch is what let the leading-icon badge
+  // drift out of alignment with the field it sits in.
+  height: var(--app-control-height);
 }
 
 .app-input {
   width: 100%;
   height: var(--app-control-height);
   padding-inline: var(--app-spacing-3);
-  border: 1px solid var(--app-color-border);
+  border: 1px solid var(--app-color-border-strong);
   border-radius: var(--app-radius-md);
   background-color: var(--app-color-surface);
   color: var(--app-color-text);
@@ -33,16 +56,74 @@
   @include mixins.focus-ring;
 
   &:focus-visible {
-    border-color: var(--app-color-primary);
+    border-color: var(--app-color-secondary);
   }
 
   &.is-invalid {
     border-color: var(--app-color-danger);
   }
+
+  &:disabled {
+    background-color: var(--app-color-surface-muted);
+    color: var(--app-color-text-muted);
+    cursor: not-allowed;
+  }
 }
 
 .app-input--with-trailing-action {
   padding-right: 2.75rem;
+}
+
+// A select's own dropdown chevron and the trailing-action badge both want the field's right edge,
+// which otherwise overlaps them into one unreadable blob - push the chevron further left and widen
+// the reserved space to fit both.
+.app-select.app-input--with-trailing-action {
+  padding-right: 4.5rem;
+  background-position: right 2.75rem center;
+}
+
+.app-input--with-leading-icon {
+  padding-left: 2.875rem;
+}
+
+// A small square badge centered inside the field's left edge - teal background, bold
+// primary-blue icon, matching the badge treatment used for section and page-header icons
+// elsewhere in the app. Centered with top:50%/translateY rather than top:0/bottom:0 stretching,
+// so it stays a fixed size and perfectly centered regardless of the field's actual rendered
+// height.
+.app-input__leading-icon {
+  position: absolute;
+  left: 0.3125rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: var(--app-radius-sm);
+  background-color: var(--app-color-light-teal);
+  color: var(--app-color-primary);
+  pointer-events: none;
+
+  svg {
+    width: 17px;
+    height: 17px;
+
+    path,
+    circle,
+    rect {
+      stroke-width: 2.1;
+    }
+  }
+}
+
+.app-textarea {
+  height: auto;
+  min-height: 5.5rem;
+  padding-block: var(--app-spacing-2);
+  resize: vertical;
+  font-family: inherit;
 }
 
 .app-input__trailing-action {
@@ -64,9 +145,29 @@
   }
 }
 
+// A filled variant for a trailing action that opens a quick-add popup (e.g. Gate Entry Setup's
+// Vehicle/Transport Company "+" buttons) - a solid brand-blue badge with a white icon, so it reads
+// as a clear "add new" button rather than the subdued icon-only style the password-visibility
+// toggle uses.
+.app-input__trailing-action--add {
+  background-color: var(--app-color-primary);
+  color: #ffffff;
+
+  &:hover {
+    background-color: var(--app-color-primary-dark);
+    color: #ffffff;
+  }
+}
+
 .app-field__error {
   font-size: 0.8125rem;
   color: var(--app-color-danger);
+}
+
+.app-field__counter {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--app-color-text-muted);
 }
 
 .app-checkbox {
@@ -75,4 +176,194 @@
   gap: var(--app-spacing-2);
   font-size: 0.875rem;
   color: var(--app-color-text);
+}
+
+// A self-contained bordered card for a single boolean/choice toggle plus a short description
+// beneath its label - used wherever a bare inline checkbox/radio needs more explanation and
+// breathing room than `.app-checkbox` gives it (e.g. warehouse/storage-location configuration).
+.app-checkbox-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-4);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-surface);
+  cursor: pointer;
+  transition: border-color var(--app-transition-fast), background-color var(--app-transition-fast);
+
+  &:hover {
+    border-color: var(--app-color-border-strong);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--app-color-secondary);
+    background-color: var(--app-color-surface-muted);
+  }
+
+  &:has(input:focus-visible) {
+    @include mixins.focus-ring;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    flex-shrink: 0;
+    margin-top: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--app-color-secondary);
+    cursor: pointer;
+  }
+}
+
+.app-checkbox-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.app-checkbox-card__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-color-text);
+}
+
+.app-checkbox-card__hint {
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+}
+
+// A leading icon badge for a card whose "input" is really just the whole card being clickable
+// (e.g. Gate Entry's "New Gate Entry" chooser) rather than an actual checkbox/radio - gives those
+// cards the same kind of affordance an input would, instead of starting flush with plain text.
+.app-checkbox-card__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-primary-subtle);
+  color: var(--app-color-primary);
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+// A single-line variant - label and hint sit side by side on one line instead of stacked, for a
+// card whose hint is short enough that stacking would just waste vertical space (e.g. Item
+// Setup's "Stock item" toggle). Wraps gracefully on a narrow viewport rather than overflowing.
+.app-checkbox-card--inline .app-checkbox-card__body {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--app-spacing-2);
+}
+
+// A low-profile variant for a card with a short, single-line label and no hint beneath it (e.g.
+// Item Setup's GST Rate Type toggle) - centers the radio/checkbox against the label instead of
+// top-aligning (which only makes sense for a taller label+hint stack), trims the padding so the
+// card doesn't dwarf the text-input row it shares, and stops the label from wrapping.
+.app-checkbox-card--compact {
+  align-items: center;
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+
+  .app-checkbox-card__label {
+    white-space: nowrap;
+  }
+}
+
+// A "pick one to proceed" chooser card (e.g. Gate Entry's "New Gate Entry" popup) - a light teal
+// surface with the title itself in brand blue, so each option reads as its own distinct, clickable
+// choice rather than a plain bordered box.
+.app-checkbox-card--chooser {
+  background-color: var(--app-color-light-teal);
+  border-color: var(--app-color-light-teal);
+
+  &:hover {
+    border-color: var(--app-color-secondary);
+  }
+
+  .app-checkbox-card__label {
+    color: var(--app-color-primary);
+  }
+
+  .app-checkbox-card__icon {
+    background-color: var(--app-color-surface);
+  }
+}
+
+// A row of `.app-checkbox-card`s that wraps and spaces evenly regardless of how many are in it.
+.app-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--app-spacing-4);
+}
+
+// A narrower variant for a short (e.g. two-option) toggle sharing a .org-setup-row with other
+// fields (e.g. Item Setup's GST Rate Type, next to HSN Code and GST Rate %) - the default 280px
+// minimum would force the row wider than its siblings want. Wide enough that a two-word label
+// (e.g. "Slab Based") fits .app-checkbox-card--compact's single line without wrapping.
+.app-checkbox-grid--compact {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--app-spacing-2);
+}
+
+// Forces exactly two cards per line regardless of available width (rather than auto-fill's own
+// as-many-as-fit-at-280px-minimum sizing, which collapses to one column inside a modal body
+// narrower than 560px) - for a small, fixed "pick one of two" chooser like Gate Entry's.
+.app-checkbox-grid--two-up {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 480px) {
+  .app-checkbox-grid--two-up {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-select {
+  cursor: pointer;
+  // Flat, consistent dropdown chevron instead of each browser's own native arrow, so a select
+  // reads as the same kind of "box" as a text input sitting next to it.
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--app-spacing-3) center;
+  background-size: 16px;
+}
+
+// A labelled field made of two sub-controls side by side (e.g. country dial code + local
+// number), sharing one visible label and one error line.
+.app-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-2);
+  margin-bottom: var(--app-spacing-4);
+}
+
+.app-field-group__row {
+  display: flex;
+  gap: var(--app-spacing-2);
+  align-items: flex-start;
+
+  .app-field {
+    margin-bottom: 0;
+  }
+}
+
+.app-field-group__country {
+  // Just wide enough for a dial code label (e.g. "India (+91)") without leaving the number
+  // field cramped - previously 11rem left the pair looking lopsided.
+  flex: 0 0 8rem;
+}
+
+.app-field-group__number {
+  flex: 1 1 auto;
+  min-width: 0;
 }

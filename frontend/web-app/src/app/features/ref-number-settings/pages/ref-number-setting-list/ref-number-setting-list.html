@@ -1,0 +1,159 @@
+<div class="org-list-page">
+  <app-page-header
+    [title]="'Reference Number Settings'"
+    [description]="'Configure the prefix, separator and width used to auto-generate reference numbers for each transaction type.'"
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'System' },
+      { label: 'Settings' },
+      { label: 'Reference Number Settings' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  </app-page-header>
+
+  <section class="app-card org-setup-section">
+    <div class="org-setup-section__body">
+      <div class="org-setup-field--full org-setup-row">
+        <app-select
+          label="Organization"
+          hint="Choose the organization whose reference number settings you want to view or change."
+          [options]="organizationOptions()"
+          [leadingIcon]="true"
+          [ngModel]="selectedOrganizationId()"
+          (ngModelChange)="onOrganizationChange($event)"
+        >
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </app-select>
+      </div>
+
+      @if (loadError()) {
+        <app-alert [message]="loadError()!" />
+      }
+
+      @if (loading()) {
+        <app-loader size="small" label="Loading reference number settings…" />
+      } @else if (selectedOrganizationId() && settings().length > 0) {
+        <table class="org-list-table">
+          <thead>
+            <tr>
+              <th>Transaction</th>
+              <th>Prefix</th>
+              <th>Separator</th>
+              <th>Width</th>
+              <th>Year/Month Format</th>
+              <th>Reset Frequency</th>
+              <th>Sample Next Number</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (setting of settings(); track setting.id) {
+              <tr>
+                <td>{{ setting.transactionName }}</td>
+                <td>{{ setting.prefix || '—' }}</td>
+                <td>{{ setting.separator }}</td>
+                <td>{{ setting.numberWidth }}</td>
+                <td>{{ yearMonthFormatLabel(setting.yearMonthFormat) }}</td>
+                <td>{{ resetFrequencyLabel(setting.resetFrequency) }}</td>
+                <td>{{ sampleReferenceNumber(setting) }}</td>
+                <td class="org-list-table__status-cell">
+                  <span class="org-list-table__status" [class.org-list-table__status--inactive]="!setting.isActive">
+                    {{ setting.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <app-button variant="outline" (click)="openEdit(setting)">Edit</app-button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else if (selectedOrganizationId()) {
+        <p class="app-field__hint">No reference number settings exist for this organization yet - they are created automatically the first time a document is generated.</p>
+      } @else {
+        <p class="app-field__hint">Select an organization above to view its reference number settings.</p>
+      }
+    </div>
+  </section>
+
+  <app-modal [open]="editOpen()" [title]="'Edit Reference Number Setting'" (closed)="closeEdit()">
+    @if (editError()) {
+      <app-alert [message]="editError()!" />
+    }
+    @if (editSetting(); as setting) {
+      <form [formGroup]="editForm" class="org-setup-field--full">
+        <p class="app-field__hint">{{ setting.transactionName }}</p>
+
+        <div class="org-setup-row">
+          <app-text-input label="Prefix (optional)" formControlName="prefix" [maxLength]="20" [leadingIcon]="true">
+            <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+          </app-text-input>
+
+          <app-text-input label="Separator" formControlName="separator" [maxLength]="5" [leadingIcon]="true">
+            <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+          </app-text-input>
+        </div>
+
+        <div class="org-setup-row">
+          <app-text-input
+            label="Number Width"
+            hint="Total digits the sequence number is padded to, 1-10."
+            inputMode="numeric"
+            formControlName="numberWidth"
+            [maxLength]="2"
+            [charPattern]="integerCharPattern"
+            [required]="true"
+            [leadingIcon]="true"
+          >
+            <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+          </app-text-input>
+        </div>
+
+        <div class="org-setup-row">
+          <app-select
+            label="Year/Month Format"
+            hint="Which year/month token (if any) appears in the generated number."
+            formControlName="yearMonthFormat"
+            [options]="yearMonthFormatOptions"
+            [leadingIcon]="true"
+          >
+            <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+          </app-select>
+
+          <app-select
+            label="Reset Frequency"
+            hint="How often the sequence number resets back to 1."
+            formControlName="resetFrequency"
+            [options]="resetFrequencyOptions"
+            [leadingIcon]="true"
+          >
+            <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /></svg>
+          </app-select>
+        </div>
+
+        <label class="app-checkbox-card app-checkbox-card--inline">
+          <input type="checkbox" formControlName="isActive" />
+          <span class="app-checkbox-card__body">
+            <span class="app-checkbox-card__label">Active</span>
+          </span>
+        </label>
+      </form>
+    }
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="closeEdit()">Cancel</app-button>
+      <app-button [loading]="editSubmitting()" (click)="submitEdit()">Save</app-button>
+    </div>
+  </app-modal>
+</div>

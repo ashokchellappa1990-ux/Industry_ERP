@@ -1,7 +1,7 @@
 export const UserQueries = {
   findById: `
     SELECT
-      id, email, password_hash, full_name, is_active, email_verified_at,
+      id, username, email, mobile_number, full_name, account_status, email_verified_at,
       failed_login_attempts, locked_until, last_login_at, created_at, updated_at
     FROM users
     WHERE id = $1
@@ -10,18 +10,34 @@ export const UserQueries = {
 
   findByEmail: `
     SELECT
-      id, email, password_hash, full_name, is_active, email_verified_at,
+      id, username, email, mobile_number, full_name, account_status, email_verified_at,
       failed_login_attempts, locked_until, last_login_at, created_at, updated_at
     FROM users
-    WHERE LOWER(email) = LOWER($1)
+    WHERE email_normalized = LOWER(TRIM($1))
+    LIMIT 1
+  `,
+
+  existsByUsername: `
+    SELECT 1
+    FROM users
+    WHERE username_normalized = LOWER(TRIM($1))
     LIMIT 1
   `,
 
   create: `
-    INSERT INTO users (email, password_hash, full_name)
-    VALUES ($1, $2, $3)
+    INSERT INTO users (username, email, mobile_number, full_name, account_status)
+    VALUES ($1, $2, $3, $4, $5)
     RETURNING
-      id, email, password_hash, full_name, is_active, email_verified_at,
+      id, username, email, mobile_number, full_name, account_status, email_verified_at,
+      failed_login_attempts, locked_until, last_login_at, created_at, updated_at
+  `,
+
+  updateProfile: `
+    UPDATE users
+    SET full_name = $2, email = $3, mobile_number = $4, updated_at = CURRENT_TIMESTAMP
+    WHERE id = $1
+    RETURNING
+      id, username, email, mobile_number, full_name, account_status, email_verified_at,
       failed_login_attempts, locked_until, last_login_at, created_at, updated_at
   `,
 

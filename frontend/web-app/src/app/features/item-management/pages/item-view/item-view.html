@@ -1,0 +1,223 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'Item Details'"
+    description="Everything saved for this item, grouped by section."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Masters' },
+      { label: 'Item Management', route: '/dashboard/items' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+
+    @if (detail() && canEdit()) {
+      <app-button page-header-actions (click)="goToEdit()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Edit
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading item details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Item Summary</h2>
+        </header>
+        <div class="org-view__grid">
+          @if (imageUrl()) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Item Image</span>
+              <img [src]="imageUrl()" alt="{{ detail.itemName }}" class="app-item-view-image" />
+            </div>
+          }
+          <div class="org-list-table__expanded-field">
+            <span>Item Name</span>
+            <strong>{{ detail.itemName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Item Code</span>
+            <strong>{{ detail.itemCode }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Organization</span>
+            <strong>{{ detail.organizationName }} ({{ detail.organizationCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Associated With</span>
+            <strong>{{ detail.branchName || 'Whole Organization' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Item Type</span>
+            <strong>{{ detail.itemTypeName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Item Category</span>
+            <strong>{{ detail.itemCategoryName || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Base Unit of Measure</span>
+            <strong>{{ detail.baseUomName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ detail.itemStatus === 'active' ? 'Active' : 'Inactive' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M4 21h16M13 21V9h6a1 1 0 0 1 1 1v11"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <h2>Basic Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Display Name</span>
+            <strong>{{ detail.displayName || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Brand Name</span>
+            <strong>{{ detail.brandName || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Stock Item</span>
+            <strong>{{ detail.isStockItem ? 'Yes' : 'No' }}</strong>
+          </div>
+          @if (detail.shortDescription) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Short Description</span>
+              <strong>{{ detail.shortDescription }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="9" width="18" height="6" rx="1" stroke="currentColor" stroke-width="2" />
+              <path d="M7 9v2.5M11 9v2.5M15 9v2.5M19 9v2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>Stock, Tax &amp; Pricing</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>HSN/SAC Code</span>
+            <strong>{{ detail.hsnCode || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>GST Rate Type</span>
+            <strong>{{ detail.gstRateType === 'slab' ? 'Slab Based' : 'Flat' }}</strong>
+          </div>
+          @if (detail.gstRateType === 'slab') {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Tax Slabs</span>
+              <strong>
+                @for (slab of detail.taxSlabs; track slab.id) {
+                  <div>{{ slab.minValue }} – {{ slab.maxValue ?? 'and above' }}: {{ slab.gstPercent }} %</div>
+                } @empty {
+                  <div>—</div>
+                }
+              </strong>
+            </div>
+          } @else {
+            <div class="org-list-table__expanded-field">
+              <span>GST Rate</span>
+              <strong>{{ detail.gstRatePercent !== null ? detail.gstRatePercent + ' %' : '—' }}</strong>
+            </div>
+          }
+          <div class="org-list-table__expanded-field">
+            <span>Reorder Level</span>
+            <strong>{{ detail.reorderLevel ?? '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Minimum Stock Level</span>
+            <strong>{{ detail.minimumStockLevel ?? '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Maximum Stock Level</span>
+            <strong>{{ detail.maximumStockLevel ?? '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Standard Purchase Rate</span>
+            <strong>{{ detail.standardPurchaseRate !== null ? (detail.currencyCode || '') + ' ' + detail.standardPurchaseRate : '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Standard Sales Rate</span>
+            <strong>{{ detail.standardSalesRate !== null ? (detail.currencyCode || '') + ' ' + detail.standardSalesRate : '—' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Audit Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Created On</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Last Updated On</span>
+            <strong>{{ detail.updatedAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          @if (detail.remarks) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Remarks</span>
+              <strong>{{ detail.remarks }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>

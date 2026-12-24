@@ -1,0 +1,382 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'User Setup'"
+    [description]="
+      isEditMode()
+        ? 'Update this user\'s profile and role. You can review everything before the changes are saved.'
+        : 'Create a new user and assign them a role. You can review everything before it\'s saved.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'User & Role' },
+      { label: 'User Master' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToUserList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loadingEditDetail()) {
+    <app-loader size="small" label="Loading this user's details…" />
+  }
+
+  <form
+    class="org-setup-page__form"
+    [class.org-setup-page__form--hidden]="loadingEditDetail()"
+    [formGroup]="form"
+    (ngSubmit)="openConfirmation()"
+    novalidate
+  >
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+
+    @if (isEditMode() && !loadingEditDetail()) {
+      <div class="org-setup-identity">
+        <div class="org-setup-identity__info">
+          <strong>{{ form.controls.fullName.value || 'Untitled user' }}</strong>
+          <span>{{ form.controls.username.value }}</span>
+          @if (selectedOrganizationCode(); as organizationCode) {
+            <span>{{ organizationCode }}</span>
+          }
+        </div>
+
+        <div class="org-setup-status-control">
+          <label for="userStatus">Status</label>
+          <select
+            id="userStatus"
+            formControlName="userStatus"
+            [class.org-setup-status-control__select--inactive]="form.controls.userStatus.value === 'suspended'"
+          >
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    <div class="org-setup-layout">
+      <nav class="org-setup-rail" role="tablist">
+        @for (tab of tabs; track tab.label; let i = $index; let last = $last) {
+          <div class="org-setup-rail__item">
+            <button
+              type="button"
+              role="tab"
+              class="org-setup-rail__step"
+              [class.org-setup-rail__step--completed]="i < activeTabIndex()"
+              [class.org-setup-rail__step--active]="activeTabIndex() === i"
+              [attr.aria-selected]="activeTabIndex() === i"
+              (click)="goToTab(i)"
+            >
+              <span class="org-setup-rail__indicator">
+                @if (i < activeTabIndex()) {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                } @else {
+                  <span class="org-setup-rail__dot"></span>
+                }
+              </span>
+              <span class="org-setup-rail__text">
+                <span class="org-setup-rail__step-number">Step {{ i + 1 }}</span>
+                <span class="org-setup-rail__step-label">{{ tab.label }}</span>
+              </span>
+            </button>
+            @if (!last) {
+              <span class="org-setup-rail__connector" [class.org-setup-rail__connector--completed]="i < activeTabIndex()"></span>
+            }
+          </div>
+        }
+      </nav>
+
+      <div class="org-setup-layout__content">
+        <section class="app-card org-setup-section">
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <span class="org-setup-section__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                  <path d="M12 11v5.5M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h2 class="org-setup-section__title">{{ tabs[activeTabIndex()].label }}</h2>
+            </div>
+            <span class="org-setup-section__step-badge">Step {{ activeTabIndex() + 1 }} of {{ tabs.length }}</span>
+          </div>
+
+          @if (activeTabIndex() === 0) {
+            <div class="org-setup-section__body">
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Organization"
+                  hint="The organization this user will belong to."
+                  formControlName="organizationId"
+                  [options]="organizationOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!organizationIdError()"
+                  [errorMessage]="organizationIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </app-select>
+
+                <div class="app-field">
+                  <label class="app-field__label">Organization Code</label>
+                  <p class="app-field__hint">Automatically populated from the selected organization.</p>
+                  <input class="app-input" type="text" [value]="selectedOrganizationCode() ?? ''" disabled readonly />
+                </div>
+              </div>
+
+              @if (!isEditMode()) {
+                <div class="org-setup-field--full">
+                  <app-text-input
+                    label="Username"
+                    hint="What this user will sign in with. Letters, numbers, dots, underscores and hyphens only."
+                    formControlName="username"
+                    [maxLength]="usernameMaxLength"
+                    [charPattern]="usernameCharPattern"
+                    [required]="true"
+                    [leadingIcon]="true"
+                    [invalid]="!!usernameError()"
+                    [errorMessage]="usernameError()"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M4.5 20c1.4-3.6 4.4-5.5 7.5-5.5s6.1 1.9 7.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </app-text-input>
+                  @if (!usernameError() && usernameStatusMessage(); as statusMessage) {
+                    <p class="app-field-hint" [class.app-field-hint--success]="usernameAvailability() === 'available'">
+                      {{ statusMessage }}
+                    </p>
+                  }
+                </div>
+              }
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-text-input
+                  label="Full Name"
+                  hint="The user's full name."
+                  formControlName="fullName"
+                  [maxLength]="fullNameMaxLength"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!fullNameError()"
+                  [errorMessage]="fullNameError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Email"
+                  hint="Used for account notifications."
+                  type="email"
+                  formControlName="email"
+                  [maxLength]="emailMaxLength"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!emailError()"
+                  [errorMessage]="emailError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-field--full">
+                <app-text-input
+                  label="Mobile Number"
+                  hint="Include the country code, e.g. +919876543210."
+                  formControlName="mobileNumber"
+                  type="tel"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!mobileNumberError()"
+                  [errorMessage]="mobileNumberError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="6" y="2" width="12" height="20" rx="2" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+            </div>
+          }
+
+          @if (activeTabIndex() === 1) {
+            <div class="org-setup-section__body">
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Role"
+                  hint="Determines what this user can view, create, edit and activate/deactivate."
+                  formControlName="roleId"
+                  [options]="roleOptions()"
+                  [required]="true"
+                  [leadingIcon]="true"
+                  [invalid]="!!roleIdError()"
+                  [errorMessage]="roleIdError()"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3 3 7.5v6C3 17.5 7 21 12 21s9-3.5 9-7.5v-6L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="m8.5 12.5 2.5 2.5L16 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </app-select>
+
+                <app-select
+                  label="Employee (optional)"
+                  hint="Optionally link this user account to an existing employee record. Not required."
+                  formControlName="employeeId"
+                  [options]="employeeOptions()"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-select>
+              </div>
+
+              @if (!isEditMode()) {
+                <div class="org-setup-field--full password-field">
+                  <app-password-input
+                    label="Temporary Password"
+                    placeholder="At least 10 characters"
+                    formControlName="temporaryPassword"
+                    [maxLength]="passwordMaxLength"
+                    [invalid]="!!temporaryPasswordError()"
+                    [errorMessage]="temporaryPasswordError()"
+                    (focusedChange)="onPasswordFocusChange($event)"
+                  />
+                  <p class="app-field__hint">The user must change this the first time they sign in.</p>
+
+                  @if (isPasswordFocused()) {
+                    <div class="password-field__popover">
+                      <app-password-strength [password]="passwordValue()" />
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <div class="org-setup-page__actions">
+          <app-button type="button" variant="outline" [disabled]="activeTabIndex() === 0" (click)="goBack()">
+            <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Back
+          </app-button>
+
+          @if (isLastTab()) {
+            <app-button type="submit">{{ submitButtonLabel() }}</app-button>
+          } @else {
+            <app-button type="button" (click)="goNext()">
+              Next
+              <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </app-button>
+          }
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <app-modal [open]="confirmationOpen()" [title]="confirmModalTitle()" (closed)="closeConfirmation()">
+    @if (savedSuccessfully()) {
+      <div class="org-setup-success">
+        <span class="org-setup-success__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <p>
+          User <strong>{{ savedFullName() }}</strong>
+          {{ isEditMode() ? 'was updated successfully.' : 'was created successfully.' }}
+        </p>
+      </div>
+    } @else if (confirmationOpen()) {
+      @let summary = confirmationSummary();
+      <p class="org-setup-confirm__intro">{{ confirmModalIntro() }}</p>
+
+      <dl class="org-setup-confirm__list">
+        <div class="org-setup-confirm__row">
+          <dt>Organization</dt>
+          <dd>{{ summary.organization }}</dd>
+        </div>
+        @if (!isEditMode()) {
+          <div class="org-setup-confirm__row">
+            <dt>Username</dt>
+            <dd>{{ summary.username }}</dd>
+          </div>
+        }
+        <div class="org-setup-confirm__row">
+          <dt>Full Name</dt>
+          <dd>{{ summary.fullName }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Email</dt>
+          <dd>{{ summary.email }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Mobile Number</dt>
+          <dd>{{ summary.mobileNumber }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Role</dt>
+          <dd>{{ summary.role }}</dd>
+        </div>
+        <div class="org-setup-confirm__row">
+          <dt>Linked Employee</dt>
+          <dd>{{ summary.linkedEmployee }}</dd>
+        </div>
+        @if (summary.hasTemporaryPassword) {
+          <div class="org-setup-confirm__row">
+            <dt>Temporary Password</dt>
+            <dd>Will be set - the user must change it on first login.</dd>
+          </div>
+        }
+        @if (summary.status) {
+          <div class="org-setup-confirm__row">
+            <dt>Status</dt>
+            <dd>{{ summary.status }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div modal-footer>
+      @if (savedSuccessfully()) {
+        <app-button variant="outline" (click)="goToListAfterSave()">Back to List Page</app-button>
+        <app-button (click)="goToDashboardAfterSave()">Go to Dashboard</app-button>
+      } @else {
+        <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
+        <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">{{ confirmSubmitLabel() }}</app-button>
+      }
+    </div>
+  </app-modal>
+</div>

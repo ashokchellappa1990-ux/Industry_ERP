@@ -21,6 +21,14 @@ export const securityConfig = {
     windowMs: env.LOGIN_RATE_LIMIT_WINDOW_MS,
     max: env.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
   },
+  registerRateLimit: {
+    windowMs: env.REGISTER_RATE_LIMIT_WINDOW_MS,
+    max: env.REGISTER_RATE_LIMIT_MAX_ATTEMPTS,
+  },
+  usernameCheckRateLimit: {
+    windowMs: env.USERNAME_CHECK_RATE_LIMIT_WINDOW_MS,
+    max: env.USERNAME_CHECK_RATE_LIMIT_MAX_ATTEMPTS,
+  },
   accountLockout: {
     threshold: env.ACCOUNT_LOCKOUT_THRESHOLD,
     durationMs: env.ACCOUNT_LOCKOUT_DURATION_MS,

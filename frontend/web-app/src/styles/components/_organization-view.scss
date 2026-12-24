@@ -1,0 +1,7 @@
+// Dedicated full-page organization detail view - no margin-top for the same reason
+// .org-list-page/.org-setup-page have none (.app-shell__main already pads the content area).
+.org-view-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-5);
+}

@@ -17,12 +17,19 @@ beforeAll(async () => {
   }
 
   const passwordHash = await hashPassword(TEST_PASSWORD);
+  const userResult = await pool.query<{ id: string }>(
+    `INSERT INTO users (username, email, mobile_number, full_name, account_status, email_verified_at)
+     VALUES ('integration-test-user', $1, '+19999999999', 'Integration Test User', 'active', CURRENT_TIMESTAMP)
+     ON CONFLICT (email_normalized) DO UPDATE
+       SET failed_login_attempts = 0, locked_until = NULL
+     RETURNING id`,
+    [TEST_EMAIL],
+  );
   await pool.query(
-    `INSERT INTO users (email, password_hash, full_name, is_active, email_verified_at)
-     VALUES ($1, $2, 'Integration Test User', TRUE, CURRENT_TIMESTAMP)
-     ON CONFLICT (LOWER(email)) DO UPDATE
-       SET password_hash = EXCLUDED.password_hash, failed_login_attempts = 0, locked_until = NULL`,
-    [TEST_EMAIL, passwordHash],
+    `INSERT INTO user_credentials (user_id, password_hash, password_changed_at)
+     VALUES ($1, $2, CURRENT_TIMESTAMP)
+     ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+    [userResult.rows[0].id, passwordHash],
   );
 });
 

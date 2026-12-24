@@ -4,3 +4,10 @@
   box-shadow: var(--app-shadow-card);
   border: 1px solid var(--app-color-border);
 }
+
+// A subdued variant for a card nested inside another section (e.g. an inline "add new" panel)
+// that shouldn't compete visually with the page's primary cards.
+.app-card--muted {
+  background-color: var(--app-color-surface-muted, var(--app-color-background));
+  box-shadow: none;
+}

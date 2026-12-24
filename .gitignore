@@ -4,6 +4,9 @@ build/
 .angular/
 coverage/
 
+# Uploaded files (organization logos, etc.) - local disk storage, not committed.
+backend/api-server/uploads/
+
 .env
 .env.local
 .env.*.local

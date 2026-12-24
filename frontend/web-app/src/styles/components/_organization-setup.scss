@@ -1,0 +1,838 @@
+.org-setup-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-5);
+  margin-top: var(--app-spacing-5);
+}
+
+.org-setup-page__form--hidden {
+  display: none;
+}
+
+.org-setup-page__loading {
+  margin: var(--app-spacing-6) 0;
+  text-align: center;
+  color: var(--app-color-text-muted);
+}
+
+// The step strip across the top of the form - clicking a step jumps straight to it; "Next"
+// additionally validates the step being left before advancing.
+.org-setup-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-2);
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+}
+
+.org-setup-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-3) var(--app-spacing-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--app-radius-md);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--app-transition-fast), color var(--app-transition-fast);
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+    color: var(--app-color-text);
+  }
+}
+
+.org-setup-tab__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--app-color-surface-muted);
+  color: var(--app-color-text-muted);
+  font-size: 0.75rem;
+  transition: background-color var(--app-transition-fast), color var(--app-transition-fast);
+}
+
+.org-setup-tab--active {
+  background-color: var(--app-color-light-teal);
+  color: var(--app-color-primary);
+
+  .org-setup-tab__index {
+    background-color: var(--app-color-accent);
+    color: #ffffff;
+  }
+
+  &:hover {
+    background-color: var(--app-color-light-teal);
+    color: var(--app-color-primary);
+  }
+}
+
+// A single-row progress stepper variant of the step strip above - a thin track runs behind the
+// step circles, filled up to the active step, so the whole strip reads as one connected flow
+// diagram with a progress bar rather than a loose row of buttons. Used by Supplier Setup; other
+// setup pages still use the plain .org-setup-tabs/.org-setup-tab pair above.
+.org-setup-stepper {
+  padding: var(--app-spacing-4) var(--app-spacing-3) var(--app-spacing-3);
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+}
+
+.org-setup-stepper__track-row {
+  position: relative;
+}
+
+// Spans from the center of the first step circle to the center of the last one - the inset is
+// supplied inline as 50% of one column's share of the row, so it stays correct regardless of how
+// many steps there are. The vertical offset matches the step button's own top padding plus half
+// the circle's height, so the line runs exactly through the circles' centers.
+.org-setup-stepper__track {
+  position: absolute;
+  top: calc(var(--app-spacing-1) + 1rem);
+  height: 3px;
+  margin-top: -1.5px;
+  background-color: var(--app-color-border);
+  border-radius: 999px;
+}
+
+.org-setup-stepper__track-fill {
+  height: 100%;
+  background-color: var(--app-color-primary);
+  border-radius: 999px;
+  transition: width var(--app-transition-fast);
+}
+
+.org-setup-stepper__row {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.org-setup-stepper__step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-1);
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+
+  &:hover .org-setup-stepper__step-label {
+    color: var(--app-color-text);
+  }
+}
+
+.org-setup-stepper__step-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--app-color-light-teal);
+  color: var(--app-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition: background-color var(--app-transition-fast), color var(--app-transition-fast);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.org-setup-stepper__step-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-color-text-muted);
+  transition: color var(--app-transition-fast);
+}
+
+.org-setup-stepper__step--completed .org-setup-stepper__step-index {
+  background-color: var(--app-color-success);
+  color: #ffffff;
+}
+
+.org-setup-stepper__step--completed .org-setup-stepper__step-label {
+  color: var(--app-color-text);
+}
+
+.org-setup-stepper__step--active {
+  .org-setup-stepper__step-index {
+    background-color: var(--app-color-accent);
+    color: #ffffff;
+  }
+
+  .org-setup-stepper__step-label {
+    color: var(--app-color-primary);
+    font-weight: 700;
+  }
+}
+
+// A left-hand vertical step rail (trialled on Transport Company Setup and Vehicle Setup, per the
+// AWS console "Add purchase order" pattern) - an alternative to the horizontal .org-setup-stepper
+// above. Steps run top-to-bottom with a connecting line instead of left-to-right with a track, so
+// it reads well next to a tall content card instead of needing the full page width.
+.org-setup-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-spacing-6);
+}
+
+.org-setup-layout__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-5);
+}
+
+.org-setup-rail {
+  flex: 0 0 15rem;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: var(--app-spacing-5);
+}
+
+// A live "what you're entering" reference panel (e.g. Gate Entry Setup, which has no step rail -
+// it's a single flat page) - same sticky-sidebar shell as .org-setup-rail, just wider to
+// comfortably fit label/value pairs instead of step names.
+.org-setup-summary-rail {
+  flex: 0 0 19rem;
+  position: sticky;
+  top: var(--app-spacing-5);
+}
+
+.org-setup-rail__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.org-setup-rail__step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-2) 0;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover .org-setup-rail__step-label {
+    color: var(--app-color-text);
+  }
+}
+
+.org-setup-rail__indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  border: 2px solid var(--app-color-border);
+  border-radius: 50%;
+  transition: border-color var(--app-transition-fast), background-color var(--app-transition-fast);
+
+  svg {
+    width: 12px;
+    height: 12px;
+    color: #ffffff;
+  }
+}
+
+.org-setup-rail__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: transparent;
+  transition: background-color var(--app-transition-fast);
+}
+
+.org-setup-rail__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.org-setup-rail__step-number {
+  font-size: 0.75rem;
+  color: var(--app-color-text-muted);
+}
+
+.org-setup-rail__step-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-color-text-muted);
+  transition: color var(--app-transition-fast);
+}
+
+// The vertical line between one step's indicator and the next - centered under the 1.25rem
+// indicator circle, same technique .org-setup-stepper__track uses for its horizontal track.
+.org-setup-rail__connector {
+  width: 2px;
+  min-height: var(--app-spacing-5);
+  flex: 1 1 auto;
+  margin-left: calc(0.625rem - 1px);
+  background-color: var(--app-color-border);
+  transition: background-color var(--app-transition-fast);
+}
+
+.org-setup-rail__connector--completed {
+  background-color: var(--app-color-success);
+}
+
+.org-setup-rail__step--active {
+  .org-setup-rail__indicator {
+    border-color: var(--app-color-primary);
+  }
+
+  .org-setup-rail__dot {
+    background-color: var(--app-color-primary);
+  }
+
+  .org-setup-rail__step-label {
+    color: var(--app-color-primary);
+  }
+}
+
+.org-setup-rail__step--completed {
+  .org-setup-rail__indicator {
+    background-color: var(--app-color-success);
+    border-color: var(--app-color-success);
+  }
+
+  .org-setup-rail__step-label {
+    color: var(--app-color-text);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .org-setup-layout {
+    flex-direction: column;
+  }
+
+  .org-setup-rail,
+  .org-setup-summary-rail {
+    position: static;
+    flex: none;
+    width: 100%;
+  }
+}
+
+// A single card holding both the step heading and its content body - .app-card supplies the
+// shared border/radius/shadow/background; overflow:hidden clips the header strip's square
+// corners to the card's own rounded corners so the two read as one continuous panel.
+.org-setup-section {
+  overflow: hidden;
+}
+
+// The heading strip at the top of that card, naming the step currently open and its position in
+// the sequence. A bottom border separates it from the content body below. Updates automatically
+// as the active step changes.
+.org-setup-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-3) var(--app-spacing-5);
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+.org-setup-section__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  min-width: 0;
+}
+
+.org-setup-section__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  flex-shrink: 0;
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-primary);
+  color: #ffffff;
+
+  svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+}
+
+.org-setup-section__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--app-color-primary);
+}
+
+// The Entry Summary panel's header - set apart from every other (step) section header by giving
+// the icon badge and title text the brand accent color (rather than the usual primary blue),
+// since it's a standing reference panel rather than a step the user fills in.
+.org-setup-section__header--accent {
+  .org-setup-section__title {
+    color: var(--app-color-accent);
+  }
+
+  .org-setup-section__icon {
+    background-color: var(--app-color-accent);
+    color: #ffffff;
+  }
+}
+
+.org-setup-section__step-badge {
+  flex-shrink: 0;
+  padding: var(--app-spacing-1) var(--app-spacing-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-color-primary);
+  background-color: var(--app-color-light-teal);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+// Edit mode only - who/where this form is editing, above the tab strip so it's visible
+// regardless of which tab is active. The status control sits on the right of this same row.
+.org-setup-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-2) var(--app-spacing-3);
+  padding: var(--app-spacing-3) var(--app-spacing-4);
+  background-color: var(--app-color-light-teal);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+}
+
+.org-setup-identity__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--app-spacing-1) var(--app-spacing-3);
+  font-size: 0.875rem;
+
+  strong {
+    font-size: 1rem;
+    color: var(--app-color-primary);
+  }
+
+  span {
+    color: var(--app-color-text-muted);
+
+    &:not(:last-child)::after {
+      content: '\2022';
+      margin-left: var(--app-spacing-3);
+      color: var(--app-color-border);
+    }
+  }
+}
+
+// Pinned to the right of the identity row via margin-left: auto on the flex container.
+.org-setup-status-control {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  margin-left: auto;
+  padding: 0 var(--app-spacing-2);
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--app-color-text-muted);
+  }
+
+  select {
+    padding: var(--app-spacing-1) var(--app-spacing-3);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--app-color-success);
+    background-color: var(--app-color-success-subtle);
+    border: 1px solid transparent;
+    border-radius: var(--app-radius-pill, 999px);
+    cursor: pointer;
+
+    &.org-setup-status-control__select--inactive {
+      color: var(--app-color-danger);
+      background-color: var(--app-color-danger-subtle);
+    }
+  }
+}
+
+.org-setup-section__intro {
+  margin: 0 0 var(--app-spacing-2);
+  color: var(--app-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.org-setup-page__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--app-spacing-3);
+
+  // Both buttons default to width:100% to fill a narrow stacked form; here they share one row
+  // and should only be as wide as their label.
+  .app-btn {
+    width: auto;
+    padding-inline: var(--app-spacing-6);
+  }
+}
+
+// A standard multi-column form layout: 3-4 fields per row on a wide screen, collapsing down as
+// space narrows. Each field component's host element becomes a grid item automatically (grid
+// blockifies its children), so no change is needed inside the field components themselves.
+.org-setup-section__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  column-gap: var(--app-spacing-5);
+  padding: var(--app-spacing-5);
+}
+
+// Fields that need the full row width regardless of the column count (long text, file upload).
+.org-setup-field--full {
+  grid-column: 1 / -1;
+}
+
+// .org-setup-section__body has no row-gap of its own - every other field gets its vertical rhythm
+// from .app-field's own margin-bottom. A checkbox card standing alone in a full-width row (e.g.
+// Item Setup's "Stock item" toggle) isn't wrapped in .app-field, so it needs the same spacing
+// added explicitly, or it sits flush against whatever row follows it.
+.org-setup-field--full > .app-checkbox-card {
+  margin-bottom: var(--app-spacing-4);
+}
+
+// A content block inside a popup that pairs a read-only "view existing records" list with an
+// "add a new one" form (e.g. Item Setup's "View / Add Category" modal) - groups the two with
+// consistent vertical spacing inside the modal body.
+.org-setup-inline-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-4);
+  padding: var(--app-spacing-4);
+}
+
+// A read-only list of existing records (e.g. the category tree) shown for context inside a
+// View/Add popup, above the form that creates a new one.
+.org-setup-inline-panel__view-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-1);
+  max-height: 220px;
+  overflow-y: auto;
+  padding: var(--app-spacing-3);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-surface-muted);
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+}
+
+// A field that needs more room than a single grid column gives it (e.g. the Mobile Number group,
+// which packs a country-code select and a number input side by side and gets cramped otherwise).
+.org-setup-field--wide {
+  grid-column: span 2;
+}
+
+// An explicit row of fields that must stay together (e.g. "name + display name" on one line),
+// rather than however many happen to fit per the section's auto-fill grid. Equal-width flex
+// items that wrap to fewer per row as the viewport narrows - combine with .org-setup-field--full
+// so the row itself spans the whole grid.
+.org-setup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-spacing-5);
+
+  > * {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  // The Mobile Number group needs more of the row than its text-only siblings (it packs a
+  // country-code select and a number input side by side) - grid-column:span has no effect inside
+  // this flex row, so the same .org-setup-field--wide class gets its own flex-basis here too.
+  > .org-setup-field--wide {
+    flex: 1 1 320px;
+  }
+
+  // Without a sibling to share the row with, a plain flex item above would stretch to the row's
+  // full width (e.g. Address Type sitting alone on its own row) - this caps it at a sensible
+  // field width instead.
+  > .org-setup-field--compact {
+    flex: 0 1 22rem;
+  }
+}
+
+// Forces exactly three fields per line on a wide screen (rather than .org-setup-row's own
+// as-many-as-fit wrapping), for a step with several same-sized fields where grouping by threes
+// reads better and keeps the page shorter - e.g. Item Setup's Basic Information step. flex-grow is
+// explicitly 0 (not inherited from .org-setup-row's own flex:1 1 200px) so a row using this
+// modifier with fewer than three fields renders its fields at the exact one-third width instead of
+// stretching to fill the row - letting those fields line up edge-to-edge with the matching column
+// in a full three-field row below (e.g. Item Setup's Item Type/Item Category row lining up with
+// its Item Name/Item Code/Display Name row).
+.org-setup-row--thirds > * {
+  flex: 0 1 calc((100% - 2 * var(--app-spacing-5)) / 3);
+}
+
+.org-setup-section__hint {
+  grid-column: 1 / -1;
+  color: var(--app-color-text-muted);
+  font-size: 0.8125rem;
+  margin-top: calc(-1 * var(--app-spacing-3));
+  margin-bottom: var(--app-spacing-4);
+}
+
+// A single repeatable block (one address, or one additional contact) within a FormArray - its
+// own card-like inset so each entry reads as a distinct, removable unit among several.
+.org-setup-repeat-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-4);
+  margin-bottom: var(--app-spacing-4);
+  padding: var(--app-spacing-4);
+  background-color: var(--app-color-surface-muted);
+  border-radius: var(--app-radius-md);
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.org-setup-repeat-block__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-3);
+}
+
+.org-setup-repeat-block__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--app-color-primary);
+}
+
+.org-setup-repeat-block__remove {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-color-danger);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.org-setup-section__divider {
+  height: 1px;
+  margin: 0 var(--app-spacing-5);
+  background-color: var(--app-color-border);
+}
+
+.org-setup-confirm__intro {
+  margin: 0 0 var(--app-spacing-4);
+  color: var(--app-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.org-setup-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-spacing-4);
+  padding: var(--app-spacing-4) 0;
+  text-align: center;
+
+  p {
+    margin: 0;
+    color: var(--app-color-text);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+}
+
+.org-setup-success__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background-color: var(--app-color-success-subtle);
+  color: var(--app-color-success);
+
+  svg {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+.org-setup-confirm__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-3);
+  margin: 0;
+}
+
+.org-setup-confirm__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-1);
+  padding-bottom: var(--app-spacing-3);
+  border-bottom: 1px solid var(--app-color-border);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--app-color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--app-color-text);
+  }
+}
+
+// Picks the Entry Summary panel's Organization/Branch rows out from the rest of the list - they're
+// read-only context the user didn't choose on this page, not something they're actively filling in.
+.org-setup-confirm__row--highlight {
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  margin: calc(-1 * var(--app-spacing-1)) 0;
+  background-color: var(--app-color-light-teal);
+  border-radius: var(--app-radius-md);
+  border-bottom: none;
+
+  dt,
+  dd {
+    color: var(--app-color-primary);
+  }
+}
+
+.org-tax-type {
+  grid-column: 1 / -1;
+  margin-bottom: var(--app-spacing-4);
+  padding: var(--app-spacing-3) var(--app-spacing-4);
+  background-color: var(--app-color-surface-muted);
+  border-radius: var(--app-radius-md);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Same column width and gap as .org-setup-section__body (the grid every other step uses), so tax
+// registration fields line up on the same rhythm as the rest of the wizard instead of their own,
+// narrower one.
+.org-tax-type__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  column-gap: var(--app-spacing-5);
+  margin-top: var(--app-spacing-3);
+  padding-top: var(--app-spacing-3);
+  border-top: 1px solid var(--app-color-border);
+}
+
+// Role Setup's "Permissions" tab: a fixed module x action grid. No other module needs a table
+// shape yet, so these classes live here (generically named like the rest of this file) rather
+// than in a new, single-use stylesheet.
+.org-setup-permission-summary {
+  margin-bottom: var(--app-spacing-4);
+  font-size: 0.875rem;
+  color: var(--app-color-text-muted);
+
+  strong {
+    color: var(--app-color-text);
+  }
+}
+
+.org-setup-permission-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: var(--app-spacing-3) var(--app-spacing-4);
+    text-align: left;
+    border-bottom: 1px solid var(--app-color-border);
+  }
+
+  th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--app-color-text-muted);
+    white-space: nowrap;
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    text-align: center;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.org-setup-permission-table__module {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  font-weight: 600;
+  color: var(--app-color-text);
+}
+
+.org-setup-permission-table__checkbox {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--app-color-primary);
+  cursor: pointer;
+}
+

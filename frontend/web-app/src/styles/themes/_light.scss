@@ -4,15 +4,28 @@
   --app-color-primary: #{tokens.$color-primary};
   --app-color-primary-dark: #{tokens.$color-primary-dark};
   --app-color-primary-subtle: #{tokens.$color-primary-subtle};
+  --app-color-secondary: #{tokens.$color-secondary};
+  --app-color-accent: #{tokens.$color-accent};
+  --app-color-navigation: #{tokens.$color-navigation};
+  --app-color-light-teal: #{tokens.$color-light-teal};
+  --app-color-light-orange: #{tokens.$color-light-orange};
+  --app-color-info: #{tokens.$color-info};
+  --app-color-sidebar-bg: #{tokens.$color-sidebar-bg};
+  --app-color-sidebar-hover-bg: #{tokens.$color-sidebar-hover-bg};
+  --app-color-sidebar-hover-text: #{tokens.$color-sidebar-hover-text};
 
   --app-color-text: #{tokens.$color-text};
   --app-color-text-muted: #{tokens.$color-text-muted};
   --app-color-border: #{tokens.$color-border};
+  --app-color-border-strong: #{tokens.$color-border-strong};
   --app-color-surface: #{tokens.$color-surface};
   --app-color-surface-muted: #{tokens.$color-surface-muted};
   --app-color-danger: #{tokens.$color-danger};
   --app-color-danger-subtle: #{tokens.$color-danger-subtle};
   --app-color-success: #{tokens.$color-success};
+  --app-color-success-subtle: #{tokens.$color-success-subtle};
+  --app-color-warning: #{tokens.$color-warning};
+  --app-color-warning-subtle: #{tokens.$color-warning-subtle};
 
   --app-radius-sm: #{tokens.$radius-sm};
   --app-radius-md: #{tokens.$radius-md};

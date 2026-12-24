@@ -30,6 +30,10 @@ const envSchema = z.object({
   LOGIN_RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().positive().default(10),
   ACCOUNT_LOCKOUT_THRESHOLD: z.coerce.number().int().positive().default(5),
   ACCOUNT_LOCKOUT_DURATION_MS: z.coerce.number().int().positive().default(900_000),
+  REGISTER_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
+  REGISTER_RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
+  USERNAME_CHECK_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
+  USERNAME_CHECK_RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().positive().default(30),
 
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });

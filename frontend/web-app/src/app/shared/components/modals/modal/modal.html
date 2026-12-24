@@ -1,0 +1,22 @@
+@if (open()) {
+  <div class="app-modal-backdrop" (click)="onBackdropClick()">
+    <div class="app-modal" role="dialog" aria-modal="true" [attr.aria-label]="title()" (click)="$event.stopPropagation()">
+      <div class="app-modal__header">
+        <h2 class="app-modal__title">{{ title() }}</h2>
+        <button type="button" class="app-modal__close" aria-label="Close" (click)="closed.emit()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="app-modal__body">
+        <ng-content />
+      </div>
+
+      <div class="app-modal__footer">
+        <ng-content select="[modal-footer]" />
+      </div>
+    </div>
+  </div>
+}

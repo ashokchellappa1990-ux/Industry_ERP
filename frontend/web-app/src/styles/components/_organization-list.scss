@@ -1,0 +1,960 @@
+// No margin-top here: .app-shell__main already pads the whole content area, so adding one here
+// too would double the gap above the breadcrumb (the organization-setup page's wrapper has no
+// such margin either, for the same reason).
+.org-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-5);
+}
+
+.org-list-table-card {
+  padding: var(--app-spacing-5);
+  // No overflow override here - this card also hosts the toolbar's filter panel, an absolutely
+  // positioned popover that must be free to render outside the card's own box (over the table,
+  // not clipped by it). Per the CSS Overflow spec, declaring overflow-y: visible here while
+  // overflow-x: auto is also set does NOT keep this box truly unclipped: a declared "visible" on
+  // one axis still computes to "auto" when the other axis isn't "visible" either way, so this card
+  // would clip the filter panel regardless of which value was written here. The table's own
+  // horizontal scrolling is handled by .org-list-table-scroll below instead, a dedicated wrapper
+  // around just the table (not the toolbar), so this card can stay genuinely overflow:visible.
+}
+
+// Wraps only .org-list-table (not the toolbar or footer), so the table's required min-width can
+// scroll horizontally without making the toolbar's filter panel a clipped scroll-container child -
+// see the comment on .org-list-table-card above.
+.org-list-table-scroll {
+  overflow-x: auto;
+}
+
+// A compact pill switch for a page scoped to exactly one of a small, fixed set of types at a time
+// (e.g. Gate Entry's Dispatch/Raw Material) - a single-line alternative to a full row of
+// `.app-checkbox-card`s when the choice doesn't need each option's own hint text visible at once.
+.org-list-entry-type-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--app-color-surface-muted);
+  border: 1px solid var(--app-color-border);
+  border-radius: 999px;
+}
+
+.org-list-entry-type-toggle__option {
+  padding: var(--app-spacing-2) var(--app-spacing-5);
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--app-color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--app-transition-fast), color var(--app-transition-fast);
+
+  &:hover {
+    color: var(--app-color-text);
+  }
+}
+
+.org-list-entry-type-toggle__option--active {
+  background-color: var(--app-color-primary);
+  color: #ffffff;
+  box-shadow: var(--app-shadow-card);
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+// Names which of the toggle's options the table/stat cards below are currently scoped to, right
+// above the search/filter toolbar - so that's still clear after scrolling past the toggle itself.
+// Negative top margin pulls it up closer to the card's own edge, tighter than the card's full
+// padding would otherwise leave above it.
+.org-list-active-entry-type {
+  margin: calc(-1 * var(--app-spacing-3)) 0 var(--app-spacing-3);
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+
+  strong {
+    color: var(--app-color-primary);
+  }
+}
+
+// A compact "currently viewing X" marker placed beside the entry-type toggle itself (rather than
+// down inside the table card) - reuses the same pill look as the active-filter chips elsewhere in
+// this list, so it reads as a small piece of status info rather than another heading.
+.org-list-entry-type-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--app-spacing-3);
+}
+
+// Real counts from the loaded organization list - not a dashboard widget pulling separate data.
+.org-list-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--app-spacing-4);
+}
+
+.org-list-stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-4);
+  background-color: var(--app-color-surface);
+  border-left: 4px solid var(--app-color-primary);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-card);
+}
+
+.org-list-stat-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-primary-subtle);
+  color: var(--app-color-primary);
+
+  svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+
+.org-list-stat-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.org-list-stat-card__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-color-text-muted);
+}
+
+.org-list-stat-card__value {
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: var(--app-color-text);
+}
+
+.org-list-stat-card--active {
+  border-left-color: var(--app-color-success);
+
+  .org-list-stat-card__icon {
+    background-color: var(--app-color-success-subtle);
+    color: var(--app-color-success);
+  }
+}
+
+.org-list-stat-card--inactive {
+  border-left-color: var(--app-color-danger);
+
+  .org-list-stat-card__icon {
+    background-color: var(--app-color-danger-subtle);
+    color: var(--app-color-danger);
+  }
+}
+
+// AWS-style toolbar: search + "Add filter" on the left, pagination + Preferences gear on the
+// right, all in this app's own theme colors rather than AWS's palette.
+.org-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-4);
+  margin-bottom: var(--app-spacing-4);
+}
+
+.org-list-toolbar__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.org-list-toolbar__search-icon {
+  position: absolute;
+  left: var(--app-spacing-3);
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--app-color-text-muted);
+  pointer-events: none;
+}
+
+.org-list-toolbar__search-input {
+  width: 100%;
+  height: var(--app-control-height);
+  padding-left: 2.5rem;
+  padding-right: var(--app-spacing-3);
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-surface);
+  color: var(--app-color-text);
+  font-size: 0.875rem;
+
+  &:focus-visible,
+  &:focus {
+    outline: none;
+    border-color: var(--app-color-secondary);
+  }
+}
+
+.org-list-toolbar__filter {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: var(--app-spacing-3);
+}
+
+.org-list-toolbar__filter-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  height: var(--app-control-height);
+  padding-inline: var(--app-spacing-4);
+  background-color: var(--app-color-accent);
+  border: 1px solid var(--app-color-accent);
+  border-radius: var(--app-radius-md);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: #ffffff;
+  }
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+}
+
+.org-list-toolbar__filter-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--app-spacing-2));
+  // Default anchor: left edge of .org-list-toolbar__search (its positioned ancestor) - i.e. under
+  // the search input, for when the panel was opened by focusing the search box.
+  left: 0;
+  min-width: 16rem;
+  max-height: 20rem;
+  overflow-y: auto;
+  padding: var(--app-spacing-2);
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-card);
+}
+
+// Opened from the "Add filter" button instead of the search box - anchor to the right edge of
+// .org-list-toolbar__search instead, which puts it right under that button (the last item in that
+// row) rather than under the far-away search input.
+.org-list-toolbar__filter-panel--align-end {
+  left: auto;
+  right: 0;
+}
+
+.org-list-toolbar__filter-panel-label {
+  display: block;
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--app-color-text-muted);
+}
+
+.org-list-toolbar__filter-panel-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+    color: var(--app-color-primary);
+  }
+}
+
+.org-list-toolbar__filter-panel-option {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--app-color-surface-muted);
+  }
+}
+
+.org-list-toolbar__filter-panel-date-range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-spacing-1);
+    font-size: 0.8125rem;
+    color: var(--app-color-text-muted);
+  }
+
+  input[type='date'] {
+    height: var(--app-control-height);
+    padding-inline: var(--app-spacing-3);
+    border: 1px solid var(--app-color-border-strong);
+    border-radius: var(--app-radius-md);
+    background-color: var(--app-color-surface);
+    color: var(--app-color-text);
+    font-size: 0.875rem;
+
+    &:focus-visible,
+    &:focus {
+      outline: none;
+      border-color: var(--app-color-secondary);
+    }
+  }
+}
+
+.org-list-toolbar__filter-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-2) var(--app-spacing-3) var(--app-spacing-1);
+  margin-top: var(--app-spacing-1);
+  border-top: 1px solid var(--app-color-border);
+}
+
+.org-list-toolbar__filter-panel-cancel,
+.org-list-toolbar__filter-panel-apply {
+  padding: var(--app-spacing-1) var(--app-spacing-3);
+  border-radius: var(--app-radius-sm);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.org-list-toolbar__filter-panel-cancel {
+  background: transparent;
+  border: 1px solid var(--app-color-border-strong);
+  color: var(--app-color-text);
+}
+
+.org-list-toolbar__filter-panel-apply {
+  background-color: var(--app-color-primary);
+  border: 1px solid var(--app-color-primary);
+  color: #ffffff;
+}
+
+.org-list-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  flex-shrink: 0;
+}
+
+.org-list-toolbar__pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    width: 2rem;
+    background-color: var(--app-color-accent);
+    border: 1px solid var(--app-color-accent);
+    border-radius: var(--app-radius-sm);
+    color: #ffffff;
+    cursor: pointer;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    &:not(:disabled):hover {
+      filter: brightness(0.92);
+    }
+  }
+}
+
+.org-list-toolbar__gear,
+.org-list-toolbar__download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--app-control-height);
+  width: var(--app-control-height);
+  background-color: var(--app-color-accent);
+  border: 1px solid var(--app-color-accent);
+  border-radius: var(--app-radius-md);
+  color: #ffffff;
+  cursor: pointer;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+}
+
+// Below the table, right-aligned per the reference layout - "Showing X-Y of Z" on the left,
+// prev/next in the bottom-right corner of the table card.
+.org-list-table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-3);
+  margin-top: var(--app-spacing-4);
+  padding-top: var(--app-spacing-4);
+  border-top: 1px solid var(--app-color-border);
+}
+
+.org-list-table-footer__summary {
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+}
+
+.org-list-toolbar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  margin-bottom: var(--app-spacing-4);
+}
+
+.org-list-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-1) var(--app-spacing-2) var(--app-spacing-1) var(--app-spacing-3);
+  background-color: var(--app-color-light-teal);
+  border-radius: var(--app-radius-pill, 999px);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-color-primary);
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.25rem;
+    width: 1.25rem;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--app-color-primary);
+    cursor: pointer;
+
+    svg {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.5);
+    }
+  }
+}
+
+.org-list-filters__clear {
+  height: 1.75rem;
+  padding-inline: var(--app-spacing-3);
+  border: none;
+  background: transparent;
+  color: var(--app-color-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.org-list-table__hint {
+  margin: 0;
+  padding: var(--app-spacing-5) 0;
+  text-align: center;
+  color: var(--app-color-text-muted);
+}
+
+.org-list-table__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-6) 0;
+  text-align: center;
+  color: var(--app-color-text-muted);
+
+  .app-btn {
+    width: auto;
+    padding-inline: var(--app-spacing-6);
+  }
+}
+
+// The column header stays pinned, the pagination footer sits outside this box entirely (so it
+// never moves), and only the rows in between scroll - rather than the whole filter+table section
+// growing without bound and scrolling along with the rest of the page.
+.org-list-table {
+  display: flex;
+  flex-direction: column;
+  min-width: 960px;
+  max-height: 560px;
+  // overflow-x must be set explicitly alongside overflow-y: auto, for the same reason as
+  // .org-list-table-card above - otherwise this box also becomes its own horizontal scroll
+  // container, and the sticky header (position:sticky; top:0) ends up sticking against the wrong
+  // scrolling ancestor, drifting out of horizontal sync with the body rows as the sidebar is
+  // expanded/collapsed and the available width changes.
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+}
+
+.org-list-table__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 110px 1.4fr 1fr 1fr 1fr 1fr 1fr 100px 110px 128px;
+  align-items: center;
+  column-gap: var(--app-spacing-3);
+  padding: var(--app-spacing-3) var(--app-spacing-3);
+  border-bottom: 1px solid var(--app-color-border);
+  font-size: 0.875rem;
+
+  // Vertical divider lines between every column, so the grid reads as an actual bordered table.
+  // No display:flex here - these stay block/inline boxes (just like before dividers were added) so
+  // the single-line-truncation rule below can still ellipsize overflowing text; a flex container
+  // can't apply text-overflow to its own direct text content.
+  > [role='columnheader'],
+  > [role='cell'] {
+    align-self: stretch;
+    padding-right: var(--app-spacing-3);
+    border-right: 1px solid var(--app-color-border);
+    // A bare `1fr` track's automatic minimum size is its content's full natural width. Each row
+    // (header vs. data) lays out its own grid independently, so without this, an untruncated header
+    // label (e.g. "CONTACT PERSON") forces that header's 1fr track wider than the same track in the
+    // data rows below it, pushing every later column (Status, Created, Action, ...) out of
+    // alignment between the header and the body - exactly the drift reported when columns "don't
+    // line up". Data cells already get this for free from their overflow:hidden rule below; header
+    // cells need it set explicitly since they're never given overflow:hidden.
+    min-width: 0;
+
+    &:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+  }
+}
+
+.org-list-table__row--head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--app-color-surface);
+  background-color: var(--app-color-secondary);
+  border-bottom-width: 2px;
+  border-color: var(--app-color-secondary);
+  border-top-left-radius: var(--app-radius-lg);
+  border-top-right-radius: var(--app-radius-lg);
+}
+
+.org-list-table__serial {
+  color: var(--app-color-text-muted);
+}
+
+.org-list-table__header-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  text-align: center;
+}
+
+.org-list-table__header-cell--sortable {
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    color: var(--app-color-light-teal);
+  }
+}
+
+.org-list-table__sort-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--app-color-surface);
+  transition: transform var(--app-transition-fast);
+}
+
+.org-list-table__sort-icon--desc {
+  transform: rotate(180deg);
+}
+
+// Default: single-line, truncated cells. "Wrap lines" (Preferences) relaxes this so long values
+// wrap onto multiple lines instead of being cut off.
+.org-list-table__row:not(.org-list-table__row--head) [role='cell'] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-list-table--wrap .org-list-table__row:not(.org-list-table__row--head) [role='cell'] {
+  overflow: visible;
+  white-space: normal;
+}
+
+.org-list-table--striped .org-list-table__row--odd:not(.org-list-table__row--head) {
+  background-color: var(--app-color-surface-muted);
+}
+
+// Any row other than the header is an actual organization - clickable to expand, and the anchor
+// for its own hover-preview card.
+.org-list-table__row:not(.org-list-table__row--head) {
+  cursor: pointer;
+  border-radius: var(--app-radius-sm);
+  transition: background-color var(--app-transition-fast);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--app-color-surface-muted);
+  }
+
+  &.org-list-table__row--expanded {
+    background-color: var(--app-color-light-teal);
+  }
+}
+
+.org-list-table__action-cell {
+  display: flex;
+  justify-content: center;
+  gap: var(--app-spacing-2);
+  // Overridden by the single-line-truncation rule shared with every other cell - this one needs
+  // to show its button, not clip it.
+  overflow: visible !important;
+}
+
+// Centers the status pill horizontally within its cell - the pill itself stays inline-flex (its
+// natural width), so text-align on the cell is enough rather than needing a flex container.
+.org-list-table__status-cell {
+  text-align: center;
+}
+
+.org-list-table__view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem var(--app-spacing-2);
+  background: transparent;
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-sm);
+  color: var(--app-color-primary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  &:hover {
+    background-color: var(--app-color-light-teal);
+    border-color: var(--app-color-secondary);
+  }
+}
+
+.org-list-table__view-btn--expanded {
+  background-color: var(--app-color-light-teal);
+  border-color: var(--app-color-secondary);
+}
+
+.org-list-table__edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.75rem;
+  width: 1.75rem;
+  background: transparent;
+  border: 1px solid var(--app-color-accent);
+  border-radius: var(--app-radius-sm);
+  color: var(--app-color-accent);
+  cursor: pointer;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  &:hover {
+    background-color: var(--app-color-light-orange);
+  }
+}
+
+.org-list-table__status {
+  display: inline-flex;
+  padding: 0.125rem var(--app-spacing-3);
+  border-radius: var(--app-radius-pill, 999px);
+  background-color: var(--app-color-success-subtle);
+  color: var(--app-color-success);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.org-list-table__status--inactive {
+  background-color: var(--app-color-danger-subtle);
+  color: var(--app-color-danger);
+}
+
+// A floating preview card, anchored just under the row, revealed on hover/focus - independent of
+// the persistent click-to-expand detail row below.
+.org-list-table__hover-card {
+  // Fixed (not absolute) so it escapes .org-list-table's own overflow-y:auto clipping; its
+  // top/left are set inline by HoverCardPositionDirective to track the cursor, clamped to the
+  // viewport - these are only the pre-JS fallback position.
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: 20rem;
+  max-width: calc(100vw - var(--app-spacing-8));
+  padding: var(--app-spacing-4);
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-card), 0 16px 32px rgba(11, 31, 58, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity var(--app-transition-fast), transform var(--app-transition-fast), visibility var(--app-transition-fast);
+  cursor: default;
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin-bottom: var(--app-spacing-3);
+    padding-bottom: var(--app-spacing-3);
+    border-bottom: 1px solid var(--app-color-border);
+
+    strong {
+      color: var(--app-color-primary);
+      font-size: 0.8125rem;
+    }
+
+    span {
+      font-weight: 700;
+      color: var(--app-color-text);
+    }
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--app-spacing-3);
+    row-gap: var(--app-spacing-2);
+    margin: 0;
+  }
+
+  dt {
+    color: var(--app-color-text-muted);
+    font-size: 0.75rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--app-color-text);
+    word-break: break-word;
+  }
+}
+
+.org-list-table__row:hover .org-list-table__hover-card,
+.org-list-table__row:focus-within .org-list-table__hover-card {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.org-list-table__expanded-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-4);
+  padding: var(--app-spacing-5);
+  background-color: var(--app-color-surface-muted);
+  border-bottom: 1px solid var(--app-color-border);
+
+  > app-button {
+    align-self: flex-start;
+  }
+}
+
+// Minimal inline peek only - a handful of fields already on hand from the list row, with no
+// section banners and no extra fetch. The full, fully-resolved detail lives on its own page.
+.org-list-table__expanded-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  column-gap: var(--app-spacing-5);
+  row-gap: var(--app-spacing-3);
+}
+
+// The View panel: every detail grouped into labelled subsections, stacked (no tabs needed for a
+// read-only view) - each subsection reuses the app's standard section-header banner.
+.org-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-4);
+}
+
+.org-view__section {
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+  overflow: hidden;
+
+  .app-section-header {
+    padding: var(--app-spacing-3) var(--app-spacing-4);
+  }
+}
+
+.org-view__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  column-gap: var(--app-spacing-5);
+  row-gap: var(--app-spacing-3);
+  padding: var(--app-spacing-4);
+}
+
+.org-list-table__expanded-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-1);
+  min-width: 0;
+
+  span {
+    color: var(--app-color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  strong {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--app-color-text);
+    word-break: break-word;
+  }
+}
+
+.org-list-table__expanded-field--full {
+  grid-column: 1 / -1;
+}
+
+// The item view page's uploaded image preview - capped so a large original doesn't dominate the
+// detail grid.
+.app-item-view-image {
+  max-width: 200px;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: var(--app-radius-md);
+  border: 1px solid var(--app-color-border);
+}
+
+.org-list-preferences {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-5);
+}
+
+.org-list-preferences__section {
+  h3 {
+    margin: 0 0 var(--app-spacing-3);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--app-color-primary);
+  }
+
+  > p {
+    margin: calc(-1 * var(--app-spacing-2)) 0 var(--app-spacing-2);
+    font-size: 0.8125rem;
+    color: var(--app-color-text-muted);
+  }
+}
+
+.org-list-preferences__radio,
+.org-list-preferences__checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-1) 0;
+  font-size: 0.875rem;
+  color: var(--app-color-text);
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+  }
+
+  span {
+    margin-left: var(--app-spacing-2);
+    font-size: 0.75rem;
+    color: var(--app-color-text-muted);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .org-list-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .org-list-toolbar__actions {
+    justify-content: space-between;
+  }
+}

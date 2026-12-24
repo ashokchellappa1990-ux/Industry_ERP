@@ -1,0 +1,245 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'Vehicle Details'"
+    description="Everything saved for this vehicle, grouped by section."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Master' },
+      { label: 'Vehicle Master', route: '/dashboard/vehicles' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <circle cx="7" cy="18" r="1.8" stroke="currentColor" stroke-width="2" />
+      <circle cx="17" cy="18" r="1.8" stroke="currentColor" stroke-width="2" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+
+    @if (detail() && canEdit()) {
+      <app-button page-header-actions (click)="goToEdit()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Edit
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading vehicle details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Ownership &amp; Basic Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Vehicle No</span>
+            <strong>{{ detail.vehicleNo }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Organization</span>
+            <strong>{{ detail.organizationName }} ({{ detail.organizationCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Associated With</span>
+            <strong>{{ detail.branchName || 'Whole Organization' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Owner Type</span>
+            <strong>{{ detail.ownerType }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Vehicle Type</span>
+            <strong>{{ detail.vehicleTypeName || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ detail.vehicleStatus === 'active' ? 'Active' : 'Inactive' }}</strong>
+          </div>
+          @if (isOwnVehicle()) {
+            <div class="org-list-table__expanded-field">
+              <span>Vehicle Category</span>
+              <strong>{{ detail.vehicleCategory || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Make / Model</span>
+              <strong>{{ detail.make || '—' }} / {{ detail.model || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Manufacturing Year</span>
+              <strong>{{ detail.manufacturingYear || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Registration Date</span>
+              <strong>{{ detail.registrationDate ? (detail.registrationDate | date: 'd MMM y') : '—' }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (isOwnVehicle()) {
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <h2>Capacity &amp; Technical Details</h2>
+          </header>
+          <div class="org-view__grid">
+            <div class="org-list-table__expanded-field">
+              <span>Capacity</span>
+              <strong>{{ capacityDisplay(detail) }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Number of Axles</span>
+              <strong>{{ detail.numberOfAxles || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Body Type</span>
+              <strong>{{ detail.bodyTypeName || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Fuel Type</span>
+              <strong>{{ detail.fuelTypeName || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Engine Number</span>
+              <strong>{{ detail.engineNumber || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Chassis Number</span>
+              <strong>{{ detail.chassisNumber || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Colour</span>
+              <strong>{{ detail.colour || '—' }}</strong>
+            </div>
+          </div>
+        </section>
+      }
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <h2>Transporter</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Transporter</span>
+            <strong>{{ detail.transportCompanyName || '—' }}</strong>
+          </div>
+          @if (isOwnVehicle()) {
+            <div class="org-list-table__expanded-field">
+              <span>Contract Reference</span>
+              <strong>{{ detail.contractReference || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Effective From</span>
+              <strong>{{ detail.effectiveFrom ? (detail.effectiveFrom | date: 'd MMM y') : '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Effective To</span>
+              <strong>{{ detail.effectiveTo ? (detail.effectiveTo | date: 'd MMM y') : '—' }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (isOwnVehicle()) {
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <h2>Tracking</h2>
+          </header>
+          <div class="org-view__grid">
+            <div class="org-list-table__expanded-field">
+              <span>RFID Tag No</span>
+              <strong>{{ detail.rfidTagNo || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>GPS Device ID</span>
+              <strong>{{ detail.gpsDeviceId || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Fastag ID</span>
+              <strong>{{ detail.fastagId || '—' }}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <h2>Compliance</h2>
+          </header>
+          <div class="org-view__grid">
+            <div class="org-list-table__expanded-field">
+              <span>Registration</span>
+              <strong>{{ detail.registrationNo || '—' }} ({{ detail.registrationValidUpto ? (detail.registrationValidUpto | date: 'd MMM y') : '—' }})</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Insurance</span>
+              <strong>{{ detail.insuranceNo || '—' }} ({{ detail.insuranceValidUpto ? (detail.insuranceValidUpto | date: 'd MMM y') : '—' }})</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Fitness</span>
+              <strong>{{ detail.fitnessNo || '—' }} ({{ detail.fitnessValidUpto ? (detail.fitnessValidUpto | date: 'd MMM y') : '—' }})</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Pollution (PUC)</span>
+              <strong>{{ detail.pollutionNo || '—' }} ({{ detail.pollutionValidUpto ? (detail.pollutionValidUpto | date: 'd MMM y') : '—' }})</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Permit</span>
+              <strong>{{ detail.permitNo || '—' }} ({{ detail.permitValidUpto ? (detail.permitValidUpto | date: 'd MMM y') : '—' }})</strong>
+            </div>
+          </div>
+        </section>
+      }
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Audit Information</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Created On</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Last Updated On</span>
+            <strong>{{ detail.updatedAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          @if (detail.remarks) {
+            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
+              <span>Remarks</span>
+              <strong>{{ detail.remarks }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>

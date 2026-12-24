@@ -1,0 +1,132 @@
+<div class="login-page">
+  <div class="login-page__card app-card">
+    <div class="login-page__brand">
+      <h1><app-brand-name /></h1>
+      <p class="login-page__tagline">Create your account</p>
+    </div>
+
+    @if (registrationComplete()) {
+      <div class="login-page__success" role="status">
+        <h2>Account created</h2>
+        <p>
+          Your account is ready to use. Email and mobile verification will be available in a future
+          update — for now, you can sign in right away with your username and password.
+        </p>
+        <app-button type="button" (click)="goToLogin()">Proceed to Login</app-button>
+      </div>
+    } @else {
+      @if (serverError(); as message) {
+        <app-alert [message]="message" />
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <app-text-input
+          label="Full name"
+          placeholder="Jane Doe"
+          autocomplete="name"
+          formControlName="fullName"
+          [maxLength]="fullNameMaxLength"
+          [invalid]="!!fullNameError()"
+          [errorMessage]="fullNameError()"
+        />
+
+        <app-text-input
+          label="Username"
+          placeholder="jane.doe"
+          autocomplete="username"
+          formControlName="username"
+          [maxLength]="usernameMaxLength"
+          [charPattern]="usernameCharPattern"
+          [invalid]="!!usernameError()"
+          [errorMessage]="usernameError()"
+        />
+        @if (!usernameError() && usernameStatusMessage(); as statusMessage) {
+          <p
+            class="app-field-hint"
+            [class.app-field-hint--success]="usernameAvailability() === 'available'"
+          >
+            {{ statusMessage }}
+          </p>
+        }
+
+        <app-text-input
+          label="Email"
+          type="email"
+          placeholder="you@company.com"
+          autocomplete="email"
+          formControlName="email"
+          [maxLength]="emailMaxLength"
+          [invalid]="!!emailError()"
+          [errorMessage]="emailError()"
+        />
+
+        <div class="app-field-group">
+          <label class="app-field__label">Mobile number</label>
+          <div class="app-field-group__row">
+            <div class="app-field-group__country">
+              <app-select
+                ariaLabel="Country code"
+                placeholder="Code"
+                formControlName="countryId"
+                [options]="countryOptions()"
+                [invalid]="!!countryError()"
+                [errorMessage]="countryError()"
+              />
+            </div>
+            <div class="app-field-group__number">
+              <app-text-input
+                ariaLabel="Mobile number"
+                type="tel"
+                placeholder="4155551234"
+                autocomplete="tel-national"
+                inputMode="numeric"
+                [digitsOnly]="true"
+                formControlName="mobileNumber"
+                [maxLength]="mobileNumberMaxLength"
+                [invalid]="!!mobileNumberError()"
+                [errorMessage]="mobileNumberError()"
+              />
+            </div>
+          </div>
+          @if (countriesLoadError()) {
+            <span class="app-field__error">Could not load the list of countries. Refresh the page to try again.</span>
+          }
+        </div>
+
+        <div class="password-field">
+          <app-password-input
+            label="Password"
+            placeholder="At least 10 characters"
+            formControlName="password"
+            [maxLength]="passwordMaxLength"
+            [invalid]="!!passwordError()"
+            [errorMessage]="passwordError()"
+            (focusedChange)="onPasswordFocusChange($event)"
+          />
+
+          @if (isPasswordFocused()) {
+            <div class="password-field__popover">
+              <app-password-strength [password]="passwordValue()" />
+            </div>
+          }
+        </div>
+
+        <app-password-input
+          label="Confirm password"
+          placeholder="Re-enter your password"
+          formControlName="confirmPassword"
+          [maxLength]="passwordMaxLength"
+          [invalid]="!!confirmPasswordError()"
+          [errorMessage]="confirmPasswordError()"
+        />
+
+        <app-button type="submit" [loading]="isSubmitting()">Create Account</app-button>
+      </form>
+
+      <p class="login-page__footer">
+        Already have an account?
+        <a routerLink="/login" class="login-page__link">Sign In</a>
+      </p>
+    }
+  </div>
+</div>

@@ -1,0 +1,162 @@
+// The standard header every feature page starts with: a breadcrumb trail, then an icon + title +
+// optional description, with room for trailing actions (e.g. a "Back" button).
+.app-page-header__breadcrumb {
+  margin-bottom: var(--app-spacing-2);
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8125rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+
+    &:not(:last-child)::after {
+      content: '/';
+      margin: 0 var(--app-spacing-2);
+      color: var(--app-color-text-muted);
+    }
+  }
+
+  a {
+    color: var(--app-color-text-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--app-color-primary);
+      text-decoration: underline;
+    }
+  }
+
+  span[aria-current='page'] {
+    color: var(--app-color-text);
+    font-weight: 600;
+  }
+}
+
+.app-page-header__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--app-spacing-4);
+}
+
+.app-page-header__title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-spacing-3);
+  min-width: 0;
+}
+
+.app-page-header__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-primary);
+  color: #ffffff;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+.app-page-header__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--app-color-primary);
+}
+
+.app-page-header__description {
+  margin: var(--app-spacing-1) 0 0;
+  color: var(--app-color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.app-page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  flex-shrink: 0;
+
+  // Buttons default to width:100% to fill a form's own submit row; here they should only be as
+  // wide as their label.
+  .app-btn {
+    width: auto;
+  }
+}
+
+// Standard header strip for any card/section that groups related fields - a coloured icon badge
+// plus a bold label, matching the application's page-header icon treatment.
+.app-section-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-2) var(--app-spacing-5);
+  background-image: linear-gradient(90deg, var(--app-color-surface) 0%, var(--app-color-light-teal) 50%, var(--app-color-surface) 100%);
+  border-bottom: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg) var(--app-radius-lg) 0 0;
+  overflow: hidden;
+
+  // A soft two-tone glow in the far corner rather than a repeated line pattern - quieter and
+  // more in keeping with the gradient-blob treatment already used on the login panel.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 100% 0%, rgba(17, 156, 179, 0.1) 0%, transparent 45%),
+      radial-gradient(circle at 92% 100%, rgba(253, 83, 15, 0.07) 0%, transparent 40%);
+    pointer-events: none;
+  }
+
+  h2 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--app-color-secondary);
+  }
+}
+
+.app-section-header__icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: var(--app-radius-md);
+  background-color: var(--app-color-accent);
+  color: #ffffff;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .app-page-header__row {
+    flex-direction: column;
+  }
+}
