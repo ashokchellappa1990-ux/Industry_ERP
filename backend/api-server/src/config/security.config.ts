@@ -8,7 +8,10 @@ export const securityConfig = {
     cookie: {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'lax' as const,
+      // The deployed frontend (Amplify) and backend (App Runner) sit on two different sites, not
+      // just different ports like local dev - a cross-site fetch only carries the session cookie
+      // if it's SameSite=None, which browsers in turn require to be paired with Secure.
+      sameSite: isProduction ? ('none' as const) : ('lax' as const),
       maxAge: env.SESSION_MAX_AGE_MS,
     },
   },

@@ -6,7 +6,7 @@ import session from 'express-session';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
-import { env } from './config/environment.config';
+import { env, isProduction } from './config/environment.config';
 import { securityConfig } from './config/security.config';
 import './core/authentication/session.types';
 import { checkDatabaseHealth, pool } from './core/database/pool/pool';
@@ -41,6 +41,13 @@ const PgSessionStore = connectPgSimple(session);
 
 export function createApp(): Express {
   const app = express();
+
+  // Behind App Runner's TLS-terminating load balancer, the connection to this process is plain
+  // HTTP - without this, Express never sees req.secure as true, so express-session silently drops
+  // the Secure, SameSite=None session cookie set in security.config.ts.
+  if (isProduction) {
+    app.set('trust proxy', 1);
+  }
 
   app.disable('x-powered-by');
   app.use(helmet());
