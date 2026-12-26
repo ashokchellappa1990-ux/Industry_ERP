@@ -64,6 +64,15 @@ export function createApp(): Express {
   }
 
   app.disable('x-powered-by');
+  // Every response here is cookie-session-scoped tenant/user data - ETag/Last-Modified validators
+  // and any Cache-Control other than no-store let a shared browser HTTP cache (keyed only by URL,
+  // never by cookie) replay one signed-in user's response to the next user who signs in on the
+  // same browser profile without a hard reload, which is a cross-tenant data leak.
+  app.set('etag', false);
+  app.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use(helmet());
   app.use(cors(securityConfig.cors));
   app.use(express.json({ limit: '1mb' }));
