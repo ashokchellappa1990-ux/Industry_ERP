@@ -42,11 +42,25 @@ const PgSessionStore = connectPgSimple(session);
 export function createApp(): Express {
   const app = express();
 
-  // Behind App Runner's TLS-terminating load balancer, the connection to this process is plain
-  // HTTP - without this, Express never sees req.secure as true, so express-session silently drops
-  // the Secure, SameSite=None session cookie set in security.config.ts.
+  // Behind the TLS-terminating proxy in front of this process, the connection to this process is
+  // plain HTTP - without this, Express never sees req.secure as true, so express-session silently
+  // drops the Secure, SameSite=None session cookie set in security.config.ts.
   if (isProduction) {
     app.set('trust proxy', 1);
+
+    // API Gateway's HTTP proxy integration reports the originating protocol via the RFC 7239
+    // `Forwarded` header (e.g. `proto=https`), not the de-facto `X-Forwarded-Proto` header that
+    // Express's trust proxy setting actually reads - translate it so req.secure resolves correctly.
+    app.use((req, _res, next) => {
+      const forwarded = req.headers.forwarded;
+      if (!req.headers['x-forwarded-proto'] && typeof forwarded === 'string') {
+        const match = /proto=([^;]+)/i.exec(forwarded);
+        if (match) {
+          req.headers['x-forwarded-proto'] = match[1].trim();
+        }
+      }
+      next();
+    });
   }
 
   app.disable('x-powered-by');
