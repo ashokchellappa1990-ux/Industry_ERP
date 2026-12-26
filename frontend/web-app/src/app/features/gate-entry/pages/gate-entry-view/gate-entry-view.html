@@ -35,7 +35,9 @@
       </app-button>
     }
 
-    @if (detail() && canEdit() && nextStep()?.action) {
+    <!-- Start Loading / Loading Completed / Exit are deliberately not offered as manual buttons here -
+         Loading->Completed->Exited is driven by other flows (e.g. First/Second Weighment), not this page. -->
+    @if (detail() && canEdit() && nextStep()?.action === 'move-inside') {
       <app-button page-header-actions [loading]="actionSubmitting()" (click)="performNextAction()">
         {{ nextStep()!.label }}
       </app-button>
