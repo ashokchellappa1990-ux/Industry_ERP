@@ -263,7 +263,16 @@ export class VehicleSetupPage {
     this.organizationService
       .listOrganizations()
       .pipe(takeUntilDestroyed())
-      .subscribe((organizations) => this.organizations.set(organizations));
+      .subscribe((organizations) => {
+        this.organizations.set(organizations);
+        // A single available organization is the common case for most users - auto-select it
+        // (rather than forcing an extra click on a dropdown with only one option) and leave
+        // "Associated With" on its existing default of "Whole Organization". Skipped in edit mode
+        // so this never races with applyEditDetail's own patchValue for the saved record.
+        if (!this.isEditMode() && organizations.length === 1 && !this.form.controls.organizationId.value) {
+          this.form.controls.organizationId.setValue(organizations[0].id);
+        }
+      });
 
     this.loadStaticMaster('VEHICLE_TYPE', this.vehicleTypes);
     this.loadStaticMaster('BODY_TYPE', this.bodyTypes);

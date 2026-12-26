@@ -43,6 +43,8 @@ const TEST_ORGANIZATION: OrganizationListItem = {
   stateName: 'Tamil Nadu',
 };
 
+const TEST_ORGANIZATION_2: OrganizationListItem = { ...TEST_ORGANIZATION, id: 'org-2', organizationCode: 'RSC-002', organizationName: 'Rock Solid Aggregates Pvt Ltd' };
+
 const TEST_BRANCH = { id: 'branch-9', branchName: 'Chengalpattu Crusher Plant', branchCode: 'CCP-001' };
 
 function master(masterType: string, masterCode: string, overrides: Partial<CommonMaster> = {}): CommonMaster {
@@ -85,6 +87,7 @@ describe('SupplierSetupPage', () => {
       getSupplierForEdit?: () => unknown;
       updateSupplier?: () => Promise<unknown>;
       listParentBranchOptions?: () => unknown;
+      listOrganizations?: () => unknown;
     },
   ) {
     const createSupplier = vi.fn(createSupplierImpl ?? (() => Promise.resolve({ item: { supplierName: 'Acme Minerals', displayName: null }, warnings: [] })));
@@ -115,7 +118,7 @@ describe('SupplierSetupPage', () => {
             getMasters: (masterType: string) => of(MASTERS_BY_TYPE[masterType] ?? []),
           },
         },
-        { provide: OrganizationService, useValue: { listOrganizations: () => of([TEST_ORGANIZATION]) } },
+        { provide: OrganizationService, useValue: { listOrganizations: vi.fn(options?.listOrganizations ?? (() => of([TEST_ORGANIZATION]))) } },
         { provide: BranchService, useValue: { listParentBranchOptions } },
         {
           provide: SupplierService,
@@ -168,7 +171,11 @@ describe('SupplierSetupPage', () => {
   });
 
   it('blocks "Next" when the current tab has invalid fields, without touching other tabs', async () => {
-    const { fixture } = await setup();
+    // Two organizations on offer (rather than the default single-organization mock) so
+    // organizationId is left genuinely unselected here - otherwise the single-organization
+    // auto-select behavior would fill it in and this test would no longer be exercising a blocked,
+    // invalid first tab.
+    const { fixture } = await setup(undefined, { listOrganizations: () => of([TEST_ORGANIZATION, TEST_ORGANIZATION_2]) });
     const page = fixture.componentInstance;
 
     page['goNext']();
