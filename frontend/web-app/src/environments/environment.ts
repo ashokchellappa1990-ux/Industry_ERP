@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: '/api/v1',
+  apiBaseUrl: 'https://pcvppcb9r0.execute-api.ap-south-1.amazonaws.com/api/v1',
 };
