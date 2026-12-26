@@ -22,8 +22,34 @@
 // Wraps only .org-list-table (not the toolbar or footer), so the table's required min-width can
 // scroll horizontally without making the toolbar's filter panel a clipped scroll-container child -
 // see the comment on .org-list-table-card above.
+//
+// The background-attachment: local/scroll layering below is the standard CSS-only "scroll shadow"
+// trick: the two solid-color gradients (background-attachment: local) scroll with the table and
+// mask the two shadow gradients (background-attachment: scroll, fixed relative to this box) except
+// right at the edge the mask gradient fades out - so a shadow only becomes visible on the side(s)
+// where there's still unseen content to scroll to, and disappears on its own once you've scrolled
+// all the way to that edge. This is the cue that was missing on narrow/mobile viewports, where only
+// ~2 of a list table's columns fit without it being obvious more exist off-screen.
 .org-list-table-scroll {
   overflow-x: auto;
+  background-repeat: no-repeat;
+  background-color: var(--app-color-surface);
+  background-image:
+    linear-gradient(to right, var(--app-color-surface) 30%, transparent),
+    linear-gradient(to left, var(--app-color-surface) 30%, transparent),
+    radial-gradient(farthest-side at 0 50%, rgba(11, 31, 58, 0.22), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(11, 31, 58, 0.22), transparent);
+  background-position:
+    left center,
+    right center,
+    left center,
+    right center;
+  background-size:
+    32px 100%,
+    32px 100%,
+    14px 100%,
+    14px 100%;
+  background-attachment: local, local, scroll, scroll;
 }
 
 // A compact pill switch for a page scoped to exactly one of a small, fixed set of types at a time
