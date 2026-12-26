@@ -121,6 +121,7 @@
   </div>
 
   <div class="app-shell__below" [class.app-shell--sidebar-collapsed]="sidebarCollapsed()">
+    <div class="app-shell__backdrop" (click)="toggleSidebar()" aria-hidden="true"></div>
     <app-sidebar [collapsed]="sidebarCollapsed()" />
 
     <div class="app-shell__body">

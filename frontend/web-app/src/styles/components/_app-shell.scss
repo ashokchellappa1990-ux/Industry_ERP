@@ -498,6 +498,12 @@ $subheader-height: 3.25rem;
   padding: var(--app-spacing-5);
 }
 
+// Hidden entirely above the mobile breakpoint - only meaningful once the sidebar becomes an
+// off-canvas drawer, see the media query below.
+.app-shell__backdrop {
+  display: none;
+}
+
 .app-footer--app {
   flex-shrink: 0;
 }
@@ -511,15 +517,31 @@ $subheader-height: 3.25rem;
     display: none;
   }
 
+  // There isn't room for a permanent icon rail next to readable page content on a phone, so below
+  // this width the sidebar becomes a labelled off-canvas drawer instead: hidden by default (slid
+  // out of view via transform, not width, so its content stays laid out normally while off-screen)
+  // and slid in over the page - with a tap-to-dismiss backdrop - when expanded.
   .app-shell__below .app-sidebar {
-    width: $sidebar-width-collapsed;
+    position: fixed;
+    top: $header-height + $subheader-height;
+    bottom: 0;
+    left: 0;
+    width: min(85vw, 300px);
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform var(--app-transition-base);
+    box-shadow: var(--app-shadow-elevated);
   }
 
-  .app-sidebar__link-label {
-    display: none;
+  .app-shell__below .app-sidebar:not(.app-sidebar--collapsed) {
+    transform: translateX(0);
   }
 
-  .app-shell--sidebar-collapsed .app-sidebar {
-    width: 0;
+  .app-shell__below:not(.app-shell--sidebar-collapsed) .app-shell__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background-color: rgba(11, 31, 58, 0.5);
   }
 }

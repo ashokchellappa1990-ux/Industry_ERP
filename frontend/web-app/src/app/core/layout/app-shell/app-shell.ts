@@ -23,7 +23,13 @@ export class AppShellComponent {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   protected readonly currentUser = this.authService.currentUser;
-  protected readonly sidebarCollapsed = signal(localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === 'true');
+  // No stored preference yet (first visit) and a phone-width viewport - the sidebar is an
+  // off-canvas drawer at this width (see _app-shell.scss), so it should start closed rather than
+  // covering the whole page behind a dark backdrop before the user has done anything.
+  protected readonly sidebarCollapsed = signal(
+    localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === 'true' ||
+      (localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === null && window.innerWidth <= 768),
+  );
   protected readonly organizationLogoUrl = signal<string | null>(null);
   protected readonly organizationName = signal<string | null>(null);
   protected readonly userMenuOpen = signal(false);
