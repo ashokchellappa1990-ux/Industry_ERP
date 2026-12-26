@@ -11,6 +11,7 @@ import { ButtonComponent } from '../../../../shared/components/buttons/button/bu
 import { AppLoaderComponent } from '../../../../shared/components/loader/app-loader';
 import { ModalComponent } from '../../../../shared/components/modals/modal/modal';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header';
+import { HoverCardPositionDirective } from '../../../../shared/directives/hover-card-position.directive';
 import type { SecondWeighmentCompletedListItem, SecondWeighmentEligibleGateEntry } from '../../../../shared/models/second-weighment.model';
 import type { GateEntryStatus, GateEntryType } from '../../../../shared/models/gate-entry.model';
 import { extractApiError } from '../../../../shared/utilities/api-error.util';
@@ -65,7 +66,7 @@ const COLUMN_VISIBILITY_STORAGE_KEY = 'erp.list-columns.second-weighment';
 
 @Component({
   selector: 'app-second-weighment-list-page',
-  imports: [DatePipe, AlertComponent, ButtonComponent, PageHeaderComponent, AppLoaderComponent, ModalComponent],
+  imports: [DatePipe, AlertComponent, ButtonComponent, PageHeaderComponent, AppLoaderComponent, ModalComponent, HoverCardPositionDirective],
   templateUrl: './second-weighment-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -99,6 +100,7 @@ export class SecondWeighmentListPage {
 
   protected readonly searchTerm = signal('');
   protected readonly dateRangeFilter = signal<DateRangeFilter | null>(null);
+  protected readonly expandedId = signal<string | null>(null);
 
   protected readonly filterPanelOpen = signal(false);
   protected readonly filterPanelDateFrom = signal('');
@@ -213,6 +215,7 @@ export class SecondWeighmentListPage {
     if (this.selectedEntryType() === entryType) return;
     this.selectedEntryType.set(entryType);
     this.currentPage.set(1);
+    this.expandedId.set(null);
     this.loadSummary();
     this.refresh();
   }
@@ -221,7 +224,12 @@ export class SecondWeighmentListPage {
     if (this.activeTab() === tab) return;
     this.activeTab.set(tab);
     this.currentPage.set(1);
+    this.expandedId.set(null);
     this.refresh();
+  }
+
+  protected toggleExpanded(id: string): void {
+    this.expandedId.update((current) => (current === id ? null : id));
   }
 
   protected onSearchTermChange(value: string): void {

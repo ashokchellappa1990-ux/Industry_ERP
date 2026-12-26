@@ -217,9 +217,14 @@
             @for (item of pendingItems(); track item.id; let i = $index) {
               <div
                 class="org-list-table__row"
+                appHoverCardPosition
                 role="row"
+                tabindex="0"
                 [style.grid-template-columns]="pendingGridTemplateColumns()"
+                [class.org-list-table__row--expanded]="expandedId() === item.id"
                 [class.org-list-table__row--odd]="i % 2 === 1"
+                (click)="toggleExpanded(item.id)"
+                (keydown.enter)="toggleExpanded(item.id)"
               >
                 <span role="cell" class="org-list-table__serial">{{ (currentPage() - 1) * pageSize() + i + 1 }}</span>
                 @for (column of visiblePendingColumns(); track column.key) {
@@ -245,10 +250,56 @@
                 }
                 <span role="cell" class="org-list-table__action-cell">
                   @if (canCreate()) {
-                    <app-button variant="outline" (click)="goToRecordWeighment(item.id)">{{ actionLabel() }}</app-button>
+                    <app-button variant="outline" (click)="goToRecordWeighment(item.id); $event.stopPropagation()">{{ actionLabel() }}</app-button>
                   }
                 </span>
+
+                <div class="org-list-table__hover-card" (click)="$event.stopPropagation()">
+                  <header>
+                    <strong>{{ item.gateEntryNo }}</strong>
+                  </header>
+                  <dl>
+                    <dt>Vehicle</dt>
+                    <dd>{{ item.vehicleNo }}</dd>
+                    <dt>{{ partyColumnLabel() }}</dt>
+                    <dd>{{ partyName(item) }}</dd>
+                    <dt>Transport Company</dt>
+                    <dd>{{ item.transportCompanyName || '—' }}</dd>
+                    <dt>Status</dt>
+                    <dd>{{ statusLabel(item.gateEntryStatus) }}</dd>
+                  </dl>
+                </div>
               </div>
+
+              @if (expandedId() === item.id) {
+                <div class="org-list-table__expanded-row" role="row">
+                  <div class="org-list-table__expanded-grid">
+                    <div class="org-list-table__expanded-field">
+                      <span>Vehicle No</span>
+                      <strong>{{ item.vehicleNo }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>{{ partyColumnLabel() }}</span>
+                      <strong>{{ partyName(item) }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Transport Company</span>
+                      <strong>{{ item.transportCompanyName || '—' }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Arrival Time</span>
+                      <strong>{{ item.entryDateTime | date: 'd MMM y, h:mm a' }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Status</span>
+                      <strong>{{ statusLabel(item.gateEntryStatus) }}</strong>
+                    </div>
+                  </div>
+                  @if (canCreate()) {
+                    <app-button variant="outline" (click)="goToRecordWeighment(item.id); $event.stopPropagation()">{{ actionLabel() }}</app-button>
+                  }
+                </div>
+              }
             }
           }
         </div>
@@ -272,9 +323,14 @@
             @for (item of completedItems(); track item.id; let i = $index) {
               <div
                 class="org-list-table__row"
+                appHoverCardPosition
                 role="row"
+                tabindex="0"
                 [style.grid-template-columns]="completedGridTemplateColumns()"
+                [class.org-list-table__row--expanded]="expandedId() === item.id"
                 [class.org-list-table__row--odd]="i % 2 === 1"
+                (click)="toggleExpanded(item.id)"
+                (keydown.enter)="toggleExpanded(item.id)"
               >
                 <span role="cell" class="org-list-table__serial">{{ (currentPage() - 1) * pageSize() + i + 1 }}</span>
                 @for (column of visibleCompletedColumns(); track column.key) {
@@ -338,7 +394,61 @@
                     </button>
                   }
                 </span>
+
+                <div class="org-list-table__hover-card" (click)="$event.stopPropagation()">
+                  <header>
+                    <strong>{{ item.gateEntryNo }}</strong>
+                  </header>
+                  <dl>
+                    <dt>Vehicle</dt>
+                    <dd>{{ item.vehicleNo }}</dd>
+                    <dt>{{ partyColumnLabel() }}</dt>
+                    <dd>{{ partyName(item) }}</dd>
+                    <dt>Transport Company</dt>
+                    <dd>{{ item.transportCompanyName || '—' }}</dd>
+                    <dt>Weighment No</dt>
+                    <dd>{{ item.weighmentNo }}</dd>
+                    <dt>Status</dt>
+                    <dd>{{ completedStatusLabel(item) }}</dd>
+                  </dl>
+                </div>
               </div>
+
+              @if (expandedId() === item.id) {
+                <div class="org-list-table__expanded-row" role="row">
+                  <div class="org-list-table__expanded-grid">
+                    <div class="org-list-table__expanded-field">
+                      <span>Vehicle No</span>
+                      <strong>{{ item.vehicleNo }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>{{ partyColumnLabel() }}</span>
+                      <strong>{{ partyName(item) }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Transport Company</span>
+                      <strong>{{ item.transportCompanyName || '—' }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Weighment No</span>
+                      <strong>{{ item.weighmentNo }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>{{ weightColumnLabel() }}</span>
+                      <strong>{{ completedWeight(item) }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Status</span>
+                      <strong>{{ completedStatusLabel(item) }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Recorded At</span>
+                      <strong>{{ item.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+                    </div>
+                  </div>
+                  <app-button variant="outline" (click)="goToViewFirstWeighment(item.id); $event.stopPropagation()">View full details</app-button>
+                </div>
+              }
             }
           }
         </div>
