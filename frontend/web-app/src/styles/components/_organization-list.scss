@@ -231,12 +231,20 @@
 }
 
 .org-list-toolbar__filter-trigger {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--app-spacing-2);
   height: var(--app-control-height);
   padding-inline: var(--app-spacing-4);
+  overflow: hidden;
   background-color: var(--app-color-accent);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--app-color-accent), white 16%) 0%,
+    var(--app-color-accent) 55%,
+    color-mix(in srgb, var(--app-color-accent), black 14%) 100%
+  );
   border: 1px solid var(--app-color-accent);
   border-radius: var(--app-radius-md);
   color: #ffffff;
@@ -245,6 +253,15 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: box-shadow var(--app-transition-base), transform var(--app-transition-fast), filter var(--app-transition-fast);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
+    pointer-events: none;
+  }
 
   svg {
     width: 1.125rem;
@@ -254,6 +271,12 @@
 
   &:hover {
     filter: brightness(0.92);
+    box-shadow: var(--app-shadow-elevated);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 }
 
@@ -383,8 +406,19 @@
 
 .org-list-toolbar__filter-panel-apply {
   background-color: var(--app-color-primary);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--app-color-primary), white 16%) 0%,
+    var(--app-color-primary) 55%,
+    color-mix(in srgb, var(--app-color-primary), black 14%) 100%
+  );
   border: 1px solid var(--app-color-primary);
   color: #ffffff;
+  transition: filter var(--app-transition-fast);
+
+  &:hover {
+    filter: brightness(0.92);
+  }
 }
 
 .org-list-toolbar__actions {
@@ -408,10 +442,17 @@
     height: 2rem;
     width: 2rem;
     background-color: var(--app-color-accent);
+    background-image: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--app-color-accent), white 16%) 0%,
+      var(--app-color-accent) 55%,
+      color-mix(in srgb, var(--app-color-accent), black 14%) 100%
+    );
     border: 1px solid var(--app-color-accent);
     border-radius: var(--app-radius-sm);
     color: #ffffff;
     cursor: pointer;
+    transition: filter var(--app-transition-fast);
 
     svg {
       width: 1rem;
@@ -431,16 +472,33 @@
 
 .org-list-toolbar__gear,
 .org-list-toolbar__download {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   height: var(--app-control-height);
   width: var(--app-control-height);
+  overflow: hidden;
   background-color: var(--app-color-accent);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--app-color-accent), white 16%) 0%,
+    var(--app-color-accent) 55%,
+    color-mix(in srgb, var(--app-color-accent), black 14%) 100%
+  );
   border: 1px solid var(--app-color-accent);
   border-radius: var(--app-radius-md);
   color: #ffffff;
   cursor: pointer;
+  transition: box-shadow var(--app-transition-base), transform var(--app-transition-fast), filter var(--app-transition-fast);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
+    pointer-events: none;
+  }
 
   svg {
     width: 1.25rem;
@@ -449,6 +507,12 @@
 
   &:hover {
     filter: brightness(0.92);
+    box-shadow: var(--app-shadow-elevated);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.96);
   }
 }
 
@@ -664,6 +728,12 @@
   letter-spacing: 0.03em;
   color: var(--app-color-surface);
   background-color: var(--app-color-secondary);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--app-color-secondary), white 14%) 0%,
+    var(--app-color-secondary) 60%,
+    color-mix(in srgb, var(--app-color-secondary), black 10%) 100%
+  );
   border-bottom-width: 2px;
   border-color: var(--app-color-secondary);
   border-top-left-radius: var(--app-radius-lg);
@@ -850,7 +920,7 @@
   background-color: var(--app-color-surface);
   border: 1px solid var(--app-color-border);
   border-radius: var(--app-radius-lg);
-  box-shadow: var(--app-shadow-card), 0 16px 32px rgba(11, 31, 58, 0.18);
+  box-shadow: var(--app-shadow-elevated);
   opacity: 0;
   visibility: hidden;
   transform: translateY(-4px);

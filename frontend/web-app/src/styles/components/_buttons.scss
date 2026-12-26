@@ -1,6 +1,7 @@
 @use '../abstracts/mixins';
 
 .app-btn {
+  position: relative;
   height: var(--app-control-height);
   padding-inline: var(--app-spacing-4);
   border-radius: var(--app-radius-md);
@@ -10,8 +11,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--app-spacing-2);
+  overflow: hidden;
   transition: background-color var(--app-transition-fast), border-color var(--app-transition-fast),
-    opacity var(--app-transition-fast);
+    opacity var(--app-transition-fast), box-shadow var(--app-transition-base), transform var(--app-transition-fast);
   width: 100%;
   // Every variant below only sets border-color, never border-width/border-style, so without this
   // the browser's native <button> default (border-style: outset) still applies - "outset" doesn't
@@ -24,31 +26,62 @@
 
   @include mixins.focus-ring;
 
+  // The glossy sheen: a soft white highlight across the top third of the button, independent of
+  // the button's own background colour/gradient - a cheap `::after` overlay rather than baking the
+  // highlight into every variant's own gradient stops.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
+    pointer-events: none;
+  }
+
   &:disabled,
   &.is-loading {
     opacity: 0.7;
     cursor: not-allowed;
   }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
 }
 
 .app-btn--primary {
   background-color: var(--app-color-primary);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--app-color-primary), white 16%) 0%,
+    var(--app-color-primary) 55%,
+    color-mix(in srgb, var(--app-color-primary), black 14%) 100%
+  );
   border-color: var(--app-color-primary);
   color: #fff;
 
   &:hover:not(:disabled) {
     background-color: var(--app-color-primary-dark);
     border-color: var(--app-color-primary-dark);
+    box-shadow: var(--app-shadow-elevated);
+    transform: translateY(-1px);
   }
 }
 
 .app-btn--secondary {
   background-color: var(--app-color-secondary);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--app-color-secondary), white 16%) 0%,
+    var(--app-color-secondary) 55%,
+    color-mix(in srgb, var(--app-color-secondary), black 14%) 100%
+  );
   border-color: var(--app-color-secondary);
   color: #fff;
 
   &:hover:not(:disabled) {
     filter: brightness(0.92);
+    box-shadow: var(--app-shadow-elevated);
+    transform: translateY(-1px);
   }
 }
 
@@ -62,17 +95,31 @@
   &:hover:not(:disabled) {
     background-color: var(--app-color-primary-subtle);
   }
+
+  // The sheen overlay only makes sense against a solid/gradient fill - a transparent button would
+  // otherwise get a faint white wash baked in even though it has no fill to shine off of.
+  &::after {
+    display: none;
+  }
 }
 
 // Reserved for important/selective actions only (spec: "do not use orange for every primary
 // button") - most screens should have zero or one of these, never several.
 .app-btn--accent {
   background-color: var(--app-color-accent);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--app-color-accent), white 16%) 0%,
+    var(--app-color-accent) 55%,
+    color-mix(in srgb, var(--app-color-accent), black 14%) 100%
+  );
   border-color: var(--app-color-accent);
   color: #fff;
 
   &:hover:not(:disabled) {
     filter: brightness(0.92);
+    box-shadow: var(--app-shadow-elevated);
+    transform: translateY(-1px);
   }
 }
 

@@ -29,6 +29,12 @@ $subheader-height: 3.25rem;
   display: flex;
   flex-direction: column;
   background-color: var(--app-color-sidebar-bg);
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--app-color-sidebar-bg), white 8%) 0%,
+    var(--app-color-sidebar-bg) 45%,
+    color-mix(in srgb, var(--app-color-sidebar-bg), black 22%) 100%
+  );
   color: #ffffff;
   transition: width var(--app-transition-fast);
   overflow-x: hidden;
@@ -108,6 +114,12 @@ $subheader-height: 3.25rem;
 
   &.is-active {
     background-color: var(--app-color-secondary);
+    background-image: linear-gradient(
+      90deg,
+      var(--app-color-secondary) 0%,
+      color-mix(in srgb, var(--app-color-secondary), black 12%) 100%
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     color: #ffffff;
     font-weight: 600;
   }
@@ -319,10 +331,12 @@ $subheader-height: 3.25rem;
   right: 0;
   max-height: 20rem;
   overflow-y: auto;
-  background-color: var(--app-color-surface);
-  border: 1px solid var(--app-color-border);
+  background-color: var(--app-glass-surface);
+  backdrop-filter: var(--app-glass-blur);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  border: 1px solid var(--app-glass-border);
   border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-card);
+  box-shadow: var(--app-shadow-elevated);
   padding: var(--app-spacing-2);
 }
 
@@ -449,10 +463,12 @@ $subheader-height: 3.25rem;
   top: calc(100% + var(--app-spacing-2));
   right: 0;
   min-width: 10rem;
-  background-color: var(--app-color-surface);
-  border: 1px solid var(--app-color-border);
+  background-color: var(--app-glass-surface);
+  backdrop-filter: var(--app-glass-blur);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  border: 1px solid var(--app-glass-border);
   border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-card);
+  box-shadow: var(--app-shadow-elevated);
   padding: var(--app-spacing-1);
   z-index: 20;
 }

@@ -40,6 +40,13 @@
   --app-spacing-8: #{tokens.$spacing-8};
 
   --app-shadow-card: #{tokens.$shadow-card};
+  --app-shadow-elevated: #{tokens.$shadow-elevated};
+  --app-shadow-glow-primary: #{tokens.$shadow-glow-primary};
+  --app-shadow-glow-secondary: #{tokens.$shadow-glow-secondary};
+  --app-glass-blur: #{tokens.$glass-blur};
+  --app-glass-surface: #{tokens.$glass-surface};
+  --app-glass-border: #{tokens.$glass-border};
   --app-control-height: #{tokens.$control-height};
   --app-transition-fast: #{tokens.$transition-fast};
+  --app-transition-base: #{tokens.$transition-base};
 }

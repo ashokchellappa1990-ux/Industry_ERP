@@ -7,6 +7,8 @@
   justify-content: center;
   padding: var(--app-spacing-5);
   background-color: rgba(11, 31, 58, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 .app-modal {
@@ -17,17 +19,35 @@
   max-height: calc(100vh - 4rem);
   background-color: var(--app-color-surface);
   border-radius: var(--app-radius-lg);
-  box-shadow: var(--app-shadow-card);
+  box-shadow: var(--app-shadow-elevated);
   overflow: hidden;
 }
 
 .app-modal__header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--app-spacing-3);
   padding: var(--app-spacing-4) var(--app-spacing-5);
   border-bottom: 1px solid var(--app-color-border);
+
+  // A thin brand-gradient accent bar across the top of every modal, tying it back to the same
+  // blue/teal/orange sweep as the app's logo rather than a plain flat header.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--app-color-primary) 0%,
+      var(--app-color-secondary) 55%,
+      var(--app-color-accent) 100%
+    );
+  }
 }
 
 .app-modal__title {

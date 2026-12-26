@@ -11,3 +11,15 @@
   background-color: var(--app-color-surface-muted, var(--app-color-background));
   box-shadow: none;
 }
+
+// Opt-in lift-on-hover for a card that is itself a clickable/actionable surface (a chooser tile,
+// a dashboard summary card) - not applied to every `.app-card` by default since most are plain,
+// non-interactive content containers that shouldn't visually invite a click they don't respond to.
+.app-card--elevated {
+  transition: box-shadow var(--app-transition-base), transform var(--app-transition-base);
+
+  &:hover {
+    box-shadow: var(--app-shadow-elevated);
+    transform: translateY(-2px);
+  }
+}

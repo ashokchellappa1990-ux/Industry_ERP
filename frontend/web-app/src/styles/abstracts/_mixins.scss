@@ -3,6 +3,7 @@
     // var(), not the Sass token, so a runtime theme change (ThemeService) affects focus rings too.
     outline: 2px solid var(--app-color-secondary);
     outline-offset: 2px;
+    box-shadow: var(--app-shadow-glow-secondary);
   }
 }
 
