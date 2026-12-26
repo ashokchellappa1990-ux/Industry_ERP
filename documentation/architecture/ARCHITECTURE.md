@@ -180,18 +180,6 @@ brief: "no unnecessary ERP tables").
   every primary key, foreign key, unique constraint and index under its original name. Every
   API-facing id remains a `string` end to end (now digit-string content, e.g. `"1"`, instead of
   UUID-formatted content) — no request/response contract changed shape.
-- **The application-wide loading indicator (`AppLoaderComponent`,
-  `frontend/web-app/src/app/shared/components/loader/app-loader.ts`) animates the literal
-  ScopeToSolution "S" ribbon emblem and "ScopeToSolution" wordmark**, reversing this document's
-  branding rule that ScopeToSolution appears only as small developer-attribution text (e.g. the
-  login footer) and never as the application's own logo/icon. The user was shown this conflict
-  directly and asked to choose between keeping RockToFort's own identity on the loader or using
-  the literal ScopeToSolution emblem; they explicitly chose the latter. The loader's colour
-  sequence (blue → teal → orange, matching the "S" emblem's three segments) is still drawn from
-  the same centralized `--app-color-primary` / `--app-color-secondary` / `--app-color-accent`
-  design tokens used everywhere else in the app, not hardcoded hex values. This is a simplified,
-  original CSS build-up of three coloured bars evoking the emblem's silhouette — not a pixel-exact
-  vector trace of the reference artwork.
 - **Item Category/Sub-category (`item_categories`) is its own dedicated, organization-scoped
   table, not an entry in the generic `common_masters` table.** Every other lookup used by Item
   Master (`ITEM_TYPE`, `UOM`) — and every lookup used by every other module (`CUSTOMER_TYPE`,

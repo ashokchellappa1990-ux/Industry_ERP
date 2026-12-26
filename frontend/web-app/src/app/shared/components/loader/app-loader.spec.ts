@@ -8,24 +8,21 @@ describe('AppLoaderComponent', () => {
     return fixture;
   }
 
-  it('renders the inline emblem without the wordmark or progress dots by default', () => {
+  it('renders the three-dot progress animation by default, without the overlay class', () => {
     const fixture = create();
     const root: HTMLElement = fixture.nativeElement;
 
-    expect(root.querySelector('.app-loader__emblem')).toBeTruthy();
-    expect(root.querySelector('.app-loader__wordmark')).toBeFalsy();
-    expect(root.querySelector('.app-loader__progress')).toBeFalsy();
+    expect(root.querySelectorAll('.app-loader__progress span').length).toBe(3);
     expect(root.querySelector('.app-loader--overlay')).toBeFalsy();
   });
 
-  it('renders the wordmark and progress dots in overlay mode', () => {
+  it('applies the overlay class in overlay mode', () => {
     const fixture = create();
     fixture.componentRef.setInput('overlay', true);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
 
     expect(root.querySelector('.app-loader--overlay')).toBeTruthy();
-    expect(root.querySelector('.app-loader__wordmark')?.textContent).toContain('ScopeToSolution');
     expect(root.querySelectorAll('.app-loader__progress span').length).toBe(3);
   });
 

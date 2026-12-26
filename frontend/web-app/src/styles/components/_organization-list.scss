@@ -534,6 +534,15 @@
   color: var(--app-color-text-muted);
 }
 
+// <app-loader> is a direct child of the grid/flex .org-list-table while rows are loading - without
+// this it keeps its default inline-flex content width and left-aligns against the grid's first
+// column, instead of sitting centered across the whole table like every other loading/empty state.
+.org-list-table > app-loader {
+  display: flex;
+  justify-content: center;
+  padding: var(--app-spacing-6) 0;
+}
+
 .org-list-table__empty {
   display: flex;
   flex-direction: column;

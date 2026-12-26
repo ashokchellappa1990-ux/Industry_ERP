@@ -6,26 +6,11 @@
   role="status"
   [attr.aria-label]="label() || 'Loading'"
 >
-  <div class="app-loader__emblem" aria-hidden="true">
-    <span class="app-loader__bar app-loader__bar--blue"></span>
-    <span class="app-loader__bar app-loader__bar--teal"></span>
-    <span class="app-loader__bar app-loader__bar--orange"></span>
-  </div>
-
-  @if (overlay()) {
-    <p class="app-loader__wordmark">
-      <span class="app-loader__wordmark-scope">Scope</span><span class="app-loader__wordmark-to">To</span><span
-        class="app-loader__wordmark-solution"
-        >Solution</span
-      >
-    </p>
-
-    <div class="app-loader__progress" aria-hidden="true">
-      <span></span><span></span><span></span>
-    </div>
-  }
-
   @if (label()) {
     <p class="app-loader__label">{{ label() }}</p>
   }
+
+  <div class="app-loader__progress" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
 </div>
