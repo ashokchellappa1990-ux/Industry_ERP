@@ -65,6 +65,23 @@
   }
 }
 
+// Scoped variant for the Pending/Completed status toggle only (not the Dispatch/Raw Material
+// entry-type toggle above, which keeps its original pill look) - gives a square-with-rounded-
+// corner tab look instead of the fully rounded pill, per the user's request.
+.org-list-entry-type-toggle--tabs {
+  border-radius: var(--app-radius-md);
+
+  .org-list-entry-type-toggle__option {
+    border-radius: var(--app-radius-sm);
+  }
+}
+
+// Extra breathing room below the Pending/Completed tab row so it doesn't crowd the search/filter
+// toolbar directly beneath it.
+.org-list-entry-type-row--tabs {
+  margin-bottom: var(--app-spacing-4);
+}
+
 // Names which of the toggle's options the table/stat cards below are currently scoped to, right
 // above the search/filter toolbar - so that's still clear after scrolling past the toggle itself.
 // Negative top margin pulls it up closer to the card's own edge, tighter than the card's full
@@ -532,6 +549,48 @@
   }
 }
 
+// A plain, real <table> (thead/tbody) for small, non-paginated, non-virtualized data embedded in a
+// View page - an items list or an audit-history timeline. `.org-list-table` below is deliberately
+// NOT reused here even though the two share a visual language: it's a CSS-grid component built
+// around div[role=row]/[role=cell] markup, and applying it to actual <table>/<tr>/<td> elements
+// leaves most of its rules as no-ops, producing misaligned columns with only incidental browser
+// default table styling behind them.
+.app-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: var(--app-spacing-3) var(--app-spacing-4);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--app-color-border);
+  }
+
+  th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--app-color-text-muted);
+    white-space: nowrap;
+    background-color: var(--app-color-surface-muted);
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.app-data-table__empty {
+  padding: var(--app-spacing-4);
+  text-align: center;
+  color: var(--app-color-text-muted);
+  font-size: 0.875rem;
+}
+
 // The column header stays pinned, the pagination footer sits outside this box entirely (so it
 // never moves), and only the rows in between scroll - rather than the whole filter+table section
 // growing without bound and scrolling along with the rest of the page.
@@ -671,6 +730,7 @@
 
 .org-list-table__action-cell {
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: var(--app-spacing-2);
   // Overridden by the single-line-truncation rule shared with every other cell - this one needs
@@ -678,10 +738,24 @@
   overflow: visible !important;
 }
 
+// The shared .app-btn default (width: 100%, full control height) is meant for a standalone
+// button, not a per-row action squeezed into a compact table cell - without this override
+// "Record Gross/Tare Weight" stretches to fill the whole cell and looks oversized next to the
+// rest of the row. Keeps the same look/colors (still an outline app-button) just sized down.
+.org-list-table__action-cell .app-btn {
+  width: auto;
+  height: 2rem;
+  padding-inline: var(--app-spacing-3);
+  font-size: 0.8125rem;
+}
+
 // Centers the status pill horizontally within its cell - the pill itself stays inline-flex (its
 // natural width), so text-align on the cell is enough rather than needing a flex container.
+// Overridden by the single-line-truncation rule shared with every other cell - a status pill
+// (e.g. "Loading Completed") must never be clipped/ellipsized the way plain overflowing text is.
 .org-list-table__status-cell {
   text-align: center;
+  overflow: visible !important;
 }
 
 .org-list-table__view-btn {

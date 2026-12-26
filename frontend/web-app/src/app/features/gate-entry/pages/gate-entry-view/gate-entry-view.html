@@ -87,10 +87,6 @@
             <strong>{{ detail.entryDateTime | date: 'd MMM y, h:mm a' }}</strong>
           </div>
           <div class="org-list-table__expanded-field">
-            <span>Security Officer</span>
-            <strong>{{ detail.securityOfficer || '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
             <span>Vehicle No</span>
             <strong>{{ detail.vehicleNo }}</strong>
           </div>
@@ -101,14 +97,6 @@
           <div class="org-list-table__expanded-field">
             <span>Transport Company</span>
             <strong>{{ detail.transportCompanyName || '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Transport Mode</span>
-            <strong>{{ detail.transportMode || '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Trailer / Container No</span>
-            <strong>{{ detail.trailerNumber || '—' }} / {{ detail.containerNumber || '—' }}</strong>
           </div>
         </div>
       </section>
@@ -136,10 +124,6 @@
               <span>Customer</span>
               <strong>{{ detail.customerName || '—' }}</strong>
             </div>
-            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
-              <span>Delivery Address</span>
-              <strong>{{ detail.deliveryAddress || '—' }}</strong>
-            </div>
             <div class="org-list-table__expanded-field">
               <span>Item Category</span>
               <strong>{{ detail.itemCategoryName || '—' }}</strong>
@@ -148,7 +132,7 @@
         </div>
 
         @if (detail.items.length > 0) {
-          <table class="org-list-table">
+          <table class="app-data-table">
             <thead>
               <tr>
                 <th>Item Code</th>
@@ -173,67 +157,13 @@
 
       <section class="org-view__section">
         <header class="app-section-header">
-          <h2>Driver &amp; Vehicle Info</h2>
+          <h2>Driver Details</h2>
         </header>
         <div class="org-view__grid">
           <div class="org-list-table__expanded-field">
-            <span>Driver</span>
-            <strong>{{ detail.driverName || '—' }} ({{ detail.driverMobile || '—' }})</strong>
+            <span>Driver Name</span>
+            <strong>{{ detail.driverName || '—' }}</strong>
           </div>
-          <div class="org-list-table__expanded-field">
-            <span>Driver License No</span>
-            <strong>{{ detail.driverLicenseNo || '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Helper</span>
-            <strong>{{ detail.helperName || '—' }} ({{ detail.helperMobile || '—' }})</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Vehicle Capacity</span>
-            <strong>{{ detail.vehicleCapacity ?? '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Expected Load Weight</span>
-            <strong>{{ detail.expectedLoadWeight ?? '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Seal Number</span>
-            <strong>{{ detail.sealNumber || '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>GPS Available</span>
-            <strong>{{ detail.gpsAvailable ? 'Yes' : 'No' }}</strong>
-          </div>
-        </div>
-      </section>
-
-      <section class="org-view__section">
-        <header class="app-section-header">
-          <h2>Entry Details</h2>
-        </header>
-        <div class="org-view__grid">
-          <div class="org-list-table__expanded-field">
-            <span>Purpose</span>
-            <strong>{{ detail.purpose || '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Expected Exit Time</span>
-            <strong>{{ detail.expectedExitTime ? (detail.expectedExitTime | date: 'd MMM y, h:mm a') : '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Loading Bay</span>
-            <strong>{{ detail.loadingBay || '—' }}</strong>
-          </div>
-          <div class="org-list-table__expanded-field">
-            <span>Currency</span>
-            <strong>{{ detail.currencyCode ? (detail.currencySymbol || '') + ' ' + detail.currencyCode : '—' }}</strong>
-          </div>
-          @if (detail.remarks) {
-            <div class="org-list-table__expanded-field org-list-table__expanded-field--full">
-              <span>Remarks</span>
-              <strong>{{ detail.remarks }}</strong>
-            </div>
-          }
         </div>
       </section>
 
@@ -247,30 +177,34 @@
           </span>
           <h2>Audit History</h2>
         </header>
-        <table class="org-list-table">
-          <thead>
-            <tr>
-              <th>Action</th>
-              <th>Previous Status</th>
-              <th>New Status</th>
-              <th>Performed By</th>
-              <th>Performed At</th>
-              <th>Remarks</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (entry of detail.auditHistory; track entry.id) {
+        @if (detail.auditHistory.length > 0) {
+          <table class="app-data-table">
+            <thead>
               <tr>
-                <td>{{ entry.action }}</td>
-                <td>{{ entry.previousStatus ? statusLabel(entry.previousStatus) : '—' }}</td>
-                <td>{{ entry.newStatus ? statusLabel(entry.newStatus) : '—' }}</td>
-                <td>{{ entry.performedByName || '—' }}</td>
-                <td>{{ entry.performedAt | date: 'd MMM y, h:mm a' }}</td>
-                <td>{{ entry.remarks || '—' }}</td>
+                <th>Action</th>
+                <th>Previous Status</th>
+                <th>New Status</th>
+                <th>Performed By</th>
+                <th>Performed At</th>
+                <th>Remarks</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (entry of detail.auditHistory; track entry.id) {
+                <tr>
+                  <td>{{ entry.action }}</td>
+                  <td>{{ entry.previousStatus ? statusLabel(entry.previousStatus) : '—' }}</td>
+                  <td>{{ entry.newStatus ? statusLabel(entry.newStatus) : '—' }}</td>
+                  <td>{{ entry.performedByName || '—' }}</td>
+                  <td>{{ entry.performedAt | date: 'd MMM y, h:mm a' }}</td>
+                  <td>{{ entry.remarks || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="app-data-table__empty">No activity has been recorded for this gate entry yet.</p>
+        }
 
         <div class="org-view__grid">
           <div class="org-list-table__expanded-field">

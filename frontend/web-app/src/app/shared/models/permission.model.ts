@@ -15,7 +15,10 @@ export type ModuleCode =
   | 'USER'
   | 'GENERAL_SETTINGS'
   | 'REF_NUMBER_SETTING'
-  | 'VEHICLE_GATE_ENTRY';
+  | 'VEHICLE_GATE_ENTRY'
+  | 'FIRST_WEIGHMENT'
+  | 'SECOND_WEIGHMENT'
+  | 'WEIGHBRIDGE_SETTING';
 
 /** Every action code seeded into the backend's `permissions` registry. */
 export type PermissionAction = 'VIEW' | 'CREATE' | 'EDIT' | 'STATUS_TOGGLE';

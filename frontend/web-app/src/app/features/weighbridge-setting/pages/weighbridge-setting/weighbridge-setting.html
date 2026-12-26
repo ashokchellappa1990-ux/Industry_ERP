@@ -1,0 +1,148 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Weighbridge Setting'"
+    [description]="
+      'Test fetching live weight from a serial-connected weighbridge indicator, straight from the browser — no local software required.'
+    "
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'System' },
+      { label: 'Settings' },
+      { label: 'Weighbridge Setting' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 19h16M6 19V9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10M9 19v-5h6v5"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </app-page-header>
+
+  @if (!weighbridgeService.isSupported) {
+    <section class="app-card weighbridge-not-supported">
+      <svg viewBox="0 0 24 24" fill="none" width="40" height="40" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+        <path d="M9 9l6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <h2 class="org-setup-section__title">Browser Not Supported</h2>
+      <p>
+        Weighbridge Setting uses the Web Serial API, which is only available in Chromium-based browsers such as Google Chrome or
+        Microsoft Edge. Please reopen this page in one of those browsers to connect a weighbridge.
+      </p>
+    </section>
+  } @else {
+    <div class="org-setup-page__form">
+      @if (errorMessage()) {
+        <app-alert [message]="errorMessage()!" />
+      }
+
+      <section class="app-card org-setup-section">
+        <div class="org-setup-section__header">
+          <div class="org-setup-section__title-group">
+            <h2 class="org-setup-section__title">Connection</h2>
+          </div>
+          <span
+            class="weighbridge-status"
+            [class.weighbridge-status--connected]="status() === 'connected'"
+            [class.weighbridge-status--connecting]="status() === 'connecting'"
+            [class.weighbridge-status--error]="status() === 'error'"
+          >
+            <span class="weighbridge-status__dot" aria-hidden="true"></span>
+            {{ statusLabel() }}
+          </span>
+        </div>
+
+        <div class="org-setup-section__body" [formGroup]="form">
+          @if (portLabel()) {
+            <p class="org-setup-field--full app-field__hint">Port: {{ portLabel() }}</p>
+          }
+
+          <div class="org-setup-field--full org-setup-row">
+            <app-select
+              label="Baud Rate"
+              hint="Must match the indicator's own configured baud rate. Locked while connected or connecting."
+              formControlName="baudRate"
+              [options]="baudRateOptions"
+              [required]="true"
+            />
+          </div>
+
+          <div class="org-setup-field--full org-setup-page__actions">
+            @if (isConnected()) {
+              <app-button type="button" variant="outline" (click)="disconnect()">Disconnect Weighbridge</app-button>
+            } @else {
+              <app-button type="button" [loading]="isConnecting()" (click)="connect()">Connect Weighbridge</app-button>
+            }
+          </div>
+        </div>
+
+        <p class="weighbridge-note">
+          If a previously-authorized port is found, it reopens automatically on Connect — the browser's port picker only appears again
+          if access was revoked.
+        </p>
+      </section>
+
+      <div class="weighbridge-section-row">
+        <section class="app-card org-setup-section">
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <h2 class="org-setup-section__title">Live Reading</h2>
+            </div>
+          </div>
+
+          <div class="org-setup-section__body">
+            <div class="org-setup-field--full weighbridge-readout">
+              <span class="weighbridge-readout__label">Live From Indicator</span>
+              <span class="weighbridge-readout__value">{{ formatWeight(liveWeightKg()) }} Kg</span>
+              <p class="weighbridge-raw-line">Raw: {{ rawLine() || '—' }}</p>
+              <app-button type="button" variant="outline" [disabled]="!isConnected()" (click)="fetchWeight()">Fetch Weight</app-button>
+            </div>
+          </div>
+        </section>
+
+        <section class="app-card org-setup-section">
+          <div class="org-setup-section__header">
+            <div class="org-setup-section__title-group">
+              <h2 class="org-setup-section__title">Fetched Value (simulated weight field)</h2>
+            </div>
+          </div>
+
+          <div class="org-setup-section__body">
+            <div class="org-setup-field--full weighbridge-readout weighbridge-readout--fetched">
+              <span class="weighbridge-readout__label">Confirmed Weight</span>
+              <span class="weighbridge-readout__value weighbridge-readout__value--fetched">{{ formatWeight(fetchedWeightKg()) }} Kg</span>
+            </div>
+          </div>
+
+          <p class="weighbridge-note">
+            This is a preview of what "Fetch Weight" would place into the Gross/Tare Weight field on First Weighment, Second Weighment
+            or GRN — always cross-check it against the indicator's own display before trusting it.
+          </p>
+        </section>
+      </div>
+
+      <section class="app-card org-setup-section">
+        <div class="org-setup-section__header">
+          <div class="org-setup-section__title-group">
+            <h2 class="org-setup-section__title">Raw Data Log</h2>
+          </div>
+          <app-button type="button" variant="outline" [disabled]="rawLog().length === 0" (click)="clearLog()">Clear</app-button>
+        </div>
+
+        @if (rawLog().length > 0) {
+          <ul class="weighbridge-log">
+            @for (line of rawLog(); track $index) {
+              <li class="weighbridge-log__line">{{ line }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="app-data-table__empty">No data received yet — connect and check the indicator is streaming.</p>
+        }
+      </section>
+    </div>
+  }
+</div>

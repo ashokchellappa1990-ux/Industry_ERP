@@ -149,6 +149,8 @@ export interface GateEntryListItem {
   supplierName: string | null;
   gateEntryStatus: GateEntryStatus;
   createdAt: string;
+  hasFirstWeighment: boolean;
+  hasSecondWeighment: boolean;
 }
 
 export interface GateEntryListFilters {

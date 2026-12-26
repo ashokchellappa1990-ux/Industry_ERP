@@ -207,3 +207,10 @@ brief: "no unnecessary ERP tables").
   parent) and its own minimal `GET/POST /items/categories` API — added in
   `database/migrations/042_create_items_module.sql`. See
   `backend/api-server/src/modules/item/services/item-category.service.ts`.
+- **`qrcode` (frontend-only, new top-level dependency) renders the QR code on the First/Second
+  Weighment printable token.** The token encodes only the weighment's own gate entry number as
+  plain text (there is no scan-to-lookup endpoint yet) — purely a visual element matching the
+  user-supplied sample template, generated entirely client-side with no network call. The user was
+  asked whether to add this dependency or skip the QR code entirely, and explicitly chose to add
+  it rather than ship a placeholder. See
+  `frontend/web-app/src/app/core/services/weighment-token-print.service.ts`.

@@ -1,0 +1,135 @@
+// Settings -> Weighbridge Setting: a live Web Serial hardware diagnostic page. Reuses
+// .org-setup-page/.org-setup-page__form/.app-card/.org-setup-section for its overall page and
+// card chrome (same family as General Settings) - only the pieces with no existing equivalent
+// (status badge, large weight readout, raw data log) get new rules here.
+
+// Two cards side by side (Live Reading / Fetched Value) - collapses to one column at the same
+// breakpoint .org-setup-row's own fields wrap at.
+.weighbridge-section-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--app-spacing-5);
+}
+
+@media (max-width: 767.98px) {
+  .weighbridge-section-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.weighbridge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  padding: 0.25rem var(--app-spacing-3);
+  border-radius: var(--app-radius-pill, 999px);
+  background-color: var(--app-color-surface-muted);
+  color: var(--app-color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.weighbridge-status__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.weighbridge-status--connected {
+  background-color: var(--app-color-success-subtle);
+  color: var(--app-color-success);
+}
+
+.weighbridge-status--connecting {
+  background-color: var(--app-color-warning-subtle);
+  color: var(--app-color-warning);
+}
+
+.weighbridge-status--error {
+  background-color: var(--app-color-danger-subtle);
+  color: var(--app-color-danger);
+}
+
+// A longer explanatory note below a section's body - unlike .app-field__hint (a single-line,
+// ellipsized hint under one field), this wraps normally since it's a full sentence or two.
+.weighbridge-note {
+  margin: 0;
+  padding: 0 var(--app-spacing-5) var(--app-spacing-5);
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+}
+
+.weighbridge-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-spacing-2);
+  padding: var(--app-spacing-5);
+  text-align: center;
+}
+
+.weighbridge-readout__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--app-color-text-muted);
+}
+
+.weighbridge-readout__value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--app-color-primary);
+  line-height: 1.1;
+}
+
+.weighbridge-readout__value--fetched {
+  color: var(--app-color-accent);
+}
+
+.weighbridge-readout--fetched {
+  border: 2px dashed var(--app-color-border-strong);
+  border-radius: var(--app-radius-lg);
+  margin: var(--app-spacing-4);
+}
+
+.weighbridge-raw-line {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+  word-break: break-all;
+}
+
+.weighbridge-log {
+  list-style: none;
+  margin: 0;
+  padding: var(--app-spacing-2) var(--app-spacing-4) var(--app-spacing-4);
+  max-height: 16rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-1);
+}
+
+.weighbridge-log__line {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8125rem;
+  color: var(--app-color-text);
+  padding: 0.25rem var(--app-spacing-3);
+  border-radius: var(--app-radius-sm);
+  background-color: var(--app-color-surface-muted);
+  word-break: break-all;
+}
+
+.weighbridge-not-supported {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-8) var(--app-spacing-5);
+  text-align: center;
+  color: var(--app-color-text-muted);
+}

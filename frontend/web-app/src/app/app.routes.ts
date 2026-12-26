@@ -94,6 +94,13 @@ export const routes: Routes = [
         data: { requiredPermission: { module: 'REF_NUMBER_SETTING', action: 'VIEW' } },
       },
       {
+        path: 'weighbridge-setting',
+        loadComponent: () => import('./features/weighbridge-setting/pages/weighbridge-setting/weighbridge-setting').then((m) => m.WeighbridgeSettingPage),
+        title: 'Weighbridge Setting',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'WEIGHBRIDGE_SETTING', action: 'VIEW' } },
+      },
+      {
         path: 'warehouses',
         loadComponent: () =>
           import('./features/warehouse-management/pages/warehouse-list/warehouse-list').then((m) => m.WarehouseListPage),
@@ -368,6 +375,64 @@ export const routes: Routes = [
         title: 'Gate Entry Details',
         canActivate: [permissionGuard],
         data: { requiredPermission: { module: 'VEHICLE_GATE_ENTRY', action: 'VIEW' } },
+      },
+      {
+        path: 'first-weighments',
+        loadComponent: () => import('./features/first-weighment/pages/first-weighment-list/first-weighment-list').then((m) => m.FirstWeighmentListPage),
+        title: 'First Weighment',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'FIRST_WEIGHMENT', action: 'VIEW' } },
+      },
+      {
+        path: 'first-weighments/new',
+        loadComponent: () => import('./features/first-weighment/pages/first-weighment-new/first-weighment-new').then((m) => m.FirstWeighmentNewPage),
+        title: 'First Weighment',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'FIRST_WEIGHMENT', action: 'CREATE' } },
+      },
+      {
+        path: 'first-weighments/:id/view',
+        loadComponent: () => import('./features/first-weighment/pages/first-weighment-view/first-weighment-view').then((m) => m.FirstWeighmentViewPage),
+        title: 'First Weighment Details',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'FIRST_WEIGHMENT', action: 'VIEW' } },
+      },
+      {
+        path: 'first-weighments/:id/edit',
+        loadComponent: () => import('./features/first-weighment/pages/first-weighment-edit/first-weighment-edit').then((m) => m.FirstWeighmentEditPage),
+        title: 'Edit First Weighment',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'FIRST_WEIGHMENT', action: 'EDIT' } },
+      },
+      {
+        path: 'second-weighments',
+        loadComponent: () => import('./features/second-weighment/pages/second-weighment-list/second-weighment-list').then((m) => m.SecondWeighmentListPage),
+        title: 'Second Weighment',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'SECOND_WEIGHMENT', action: 'VIEW' } },
+      },
+      {
+        path: 'second-weighments/new',
+        loadComponent: () => import('./features/second-weighment/pages/second-weighment-new/second-weighment-new').then((m) => m.SecondWeighmentNewPage),
+        title: 'Second Weighment',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'SECOND_WEIGHMENT', action: 'CREATE' } },
+      },
+      {
+        path: 'second-weighments/:id/view',
+        loadComponent: () =>
+          import('./features/second-weighment/pages/second-weighment-view/second-weighment-view').then((m) => m.SecondWeighmentViewPage),
+        title: 'Second Weighment Details',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'SECOND_WEIGHMENT', action: 'VIEW' } },
+      },
+      {
+        path: 'second-weighments/:id/edit',
+        loadComponent: () =>
+          import('./features/second-weighment/pages/second-weighment-edit/second-weighment-edit').then((m) => m.SecondWeighmentEditPage),
+        title: 'Edit Second Weighment',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'SECOND_WEIGHMENT', action: 'EDIT' } },
       },
       {
         path: 'roles',

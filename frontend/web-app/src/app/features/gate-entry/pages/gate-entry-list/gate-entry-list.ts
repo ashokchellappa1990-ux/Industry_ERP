@@ -272,6 +272,19 @@ export class GateEntryListPage {
     return this.statusOptions.find((option) => option.value === status)?.label ?? status;
   }
 
+  // The gate lifecycle status (Waiting/Inside Factory/...) stays the authority behind permissions
+  // and filtering, but on its own it says nothing about whether the vehicle has actually been
+  // weighed - this derives a plainer, weighment-progress status instead: Raw Material records
+  // Gross Weight on the first stop and Tare Weight on the second; Dispatch is the other way
+  // around (empty vehicle weighed before loading, full vehicle weighed after).
+  protected activityStatus(item: GateEntryListItem): string {
+    if (item.gateEntryStatus === 'EXITED') return 'Exited';
+    if (!item.hasFirstWeighment) return 'Entry Done';
+    const firstWeightLabel = item.entryType === 'DISPATCH' ? 'Tare Weight Done' : 'Gross Weight Done';
+    if (!item.hasSecondWeighment) return firstWeightLabel;
+    return item.entryType === 'DISPATCH' ? 'Gross Weight Done' : 'Tare Weight Done';
+  }
+
   protected partyName(item: GateEntryListItem): string {
     return item.customerName ?? item.supplierName ?? '—';
   }
@@ -358,7 +371,7 @@ export class GateEntryListPage {
         new Date(item.entryDateTime).toLocaleString(),
         item.vehicleNo,
         this.partyName(item),
-        this.statusLabel(item.gateEntryStatus),
+        this.activityStatus(item),
         new Date(item.createdAt).toLocaleDateString(),
       ]
         .map((cell) => escapeCell(String(cell)))

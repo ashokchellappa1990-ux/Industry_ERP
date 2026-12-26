@@ -43,6 +43,8 @@ interface GateEntryListRow {
   supplier_name: string | null;
   gate_entry_status: GateEntryStatus;
   created_at: Date;
+  has_first_weighment: boolean;
+  has_second_weighment: boolean;
 }
 
 function mapListRow(row: GateEntryListRow): GateEntryListItem {
@@ -66,6 +68,8 @@ function mapListRow(row: GateEntryListRow): GateEntryListItem {
     supplierName: row.supplier_name,
     gateEntryStatus: row.gate_entry_status,
     createdAt: row.created_at,
+    hasFirstWeighment: row.has_first_weighment,
+    hasSecondWeighment: row.has_second_weighment,
   };
 }
 

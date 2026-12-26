@@ -11,7 +11,9 @@ const GATE_ENTRY_LIST_SELECT = `
     ge.transport_company_id, tc.transport_company_name,
     ge.customer_id, c.customer_name,
     ge.supplier_id, s.supplier_name,
-    ge.gate_entry_status, ge.created_at
+    ge.gate_entry_status, ge.created_at,
+    EXISTS (SELECT 1 FROM first_weighments fw WHERE fw.gate_entry_id = ge.id) AS has_first_weighment,
+    EXISTS (SELECT 1 FROM second_weighments sw WHERE sw.gate_entry_id = ge.id) AS has_second_weighment
   FROM gate_entries ge
   JOIN organizations o ON o.id = ge.organization_id
   JOIN branches b ON b.id = ge.branch_id
@@ -78,7 +80,9 @@ export const GateEntryQueries = {
       ge.transport_company_id, tc.transport_company_name,
       ge.customer_id, c.customer_name,
       ge.supplier_id, s.supplier_name,
-      ge.gate_entry_status, ge.created_at
+      ge.gate_entry_status, ge.created_at,
+      EXISTS (SELECT 1 FROM first_weighments fw WHERE fw.gate_entry_id = ge.id) AS has_first_weighment,
+      EXISTS (SELECT 1 FROM second_weighments sw WHERE sw.gate_entry_id = ge.id) AS has_second_weighment
     FROM gate_entries ge
     JOIN organizations o ON o.id = ge.organization_id
     JOIN branches b ON b.id = ge.branch_id

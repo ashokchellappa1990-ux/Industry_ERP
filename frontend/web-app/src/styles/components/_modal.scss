@@ -76,6 +76,12 @@
 
   .app-btn {
     width: auto;
+    // A button is a flex item of [modal-footer] below, which otherwise lets it shrink narrower
+    // than its own label - wrapping the label across two uneven lines (seen with 3 longer labels
+    // like "Back to List Page" / "View First Weighment" / "Go to Dashboard" in a single row).
+    // Keeping each label on one line and letting the row itself wrap instead reads far cleaner.
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
@@ -87,5 +93,7 @@
 [modal-footer] {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--app-spacing-3);
 }

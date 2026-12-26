@@ -1,0 +1,399 @@
+<div class="org-list-page">
+  <app-page-header
+    [title]="'Second Weighment'"
+    description="Record the post-loading (Dispatch) or post-unloading (Raw Material) weighbridge reading. The net weight is always computed by the server."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Operations' },
+      { label: 'Transport Operations' },
+      { label: 'Second Weighment' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 20h16M7 20V10m5 10V4m5 16v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    @if (canCreate()) {
+      <app-button page-header-actions (click)="goToNewWeighment()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        New Weighment
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loadError(); as message) {
+    <app-alert [message]="message" />
+  }
+
+  <div class="org-list-entry-type-row">
+    <div class="org-list-entry-type-toggle" role="radiogroup" aria-label="Entry type">
+      @for (option of entryTypeOptions; track option.value) {
+        <button
+          type="button"
+          class="org-list-entry-type-toggle__option"
+          [class.org-list-entry-type-toggle__option--active]="selectedEntryType() === option.value"
+          role="radio"
+          [attr.aria-checked]="selectedEntryType() === option.value"
+          [title]="option.hint"
+          (click)="onEntryTypeChange(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+    <span class="org-list-chip">{{ activeEntryTypeLabel() }} selected</span>
+  </div>
+
+  <div class="org-list-stats">
+    <div class="org-list-stat-card org-list-stat-card--total">
+      <span class="org-list-stat-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" /></svg>
+      </span>
+      <div class="org-list-stat-card__body">
+        <span class="org-list-stat-card__label">Today's Weighments</span>
+        <strong class="org-list-stat-card__value">{{ todayCount() }}</strong>
+      </div>
+    </div>
+    <div class="org-list-stat-card">
+      <span class="org-list-stat-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" /></svg>
+      </span>
+      <div class="org-list-stat-card__body">
+        <span class="org-list-stat-card__label">Today's Net Weight (Kg)</span>
+        <strong class="org-list-stat-card__value">{{ todayNetWeightSum() }}</strong>
+      </div>
+    </div>
+    <div class="org-list-stat-card">
+      <span class="org-list-stat-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" /></svg>
+      </span>
+      <div class="org-list-stat-card__body">
+        <span class="org-list-stat-card__label">Pending</span>
+        <strong class="org-list-stat-card__value">{{ pendingCount() }}</strong>
+      </div>
+    </div>
+    <div class="org-list-stat-card org-list-stat-card--active">
+      <span class="org-list-stat-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="m8 12.5 2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <div class="org-list-stat-card__body">
+        <span class="org-list-stat-card__label">Completed</span>
+        <strong class="org-list-stat-card__value">{{ completedCount() }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <section class="app-card org-list-table-card">
+    <div class="org-list-entry-type-row org-list-entry-type-row--tabs">
+      <div class="org-list-entry-type-toggle org-list-entry-type-toggle--tabs" role="tablist" aria-label="Weighment status">
+        <button
+          type="button"
+          class="org-list-entry-type-toggle__option"
+          [class.org-list-entry-type-toggle__option--active]="activeTab() === 'pending'"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'pending'"
+          (click)="onTabChange('pending')"
+        >
+          Pending
+        </button>
+        <button
+          type="button"
+          class="org-list-entry-type-toggle__option"
+          [class.org-list-entry-type-toggle__option--active]="activeTab() === 'completed'"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'completed'"
+          (click)="onTabChange('completed')"
+        >
+          Completed
+        </button>
+      </div>
+    </div>
+
+    <div class="org-list-toolbar">
+      <div class="org-list-toolbar__search">
+        <svg class="org-list-toolbar__search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <input
+          class="org-list-toolbar__search-input"
+          type="search"
+          placeholder="Gate entry, vehicle, customer..."
+          aria-label="Search"
+          [value]="searchTerm()"
+          (input)="onSearchTermChange($any($event.target).value)"
+          (focus)="onSearchFocus()"
+        />
+
+        <div class="org-list-toolbar__filter">
+          <button type="button" class="org-list-toolbar__filter-trigger" (click)="openFilterPanel()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Add filter
+          </button>
+        </div>
+
+        @if (filterPanelOpen()) {
+          <div class="org-list-toolbar__filter-panel org-list-toolbar__filter-panel--align-end">
+            <span class="org-list-toolbar__filter-panel-label">Arrival Date range</span>
+            <div class="org-list-toolbar__filter-panel-date-range">
+              <label>
+                From
+                <input type="date" [value]="filterPanelDateFrom()" (input)="onFilterPanelDateFromChange($any($event.target).value)" />
+              </label>
+              <label>
+                To
+                <input type="date" [value]="filterPanelDateTo()" (input)="onFilterPanelDateToChange($any($event.target).value)" />
+              </label>
+            </div>
+            <div class="org-list-toolbar__filter-panel-actions">
+              <button type="button" class="org-list-toolbar__filter-panel-cancel" (click)="closeFilterPanel()">Cancel</button>
+              <button type="button" class="org-list-toolbar__filter-panel-apply" (click)="applyDateRangeFilter()">Apply</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="org-list-toolbar__actions">
+        <button type="button" class="org-list-toolbar__download" aria-label="Download as CSV" title="Download as CSV" (click)="exportToCsv()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 18v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button type="button" class="org-list-toolbar__gear" aria-label="Preferences" (click)="openPreferences()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+            <path
+              d="M19 12a7 7 0 0 0-.1-1.2l1.9-1.5-2-3.4-2.2.9a7 7 0 0 0-2.1-1.2L14.2 3H9.8l-.3 2.3a7 7 0 0 0-2.1 1.2l-2.2-.9-2 3.4L5 10.8a7 7 0 0 0 0 2.4l-1.9 1.5 2 3.4 2.2-.9a7 7 0 0 0 2.1 1.2l.3 2.3h4.4l.3-2.3a7 7 0 0 0 2.1-1.2l2.2.9 2-3.4-1.9-1.5c.07-.4.1-.8.1-1.2Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    @if (dateRangeFilter(); as range) {
+      <div class="org-list-toolbar__chips">
+        <span class="org-list-chip">
+          Arrival Date = {{ range.from || '…' }} to {{ range.to || '…' }}
+          <button type="button" (click)="removeDateRangeFilter()" aria-label="Remove Arrival Date filter">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </span>
+
+        <button type="button" class="org-list-filters__clear" (click)="clearFilters()">Clear filters</button>
+      </div>
+    }
+
+    <div class="org-list-table-scroll">
+      @if (activeTab() === 'pending') {
+        <div class="org-list-table" [class.org-list-table--wrap]="wrapLines()" [class.org-list-table--striped]="stripedRows()">
+          <div class="org-list-table__row org-list-table__row--head" role="row" [style.grid-template-columns]="pendingGridTemplateColumns()">
+            <span role="columnheader" class="org-list-table__header-cell">S.No</span>
+            @for (column of visiblePendingColumns(); track column.key) {
+              <span role="columnheader" class="org-list-table__header-cell">{{ columnLabel(column) }}</span>
+            }
+            <span role="columnheader" class="org-list-table__header-cell">Action</span>
+          </div>
+
+          @if (loading()) {
+            <app-loader size="small" label="Loading gate entries…" />
+          } @else if (pendingItems().length === 0) {
+            <p class="org-list-table__hint">
+              {{ hasFiltersApplied() ? 'No gate entries match the current filters.' : 'No gate entry is pending a second weighment.' }}
+            </p>
+          } @else {
+            @for (item of pendingItems(); track item.id; let i = $index) {
+              <div
+                class="org-list-table__row"
+                role="row"
+                [style.grid-template-columns]="pendingGridTemplateColumns()"
+                [class.org-list-table__row--odd]="i % 2 === 1"
+              >
+                <span role="cell" class="org-list-table__serial">{{ (currentPage() - 1) * pageSize() + i + 1 }}</span>
+                @for (column of visiblePendingColumns(); track column.key) {
+                  <span role="cell" [class.org-list-table__status-cell]="column.key === 'gateEntryStatus'">
+                    @switch (column.key) {
+                      @case ('gateEntryNo') {
+                        {{ item.gateEntryNo }}
+                      }
+                      @case ('vehicleNo') {
+                        {{ item.vehicleNo }}
+                      }
+                      @case ('party') {
+                        {{ partyName(item) }}
+                      }
+                      @case ('entryDateTime') {
+                        {{ item.entryDateTime | date: 'd MMM y, h:mm a' }}
+                      }
+                      @case ('gateEntryStatus') {
+                        <span class="org-list-table__status">{{ statusLabel(item.gateEntryStatus) }}</span>
+                      }
+                    }
+                  </span>
+                }
+                <span role="cell" class="org-list-table__action-cell">
+                  @if (canCreate()) {
+                    <app-button variant="outline" (click)="goToRecordWeighment(item.id)">{{ actionLabel() }}</app-button>
+                  }
+                </span>
+              </div>
+            }
+          }
+        </div>
+      } @else {
+        <div class="org-list-table" [class.org-list-table--wrap]="wrapLines()" [class.org-list-table--striped]="stripedRows()">
+          <div class="org-list-table__row org-list-table__row--head" role="row" [style.grid-template-columns]="completedGridTemplateColumns()">
+            <span role="columnheader" class="org-list-table__header-cell">S.No</span>
+            @for (column of visibleCompletedColumns(); track column.key) {
+              <span role="columnheader" class="org-list-table__header-cell">{{ columnLabel(column) }}</span>
+            }
+            <span role="columnheader" class="org-list-table__header-cell">Action</span>
+          </div>
+
+          @if (loading()) {
+            <app-loader size="small" label="Loading second weighments…" />
+          } @else if (completedItems().length === 0) {
+            <p class="org-list-table__hint">
+              {{ hasFiltersApplied() ? 'No second weighments match the current filters.' : 'No second weighment has been recorded yet.' }}
+            </p>
+          } @else {
+            @for (item of completedItems(); track item.id; let i = $index) {
+              <div
+                class="org-list-table__row"
+                role="row"
+                [style.grid-template-columns]="completedGridTemplateColumns()"
+                [class.org-list-table__row--odd]="i % 2 === 1"
+              >
+                <span role="cell" class="org-list-table__serial">{{ (currentPage() - 1) * pageSize() + i + 1 }}</span>
+                @for (column of visibleCompletedColumns(); track column.key) {
+                  <span role="cell" [class.org-list-table__status-cell]="column.key === 'gateEntryStatus'">
+                    @switch (column.key) {
+                      @case ('gateEntryNo') {
+                        {{ item.gateEntryNo }}
+                      }
+                      @case ('vehicleNo') {
+                        {{ item.vehicleNo }}
+                      }
+                      @case ('party') {
+                        {{ partyName(item) }}
+                      }
+                      @case ('weighmentNo') {
+                        {{ item.weighmentNo }}
+                      }
+                      @case ('netWeight') {
+                        {{ item.netWeight }}
+                      }
+                      @case ('gateEntryStatus') {
+                        <span class="org-list-table__status">{{ completedStatusLabel(item) }}</span>
+                      }
+                      @case ('createdAt') {
+                        {{ item.createdAt | date: 'd MMM y, h:mm a' }}
+                      }
+                    }
+                  </span>
+                }
+                <span role="cell" class="org-list-table__action-cell">
+                  <button type="button" class="org-list-table__view-btn" [attr.aria-label]="'View ' + item.gateEntryNo" title="View full details" (click)="goToViewSecondWeighment(item.id); $event.stopPropagation()">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    View
+                  </button>
+                  @if (canEdit()) {
+                    <button type="button" class="org-list-table__edit-btn" [attr.aria-label]="'Edit ' + item.gateEntryNo" title="Edit second weighment" (click)="goToEditSecondWeighment(item.id); $event.stopPropagation()">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 20h4L19.5 8.5a2.121 2.121 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  }
+                </span>
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    @if ((activeTab() === 'pending' ? pendingItems().length : completedItems().length) > 0) {
+      <div class="org-list-table-footer">
+        <span class="org-list-table-footer__summary">Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ totalCount() }}</span>
+        <div class="org-list-toolbar__pagination">
+          <button type="button" [disabled]="currentPage() === 1" (click)="goToPreviousPage()" aria-label="Previous page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <span>{{ currentPage() }} / {{ totalPages() }}</span>
+          <button type="button" [disabled]="currentPage() >= totalPages()" (click)="goToNextPage()" aria-label="Next page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <app-modal [open]="preferencesOpen()" [title]="'Preferences'" (closed)="closePreferences()">
+    @if (preferencesOpen()) {
+      <div class="org-list-preferences">
+        <div class="org-list-preferences__section">
+          <h3>Page size</h3>
+          @for (size of pageSizeOptions; track size) {
+            <label class="org-list-preferences__radio">
+              <input type="radio" name="page-size" [checked]="draftPageSize() === size" (change)="draftPageSize.set(size)" />
+              {{ size }} records
+            </label>
+          }
+        </div>
+
+        <div class="org-list-preferences__section">
+          <h3>Display</h3>
+          <label class="org-list-preferences__checkbox">
+            <input type="checkbox" [checked]="draftWrapLines()" (change)="draftWrapLines.set($any($event.target).checked)" />
+            Wrap lines
+            <span>Select to see all the text and wrap the lines</span>
+          </label>
+          <label class="org-list-preferences__checkbox">
+            <input type="checkbox" [checked]="draftStripedRows()" (change)="draftStripedRows.set($any($event.target).checked)" />
+            Striped rows
+            <span>Select to add alternating shaded rows</span>
+          </label>
+        </div>
+
+        <div class="org-list-preferences__section">
+          <h3>Column preferences</h3>
+          <p>Customize the visibility of the columns for the {{ activeTab() }} tab.</p>
+          @for (column of activeColumns(); track column.key) {
+            <label class="org-list-preferences__checkbox">
+              <input
+                type="checkbox"
+                [checked]="draftColumnVisibility()[column.key] ?? true"
+                (change)="toggleDraftColumn(column.key, $any($event.target).checked)"
+              />
+              {{ columnLabel(column) }}
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="closePreferences()">Cancel</app-button>
+      <app-button (click)="applyPreferences()">Confirm</app-button>
+    </div>
+  </app-modal>
+</div>

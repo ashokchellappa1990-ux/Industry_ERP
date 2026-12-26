@@ -1,0 +1,235 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Edit First Weighment'"
+    [description]="'Update the pre-loading (Dispatch) or pre-unloading (Raw Material) weighbridge reading for this gate entry.'"
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Operations' },
+      { label: 'Transport Operations' },
+      { label: 'First Weighment', route: '/dashboard/first-weighments' },
+      { label: 'Edit' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 20h16M7 20V10m5 10V4m5 16v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToView()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading first weighment…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else {
+    <form class="org-setup-page__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      @if (serverError()) {
+        <app-alert [message]="serverError()!" />
+      }
+
+      <div class="org-setup-layout">
+        <aside class="org-setup-summary-rail">
+          <section class="app-card org-setup-section">
+            <div class="org-setup-section__header org-setup-section__header--accent">
+              <div class="org-setup-section__title-group">
+                <span class="org-setup-section__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <rect x="5" y="6" width="14" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M8.5 11.5h7M8.5 15h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <h2 class="org-setup-section__title">Gate Entry</h2>
+              </div>
+            </div>
+
+            <div class="org-setup-section__body">
+              <dl class="org-setup-confirm__list org-setup-field--full">
+                @for (item of summaryItems(); track item.label) {
+                  <div class="org-setup-confirm__row" [class.org-setup-confirm__row--highlight]="item.highlight">
+                    <dt>{{ item.label }}</dt>
+                    <dd>{{ item.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </div>
+          </section>
+        </aside>
+
+        <div class="org-setup-layout__content">
+          <section class="app-card org-setup-section">
+            <div class="org-setup-section__header">
+              <div class="org-setup-section__title-group">
+                <span class="org-setup-section__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <h2 class="org-setup-section__title">Weighment Details</h2>
+              </div>
+            </div>
+
+            <div class="org-setup-section__body">
+              @if (isRawMaterial()) {
+                <div class="org-setup-field--full org-setup-row org-setup-row--halves">
+                  <app-select
+                    label="Item"
+                    hint="The material being received, for reference (optional)."
+                    formControlName="itemId"
+                    [options]="itemOptions()"
+                    [leadingIcon]="true"
+                  >
+                    <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 7l8-4 8 4-8 4-8-4Zm0 0v10l8 4 8-4V7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                  </app-select>
+                </div>
+              }
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-select
+                  label="Weighbridge"
+                  hint="The weighbridge used for this reading (optional)."
+                  formControlName="weighbridgeId"
+                  [options]="weighbridgeOptions()"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-select>
+
+                <app-text-input
+                  label="Operator"
+                  hint="Change it if someone else is operating the weighbridge."
+                  formControlName="operator"
+                  [maxLength]="150"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M4 20c0-4 3.5-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                @if (isDispatch()) {
+                  <div class="org-setup-weighbridge-field">
+                    <app-text-input
+                      label="Tare Weight (kg)"
+                      hint="Empty vehicle weight, recorded before loading."
+                      inputMode="decimal"
+                      formControlName="tareWeight"
+                      [maxLength]="14"
+                      [charPattern]="decimalCharPattern"
+                      [required]="true"
+                      [leadingIcon]="true"
+                    >
+                      <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                      </svg>
+                    </app-text-input>
+                    <div class="org-setup-weighbridge-field__controls">
+                      <app-button type="button" variant="outline">Fetch</app-button>
+                      <span class="org-setup-weighbridge-field__status">
+                        <span class="org-setup-weighbridge-field__dot"></span>
+                        Not Connected
+                      </span>
+                      <span class="org-setup-weighbridge-field__badge">WEIGHBRIDGE 000.000 Kg</span>
+                    </div>
+                  </div>
+                } @else if (isRawMaterial()) {
+                  <div class="org-setup-weighbridge-field">
+                    <app-text-input
+                      label="Gross Weight (kg)"
+                      hint="Loaded vehicle weight, recorded before unloading."
+                      inputMode="decimal"
+                      formControlName="grossWeight"
+                      [maxLength]="14"
+                      [charPattern]="decimalCharPattern"
+                      [required]="true"
+                      [leadingIcon]="true"
+                    >
+                      <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                      </svg>
+                    </app-text-input>
+                    <div class="org-setup-weighbridge-field__controls">
+                      <app-button type="button" variant="outline">Fetch</app-button>
+                      <span class="org-setup-weighbridge-field__status">
+                        <span class="org-setup-weighbridge-field__dot"></span>
+                        Not Connected
+                      </span>
+                      <span class="org-setup-weighbridge-field__badge">WEIGHBRIDGE 000.000 Kg</span>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div class="org-setup-field--full org-setup-row">
+                <app-text-input
+                  label="Supplier Slip Weight (kg)"
+                  hint="The net weight stated on the supplier's own weighment slip, if any (optional)."
+                  inputMode="decimal"
+                  formControlName="supplierSlipNetWeight"
+                  [maxLength]="14"
+                  [charPattern]="decimalCharPattern"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-text-input>
+
+                <app-text-input
+                  label="Weight Slip Ref. No."
+                  hint="The weighbridge slip reference number (optional)."
+                  formControlName="weightSlipRefNumber"
+                  [maxLength]="60"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 3h9l3 3v15H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                </app-text-input>
+              </div>
+
+              <div class="org-setup-field--full org-setup-row org-setup-row--halves">
+                <app-select
+                  label="Inventory Movement Area"
+                  hint="Where this material is being moved to/from (optional)."
+                  formControlName="inventoryMovementAreaId"
+                  [options]="storageLocationOptions()"
+                  [leadingIcon]="true"
+                >
+                  <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </app-select>
+              </div>
+
+              <div class="app-field org-setup-field--full">
+                <label class="app-field__label">Remarks (optional)</label>
+                <p class="app-field__hint">Any additional notes about this weighment.</p>
+                <textarea class="app-input app-textarea" formControlName="remarks" maxlength="500" rows="3"></textarea>
+                <span class="app-field__counter">{{ form.controls.remarks.value.length }} / 500</span>
+              </div>
+
+              <div class="org-setup-page__actions org-setup-field--full">
+                <app-button type="button" variant="outline" (click)="goToView()">Cancel</app-button>
+                <app-button type="submit" [loading]="isSubmitting()">Update First Weighment</app-button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  }
+</div>

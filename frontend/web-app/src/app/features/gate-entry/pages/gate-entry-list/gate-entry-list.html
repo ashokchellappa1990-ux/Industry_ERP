@@ -273,7 +273,7 @@
             @if (columnVisibility()['gateEntryStatus'] ?? true) {
               <span role="cell" class="org-list-table__status-cell">
                 <span class="org-list-table__status" [class.org-list-table__status--inactive]="item.gateEntryStatus === 'EXITED'">
-                  {{ statusLabel(item.gateEntryStatus) }}
+                  {{ activityStatus(item) }}
                 </span>
               </span>
             }
@@ -327,7 +327,7 @@
                 <dt>Transport Company</dt>
                 <dd>{{ item.transportCompanyName || '—' }}</dd>
                 <dt>Status</dt>
-                <dd>{{ statusLabel(item.gateEntryStatus) }}</dd>
+                <dd>{{ activityStatus(item) }}</dd>
               </dl>
             </div>
           </div>
@@ -349,7 +349,7 @@
                 </div>
                 <div class="org-list-table__expanded-field">
                   <span>Status</span>
-                  <strong>{{ statusLabel(item.gateEntryStatus) }}</strong>
+                  <strong>{{ activityStatus(item) }}</strong>
                 </div>
               </div>
               <app-button variant="outline" (click)="goToViewGateEntry(item.id); $event.stopPropagation()">View full details</app-button>

@@ -50,6 +50,7 @@ export const NAV_SECTIONS: SidebarSection[] = [
         children: [
           { kind: 'leaf', label: 'General Settings', route: '/dashboard/general-settings', permission: 'GENERAL_SETTINGS' },
           { kind: 'leaf', label: 'Reference Number Settings', route: '/dashboard/ref-number-settings', permission: 'REF_NUMBER_SETTING' },
+          { kind: 'leaf', label: 'Weighbridge Setting', route: '/dashboard/weighbridge-setting', permission: 'WEIGHBRIDGE_SETTING' },
         ],
       },
       {
@@ -80,7 +81,11 @@ export const NAV_SECTIONS: SidebarSection[] = [
       {
         kind: 'group',
         label: 'Transport Operations',
-        children: [{ kind: 'leaf', label: 'Vehicle Gate Entry', route: '/dashboard/gate-entries', permission: 'VEHICLE_GATE_ENTRY' }],
+        children: [
+          { kind: 'leaf', label: 'Vehicle Gate Entry', route: '/dashboard/gate-entries', permission: 'VEHICLE_GATE_ENTRY' },
+          { kind: 'leaf', label: 'First Weighment', route: '/dashboard/first-weighments', permission: 'FIRST_WEIGHMENT' },
+          { kind: 'leaf', label: 'Second Weighment', route: '/dashboard/second-weighments', permission: 'SECOND_WEIGHMENT' },
+        ],
       },
     ],
   },

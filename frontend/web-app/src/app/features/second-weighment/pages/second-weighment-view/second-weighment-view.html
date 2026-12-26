@@ -1,0 +1,182 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'Second Weighment Details'"
+    description="Everything recorded for this second weighment."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Transport Operations' },
+      { label: 'Second Weighment', route: '/dashboard/second-weighments' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 20h16M7 20V10m5 10V4m5 16v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+
+    @if (detail()) {
+      <app-button page-header-actions variant="outline" [loading]="isPrinting()" (click)="printToken()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M6 9V4h12v5M6 18H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M6 14h12v6H6v-6Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Print Token
+      </app-button>
+    }
+
+    @if (detail() && canEdit()) {
+      <app-button page-header-actions (click)="goToEdit()">
+        <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Edit
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading second weighment details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Gate Entry Summary</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Gate Entry No</span>
+            <strong>{{ detail.gateEntryNo }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Entry Type</span>
+            <strong>{{ detail.entryType === 'DISPATCH' ? 'Dispatch' : 'Raw Material' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Vehicle No</span>
+            <strong>{{ detail.vehicleNo }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>{{ partyLabel() }}</span>
+            <strong>{{ partyName() }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Transporter</span>
+            <strong>{{ detail.transportCompanyName ?? '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Arrival Time</span>
+            <strong>{{ detail.entryDateTime | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Gate Status</span>
+            <strong>{{ statusLabel(detail.gateEntryStatus) }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Weighment Details</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Weighment No</span>
+            <strong>{{ detail.weighmentNo }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Weighbridge</span>
+            <strong>{{ detail.weighbridgeName ?? '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Operator</span>
+            <strong>{{ detail.operator ?? '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>{{ weightLabel() }}</span>
+            <strong>{{ weightValue() }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Net Weight (kg)</span>
+            <strong>{{ detail.netWeight }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Recorded At</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          @if (detail.remarks) {
+            <div class="org-list-table__expanded-field">
+              <span>Remarks</span>
+              <strong>{{ detail.remarks }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Audit History</h2>
+        </header>
+        @if (detail.auditHistory.length > 0) {
+          <table class="app-data-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Performed By</th>
+                <th>Performed At</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of detail.auditHistory; track entry.id) {
+                <tr>
+                  <td>{{ entry.action }}</td>
+                  <td>{{ entry.performedByName || '—' }}</td>
+                  <td>{{ entry.performedAt | date: 'd MMM y, h:mm a' }}</td>
+                  <td>{{ entry.remarks || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="app-data-table__empty">No activity has been recorded for this weighment yet.</p>
+        }
+      </section>
+    </div>
+  }
+</div>

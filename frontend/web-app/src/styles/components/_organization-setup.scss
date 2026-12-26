@@ -510,6 +510,80 @@
   }
 }
 
+// Cosmetic placeholder for a weighbridge's live connection state next to a weight field - no
+// hardware/port integration exists yet, so this always renders "Not Connected"/000.000 Kg; wired
+// for a future milestone to populate without further markup changes.
+.org-setup-weighbridge-field {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--app-spacing-5);
+
+  // Matches the same two-equal-column math as .org-setup-row's own paired fields (e.g.
+  // Weighbridge + Operator), so the weight input's right edge lines up with Weighbridge's.
+  > :first-child {
+    flex: 0 1 calc((100% - var(--app-spacing-5)) / 2);
+    min-width: 140px;
+  }
+
+  // Takes the second column; its own content can still wrap onto its own line(s) if the
+  // Fetch/status/badge trio doesn't fit that column's width.
+  > :last-child {
+    flex: 1 1 calc((100% - var(--app-spacing-5)) / 2);
+    min-width: 140px;
+  }
+}
+
+// The Fetch button/status/badge trio, kept together so they can be vertically centered against
+// each other; the margin-top skips past the paired text-input's label+hint block (a fixed, single-
+// line height in this design system - see .app-field__hint's white-space: nowrap) so this group
+// lines up against the input box itself rather than the field's full label+input+counter stack.
+.org-setup-weighbridge-field__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-spacing-3);
+  margin-top: 54px;
+
+  .app-btn {
+    width: auto;
+    padding-inline: var(--app-spacing-4);
+  }
+}
+
+.org-setup-weighbridge-field__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+  white-space: nowrap;
+}
+
+.org-setup-weighbridge-field__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--app-color-danger);
+  display: inline-block;
+}
+
+.org-setup-weighbridge-field__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--app-radius-sm);
+  background: #7c3aed;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
 // A standard multi-column form layout: 3-4 fields per row on a wide screen, collapsing down as
 // space narrows. Each field component's host element becomes a grid item automatically (grid
 // blockifies its children), so no change is needed inside the field components themselves.
@@ -604,6 +678,13 @@
 // its Item Name/Item Code/Display Name row).
 .org-setup-row--thirds > * {
   flex: 0 1 calc((100% - 2 * var(--app-spacing-5)) / 3);
+}
+
+// Same idea as .org-setup-row--thirds but for a lone field that should line up edge-to-edge with
+// a standard two-field .org-setup-row above/below it (e.g. Item, Inventory Movement Area lining
+// up with the Weighbridge/Operator row's Weighbridge column) instead of stretching full-width.
+.org-setup-row--halves > * {
+  flex: 0 1 calc((100% - var(--app-spacing-5)) / 2);
 }
 
 .org-setup-section__hint {

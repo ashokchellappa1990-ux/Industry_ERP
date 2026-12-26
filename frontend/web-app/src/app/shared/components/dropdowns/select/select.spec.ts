@@ -35,4 +35,23 @@ describe('SelectComponent', () => {
     const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
     expect(select.value).toBe('US');
   });
+
+  it('renders a value written before the very first change detection pass (e.g. a FormControl constructed with a real initial value) once its options render, rather than sticking on the first option', async () => {
+    await TestBed.configureTestingModule({ imports: [SelectComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(SelectComponent);
+
+    // Both arrive before this component has ever rendered its @for option list - the exact
+    // ordering a formControlName/[formGroup] setup produces for a FormControl built with a
+    // non-empty initial value.
+    fixture.componentRef.setInput('options', [
+      { value: '1200', label: '1200' },
+      { value: '9600', label: '9600' },
+    ]);
+    fixture.componentInstance.writeValue('9600');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('9600');
+  });
 });
