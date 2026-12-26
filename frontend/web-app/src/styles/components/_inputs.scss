@@ -326,16 +326,100 @@
   }
 }
 
-.app-select {
-  cursor: pointer;
-  // Flat, consistent dropdown chevron instead of each browser's own native arrow, so a select
-  // reads as the same kind of "box" as a text input sitting next to it.
-  appearance: none;
+// A searchable combobox - app-select's free-text stand-in for a native <select>. Typing filters
+// the listbox below once the query reaches 3 characters (shorter than that, the full list stays
+// browsable); see select.ts for the interaction model.
+.app-combobox {
+  position: relative;
+}
+
+.app-combobox__input {
+  cursor: text;
+}
+
+.app-combobox__input--with-chevron {
   padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--app-spacing-3) center;
-  background-size: 16px;
+}
+
+// A real button (not a background-image) so it can rotate open/closed and also toggle the
+// listbox itself, not just decorate the field.
+.app-combobox__chevron {
+  position: absolute;
+  right: var(--app-spacing-1);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  background: transparent;
+  color: var(--app-color-text-muted);
+  border-radius: var(--app-radius-sm);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--app-transition-fast);
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--app-color-text);
+    background-color: var(--app-color-surface-muted);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.app-combobox--open .app-combobox__chevron svg {
+  transform: rotate(180deg);
+}
+
+.app-combobox__listbox {
+  position: absolute;
+  top: calc(100% + var(--app-spacing-1));
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--app-spacing-1);
+  list-style: none;
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-elevated);
+}
+
+.app-combobox__option {
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  border-radius: var(--app-radius-sm);
+  font-size: 0.9375rem;
+  color: var(--app-color-text);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-combobox__option--highlighted {
+  background-color: var(--app-color-surface-muted);
+}
+
+.app-combobox__option--selected {
+  font-weight: 600;
+  color: var(--app-color-primary);
+}
+
+.app-combobox__empty {
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  font-size: 0.875rem;
+  color: var(--app-color-text-muted);
+  cursor: default;
 }
 
 // A labelled field made of two sub-controls side by side (e.g. country dial code + local

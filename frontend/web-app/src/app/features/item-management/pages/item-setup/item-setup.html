@@ -633,15 +633,15 @@
           />
         </div>
 
-        <div class="app-field">
-          <label class="app-field__label" for="newCategoryParentId">Parent Category</label>
-          <select id="newCategoryParentId" class="app-input" [value]="newCategoryParentId()" (change)="newCategoryParentId.set($any($event.target).value)">
-            @for (option of newCategoryParentOptions(); track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </select>
-          <p class="app-field__hint">Leave as "No parent / top level" to create a root category.</p>
-        </div>
+        <app-select
+          label="Parent Category"
+          hint="Leave as &quot;No parent / top level&quot; to create a root category."
+          inputId="newCategoryParentId"
+          [options]="newCategoryParentOptions()"
+          [ngModel]="newCategoryParentId()"
+          (ngModelChange)="newCategoryParentId.set($event)"
+          name="newCategoryParentId"
+        />
       </div>
     </div>
 

@@ -564,35 +564,27 @@
           (input)="newTransportCompanyAddressLine1.set($any($event.target).value)"
         />
       </div>
-      <div class="app-field">
-        <label class="app-field__label">Country<span class="app-field__required" aria-hidden="true">*</span></label>
-        <select
-          class="app-input"
-          [value]="newTransportCompanyCountryCode()"
-          (change)="onNewTransportCompanyCountryChange($any($event.target).value)"
-        >
-          <option value="">Select a country</option>
-          @for (option of newTransportCompanyCountryOptions(); track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-          }
-        </select>
-      </div>
+      <app-select
+        label="Country"
+        [required]="true"
+        placeholder="Select a country"
+        [options]="newTransportCompanyCountryOptions()"
+        [ngModel]="newTransportCompanyCountryCode()"
+        (ngModelChange)="onNewTransportCompanyCountryChange($event)"
+        name="newTransportCompanyCountryCode"
+      />
     </div>
 
     <div class="org-setup-field--full">
-      <div class="app-field">
-        <label class="app-field__label">State / Province<span class="app-field__required" aria-hidden="true">*</span></label>
-        <select
-          class="app-input"
-          [value]="newTransportCompanyStateId()"
-          (change)="newTransportCompanyStateId.set($any($event.target).value)"
-        >
-          <option value="">Select a state</option>
-          @for (option of newTransportCompanyStateOptions(); track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-          }
-        </select>
-      </div>
+      <app-select
+        label="State / Province"
+        [required]="true"
+        placeholder="Select a state"
+        [options]="newTransportCompanyStateOptions()"
+        [ngModel]="newTransportCompanyStateId()"
+        (ngModelChange)="newTransportCompanyStateId.set($event)"
+        name="newTransportCompanyStateId"
+      />
       <div class="app-field">
         <label class="app-field__label">City / Town / Village<span class="app-field__required" aria-hidden="true">*</span></label>
         <input

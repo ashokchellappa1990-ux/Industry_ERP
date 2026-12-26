@@ -1,7 +1,7 @@
 import type { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { BranchService } from '../../../../core/services/branch.service';
@@ -108,6 +108,7 @@ function toTransportCompanyOptions(companies: TransportCompanyListItem[]): Selec
   selector: 'app-vehicle-setup-page',
   imports: [
     ReactiveFormsModule,
+    FormsModule,
     AlertComponent,
     ButtonComponent,
     SelectComponent,
