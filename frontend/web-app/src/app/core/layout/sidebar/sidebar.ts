@@ -51,6 +51,7 @@ export const NAV_SECTIONS: SidebarSection[] = [
           { kind: 'leaf', label: 'General Settings', route: '/dashboard/general-settings', permission: 'GENERAL_SETTINGS' },
           { kind: 'leaf', label: 'Reference Number Settings', route: '/dashboard/ref-number-settings', permission: 'REF_NUMBER_SETTING' },
           { kind: 'leaf', label: 'Weighbridge Setting', route: '/dashboard/weighbridge-setting', permission: 'WEIGHBRIDGE_SETTING' },
+          { kind: 'leaf', label: 'Purchase Config', route: '/dashboard/purchase-config', permission: 'PURCHASE_CONFIG' },
         ],
       },
       {
@@ -63,6 +64,7 @@ export const NAV_SECTIONS: SidebarSection[] = [
           { kind: 'leaf', label: 'Discount Master', route: '/dashboard/discounts', permission: 'DISCOUNT' },
           { kind: 'leaf', label: 'Vehicle Master', route: '/dashboard/vehicles', permission: 'VEHICLE' },
           { kind: 'leaf', label: 'Transport Company Master', route: '/dashboard/transport-companies', permission: 'TRANSPORT_COMPANY' },
+          { kind: 'leaf', label: 'Supplier PP Config', route: '/dashboard/supplier-pp-configs', permission: 'SUPPLIER_PP_CONFIG' },
         ],
       },
     ],
@@ -86,6 +88,11 @@ export const NAV_SECTIONS: SidebarSection[] = [
           { kind: 'leaf', label: 'First Weighment', route: '/dashboard/first-weighments', permission: 'FIRST_WEIGHMENT' },
           { kind: 'leaf', label: 'Second Weighment', route: '/dashboard/second-weighments', permission: 'SECOND_WEIGHMENT' },
         ],
+      },
+      {
+        kind: 'group',
+        label: 'Purchase',
+        children: [{ kind: 'leaf', label: 'Goods Receipt Note', route: '/dashboard/grns', permission: 'GOODS_RECEIPT_NOTE' }],
       },
     ],
   },

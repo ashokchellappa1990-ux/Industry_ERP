@@ -132,6 +132,22 @@
   gap: var(--app-spacing-3);
 }
 
+// Explains what the current tab contains, right under the tab row itself - small/muted like
+// .org-list-active-entry-type above, with a leading info glyph instead of reusing that class's
+// negative top-margin (meant for sitting flush under the card's own padding, not under a tab row).
+.org-list-tab-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+  margin: 0 0 var(--app-spacing-4);
+  font-size: 0.8125rem;
+  color: var(--app-color-text-muted);
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
 // Real counts from the loaded organization list - not a dashboard widget pulling separate data.
 .org-list-stats {
   display: grid;
@@ -389,6 +405,32 @@
   }
 
   input[type='date'] {
+    height: var(--app-control-height);
+    padding-inline: var(--app-spacing-3);
+    border: 1px solid var(--app-color-border-strong);
+    border-radius: var(--app-radius-md);
+    background-color: var(--app-color-surface);
+    color: var(--app-color-text);
+    font-size: 0.875rem;
+
+    &:focus-visible,
+    &:focus {
+      outline: none;
+      border-color: var(--app-color-secondary);
+    }
+  }
+}
+
+// A free-text filter value (e.g. Supplier name), styled to match the adjacent date-range inputs
+// above rather than the fixed-option button list used for enum-like properties (Source/Status/
+// Payment).
+.org-list-toolbar__filter-panel-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-spacing-1);
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+
+  input[type='text'] {
     height: var(--app-control-height);
     padding-inline: var(--app-spacing-3);
     border: 1px solid var(--app-color-border-strong);
@@ -680,6 +722,62 @@
   tbody tr:last-child th,
   tbody tr:last-child td {
     border-bottom: none;
+  }
+}
+
+// Right-aligns a numeric column (amounts, computed totals) instead of the table's default
+// left-alignment, so figures line up on their decimal point down the column. Scoped with an
+// explicit th/td element qualifier so its specificity (2 classes + 1 element) reliably beats
+// .app-data-table's own `th, td { text-align: left }` base rule (1 class + 1 element) above -
+// a bare `.app-data-table__cell--num { text-align: right }` has LOWER specificity than that base
+// rule and silently loses regardless of source order.
+.app-data-table th.app-data-table__cell--num,
+.app-data-table td.app-data-table__cell--num {
+  text-align: right;
+}
+
+// A row of inline action buttons (Edit/Deactivate) inside a single table cell - a plain inline-flex
+// with a small gap, rather than .org-setup-page__actions's own space-between (built for a full-width
+// form action bar, not a narrow table cell).
+.app-data-table__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+
+  // The shared .app-btn default (width: 100%) is meant for a standalone button, not a per-row
+  // action squeezed into a table cell - without this override each button would stretch to fill
+  // the whole cell.
+  .app-btn {
+    width: auto;
+    height: 2rem;
+    padding-inline: var(--app-spacing-3);
+    font-size: 0.8125rem;
+  }
+}
+
+// Swaps the plain muted-gray header for the same gradient-secondary-color header look used by
+// .org-list-table__row--head on list pages, for an .app-data-table embedded in a form/setup page
+// (e.g. GRN's Item, Price & Tax table) that should read as visually consistent with the list pages
+// rather than as a plain embedded form table. Opt-in modifier - .app-data-table on its own (e.g.
+// grn-view.html's Items/Audit History tables) keeps the plain muted header.
+.app-data-table--branded {
+  th {
+    color: var(--app-color-surface);
+    background-color: var(--app-color-secondary);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--app-color-secondary), white 14%) 0%,
+      var(--app-color-secondary) 60%,
+      color-mix(in srgb, var(--app-color-secondary), black 10%) 100%
+    );
+  }
+
+  thead tr:first-child th:first-child {
+    border-top-left-radius: var(--app-radius-lg);
+  }
+
+  thead tr:first-child th:last-child {
+    border-top-right-radius: var(--app-radius-lg);
   }
 }
 

@@ -18,7 +18,10 @@ export type ModuleCode =
   | 'VEHICLE_GATE_ENTRY'
   | 'FIRST_WEIGHMENT'
   | 'SECOND_WEIGHMENT'
-  | 'WEIGHBRIDGE_SETTING';
+  | 'WEIGHBRIDGE_SETTING'
+  | 'GOODS_RECEIPT_NOTE'
+  | 'SUPPLIER_PP_CONFIG'
+  | 'PURCHASE_CONFIG';
 
 /** Every action code seeded into the backend's `permissions` registry. */
 export type PermissionAction = 'VIEW' | 'CREATE' | 'EDIT' | 'STATUS_TOGGLE';

@@ -51,6 +51,7 @@ export interface ItemListItem {
   baseUomName: string;
   isStockItem: boolean;
   itemStatus: ItemStatus;
+  gstRatePercent: string | null;
   createdAt: Date;
 }
 

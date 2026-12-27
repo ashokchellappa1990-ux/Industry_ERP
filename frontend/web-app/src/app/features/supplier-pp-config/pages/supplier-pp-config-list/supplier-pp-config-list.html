@@ -1,0 +1,173 @@
+<div class="org-list-page">
+  <app-page-header
+    [title]="'Supplier PP Config'"
+    [description]="'Set the Purchase Price (PP) rate for a supplier and item, effective from a given date. GRN uses this to prefill Rate (PP) automatically.'"
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Masters' },
+      { label: 'Supplier PP Config' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" />
+      <path d="M9 8h5M9 11h5M9 8c2 0 3 1 3 2.5S11.5 13 9.5 13L14 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </app-page-header>
+
+  <section class="app-card org-setup-section">
+    <div class="org-setup-section__body">
+      <div class="org-setup-field--full org-setup-row">
+        <app-select
+          label="Organization"
+          hint="Choose the organization whose Supplier PP Configs you want to view or change."
+          [options]="organizationOptions()"
+          [leadingIcon]="true"
+          [ngModel]="selectedOrganizationId()"
+          (ngModelChange)="onOrganizationChange($event)"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </app-select>
+      </div>
+
+      @if (selectedOrganizationId() && canCreate()) {
+        <form [formGroup]="form" (ngSubmit)="submit()" class="org-setup-field--full">
+          @if (formError()) {
+            <app-alert [message]="formError()!" />
+          }
+
+          <div class="org-setup-row org-setup-row--thirds">
+            <app-select
+              label="Supplier"
+              formControlName="supplierId"
+              [options]="supplierOptions()"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!fieldError(form.controls.supplierId)"
+              [errorMessage]="fieldError(form.controls.supplierId, { required: 'Please select a supplier' })"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </app-select>
+
+            <app-select
+              label="Item"
+              formControlName="itemId"
+              [options]="itemOptions()"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!fieldError(form.controls.itemId)"
+              [errorMessage]="fieldError(form.controls.itemId, { required: 'Please select an item' })"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 3h6a1 1 0 0 1 1 1v6a1 1 0 0 1-.3.7l-8 8a1 1 0 0 1-1.4 0l-6-6a1 1 0 0 1 0-1.4l8-8A1 1 0 0 1 12 3Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <circle cx="15.5" cy="7.5" r="1" fill="currentColor" />
+              </svg>
+            </app-select>
+
+            <app-text-input
+              label="PP Rate (Per Kg)"
+              formControlName="ppRate"
+              [charPattern]="decimalCharPattern"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!fieldError(form.controls.ppRate)"
+              [errorMessage]="fieldError(form.controls.ppRate, { required: 'PP rate is required' })"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6" />
+                <path d="M9 8h5M9 11h5M9 8c2 0 3 1 3 2.5S11.5 13 9.5 13L14 17" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </app-text-input>
+          </div>
+
+          <div class="org-setup-row">
+            <app-text-input
+              label="Effective From"
+              type="date"
+              formControlName="effectiveFrom"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!fieldError(form.controls.effectiveFrom)"
+              [errorMessage]="fieldError(form.controls.effectiveFrom, { required: 'Effective from date is required' })"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="15" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </app-text-input>
+          </div>
+
+          <div class="org-setup-page__actions">
+            @if (editingConfigId()) {
+              <app-button type="button" variant="outline" (click)="cancelEdit()">Cancel</app-button>
+            }
+            <app-button type="submit" [loading]="submitting()">{{ editingConfigId() ? 'Update' : 'Add' }}</app-button>
+          </div>
+        </form>
+      }
+
+      @if (loadError()) {
+        <app-alert [message]="loadError()!" />
+      }
+
+      @if (loading()) {
+        <app-loader size="small" label="Loading Supplier PP Configs…" />
+      } @else if (selectedOrganizationId() && configs().length > 0) {
+        <table class="app-data-table app-data-table--branded">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Item</th>
+              <th class="app-data-table__cell--num">PP Rate (Per Kg)</th>
+              <th>Effective From</th>
+              <th>Created Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (config of configs(); track config.id) {
+              <tr>
+                <td>{{ config.supplierName }}</td>
+                <td>{{ config.itemName }}</td>
+                <td class="app-data-table__cell--num">{{ config.ppRate | number: '1.2-2' }}</td>
+                <td>{{ config.effectiveFrom | date: 'd MMM y' }}</td>
+                <td>{{ config.createdAt | date: 'd MMM y' }}</td>
+                <td class="org-list-table__status-cell">
+                  <span class="org-list-table__status" [class.org-list-table__status--inactive]="config.configStatus === 'inactive'">
+                    {{ config.configStatus === 'active' ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="app-data-table__actions">
+                  @if (canEdit()) {
+                    <app-button variant="outline" (click)="openEditRow(config)">Edit</app-button>
+                  }
+                  @if (canToggleStatus()) {
+                    <app-button variant="outline" (click)="toggleStatus(config)">{{ config.configStatus === 'active' ? 'Deactivate' : 'Activate' }}</app-button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else if (selectedOrganizationId()) {
+        <p class="app-field__hint">No Supplier PP Configs exist for this organization yet.</p>
+      } @else {
+        <p class="app-field__hint">Select an organization above to view or add Supplier PP Configs.</p>
+      }
+    </div>
+  </section>
+</div>

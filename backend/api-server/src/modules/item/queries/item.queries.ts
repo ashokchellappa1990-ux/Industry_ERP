@@ -10,7 +10,7 @@ const ITEM_LIST_SELECT = `
     it.master_name AS item_type_name,
     ic.category_name AS item_category_name,
     uom.master_name AS base_uom_name,
-    i.is_stock_item, i.item_status, i.created_at
+    i.is_stock_item, i.item_status, i.gst_rate_percent, i.created_at
   FROM items i
   JOIN organizations o ON o.id = i.organization_id
   LEFT JOIN branches b ON b.id = i.branch_id

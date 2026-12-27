@@ -1,0 +1,97 @@
+<div class="org-setup-page">
+  <app-page-header
+    [title]="'Purchase Config'"
+    [description]="'Set purchasing defaults used by the GRN screen, such as the Transit Pass rate per kg.'"
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'System' },
+      { label: 'Settings' },
+      { label: 'Purchase Config' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" />
+      <path d="M9 8h5M9 11h5M9 8c2 0 3 1 3 2.5S11.5 13 9.5 13L14 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </app-page-header>
+
+  <form class="org-setup-page__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    @if (serverError()) {
+      <app-alert [message]="serverError()!" />
+    }
+    @if (successMessage()) {
+      <app-alert variant="success" [message]="successMessage()!" />
+    }
+
+    <section class="app-card org-setup-section">
+      <div class="org-setup-section__header">
+        <div class="org-setup-section__title-group">
+          <h2 class="org-setup-section__title">Transit Pass</h2>
+        </div>
+      </div>
+
+      <div class="org-setup-section__body">
+        <div class="org-setup-field--full org-setup-row">
+          <app-select
+            label="Organization"
+            hint="Choose the organization whose Purchase Config you want to view or change."
+            formControlName="organizationId"
+            [options]="organizationOptions()"
+            [required]="true"
+            [leadingIcon]="true"
+            [invalid]="!!organizationIdError()"
+            [errorMessage]="organizationIdError()"
+          >
+            <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 21v-9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v9M4 21h16M8 7h1m-1 4h1m-1 4h1m3-8h1m-1 4h1m-1 4h1"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </app-select>
+        </div>
+
+        @if (loadingConfig()) {
+          <app-loader size="small" label="Loading this organization's Purchase Config…" />
+        } @else if (form.controls.organizationId.value) {
+          <div class="org-setup-field--full">
+            <label class="app-checkbox-card app-checkbox-card--inline">
+              <input type="checkbox" formControlName="enableTransitPass" />
+              <span class="app-checkbox-card__body">
+                <span class="app-checkbox-card__label">Enable Transit Pass</span>
+                <span class="app-checkbox-card__hint">Show the Transit Pass section on the GRN screen (Reference No, Qty, computed Value payable to the supplier).</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="org-setup-field--full org-setup-row">
+            <app-text-input
+              label="Transit Pass Rate (₹ per Kg)"
+              hint="Used to preview the Transit Pass Value on a GRN from the qty entered - the server still computes and stores the final figures when the GRN is saved."
+              inputMode="decimal"
+              formControlName="transitPassRatePerKg"
+              [charPattern]="decimalCharPattern"
+              [required]="true"
+              [leadingIcon]="true"
+              [invalid]="!!transitPassRatePerKgError()"
+              [errorMessage]="transitPassRatePerKgError()"
+            >
+              <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                <path d="M9 8h5M9 11h5M9 8c2 0 3 1 3 2.5S11.5 13 9.5 13L14 17" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </app-text-input>
+          </div>
+
+          <div class="org-setup-page__actions">
+            <app-button type="submit" [loading]="isSubmitting()">Save Purchase Config</app-button>
+          </div>
+        } @else {
+          <p class="app-field__hint">Select an organization above to view or change its Purchase Config.</p>
+        }
+      </div>
+    </section>
+  </form>
+</div>

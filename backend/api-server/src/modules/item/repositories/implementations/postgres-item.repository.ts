@@ -64,6 +64,7 @@ interface ItemListRow {
   base_uom_name: string;
   is_stock_item: boolean;
   item_status: ItemStatus;
+  gst_rate_percent: string | null;
   created_at: Date;
 }
 
@@ -119,6 +120,7 @@ function mapRowToListItem(row: ItemListRow): ItemListItem {
     baseUomName: row.base_uom_name,
     isStockItem: row.is_stock_item,
     itemStatus: row.item_status,
+    gstRatePercent: row.gst_rate_percent,
     createdAt: row.created_at,
   };
 }

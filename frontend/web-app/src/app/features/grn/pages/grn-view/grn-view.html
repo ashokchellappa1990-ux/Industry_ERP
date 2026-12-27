@@ -1,0 +1,424 @@
+<div class="org-view-page">
+  <app-page-header
+    [title]="'Goods Receipt Note Details'"
+    description="Everything recorded for this GRN, grouped by section."
+    [breadcrumbs]="[
+      { label: 'Dashboard', route: '/dashboard' },
+      { label: 'Operations' },
+      { label: 'Purchase', route: '/dashboard/grns' },
+      { label: 'View' },
+    ]"
+  >
+    <svg page-header-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 4v16M20 4v16M4 10h16M9 4v6M4 15h5M15 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <app-button page-header-actions variant="outline" (click)="goToList()">
+      <svg class="app-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Back
+    </app-button>
+
+    @if (detail() && canEdit() && detail()!.grnStatus === 'DRAFT') {
+      <app-button page-header-actions variant="outline" (click)="goToEdit()">Edit</app-button>
+    }
+    @if (detail() && canEdit() && canCancel()) {
+      <app-button page-header-actions variant="outline" [loading]="actionSubmitting()" (click)="cancelGrn()">Cancel</app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loader size="small" label="Loading GRN details…" />
+  } @else if (loadError(); as message) {
+    <app-alert [message]="message" />
+  } @else if (detail(); as detail) {
+    @if (actionError()) {
+      <app-alert [message]="actionError()!" />
+    }
+
+    <div class="org-view">
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6 3h7l5 5v13H6V3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M13 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M8.5 13h7M8.5 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>GRN Details</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>GRN No</span>
+            <strong>{{ detail.grnNo }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ statusLabel(detail.grnStatus) }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Source</span>
+            <strong>{{ detail.sourceType === 'GATE_ENTRY' ? 'From Gate Entry' : 'Without PO' }}</strong>
+          </div>
+          @if (detail.gateEntryNo) {
+            <div class="org-list-table__expanded-field">
+              <span>Gate Entry No</span>
+              <strong>{{ detail.gateEntryNo }}</strong>
+            </div>
+          }
+          <div class="org-list-table__expanded-field">
+            <span>Organization</span>
+            <strong>{{ detail.organizationName }} ({{ detail.organizationCode }})</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Branch</span>
+            <strong>{{ detail.branchName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>GRN Date</span>
+            <strong>{{ detail.grnDate | date: 'd MMM y' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Warehouse</span>
+            <strong>{{ detail.warehouseName || '—' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M3 9 12 4l9 5m-18 0 9 5m-9-5v9l9 5m0-9 9-5m-9 5v9m9-9v9l-9 5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <h2>Supplier</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Supplier</span>
+            <strong>{{ detail.supplierName }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>GSTIN</span>
+            <strong>{{ detail.supplierGstin || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Contact</span>
+            <strong>{{ detail.supplierContactPerson || '—' }} ({{ detail.supplierContactMobile || '—' }})</strong>
+          </div>
+          @if (!detail.gateEntryNo) {
+            <div class="org-list-table__expanded-field">
+              <span>Supplier Invoice No / Date</span>
+              <strong>{{ detail.supplierInvoiceNo || '—' }} / {{ (detail.supplierInvoiceDate | date: 'd MMM y') || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Supplier PO No</span>
+              <strong>{{ detail.supplierPoNo || '—' }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (detail.gateEntryNo) {
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <span class="app-section-header__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" />
+                <path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <h2>Vehicle Weighment</h2>
+          </header>
+          <div class="org-view__grid">
+            <div class="org-list-table__expanded-field">
+              <span>Weight Slip Ref No</span>
+              <strong>{{ detail.weightSlipRefNumber || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Gross Weight</span>
+              <strong>{{ detail.grossWeight !== null ? (detail.grossWeight | number: '1.3-3') : '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Tare Weight</span>
+              <strong>{{ detail.tareWeight !== null ? (detail.tareWeight | number: '1.3-3') : '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Net Weight</span>
+              <strong>{{ detail.netWeight !== null ? (detail.netWeight | number: '1.3-3') : '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Net Weight as per Bill</span>
+              <strong>{{ detail.netWeightAsPerBill !== null ? (detail.netWeightAsPerBill | number: '1.3-3') : '—' }}</strong>
+            </div>
+          </div>
+        </section>
+      }
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 8 12 4l9 4-9 4-9-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M3 8v8l9 4 9-4V8M12 12v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Items</h2>
+        </header>
+        <table class="app-data-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>UOM</th>
+              <th>Purchase Rate</th>
+              <th>Tax %</th>
+              <th>Line Amount</th>
+              <th>Tax Amount</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of detail.items; track item.itemId) {
+              <tr>
+                <td>{{ item.itemCode }} - {{ item.itemName }}</td>
+                <td>{{ item.quantity | number: '1.3-3' }}</td>
+                <td>{{ item.uomCode || '—' }}</td>
+                <td>{{ item.purchaseRate | number: '1.2-2' }}</td>
+                <td>{{ item.taxPercent | number: '1.2-2' }}</td>
+                <td>{{ item.lineAmount | number: '1.2-2' }}</td>
+                <td>{{ item.lineTaxAmount | number: '1.2-2' }}</td>
+                <td>{{ item.lineTotal | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 16V7a1 1 0 0 1 1-1h9v10M3 16h10m0 0h3m-3-10h4l3 3v4h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="2" />
+              <circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+          <h2>Transport & Logistics</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Vehicle</span>
+            <strong>{{ detail.vehicleNo || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Transport Company</span>
+            <strong>{{ detail.transportCompanyName || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>LR / Docket No</span>
+            <strong>{{ detail.lrDocketNo || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>E-Way Bill No</span>
+            <strong>{{ detail.ewayBillNo || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Freight Amount</span>
+            <strong>{{ detail.freightAmount | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Freight Paid By</span>
+            <strong>{{ detail.freightPaidBy || '—' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      @if (detail.transitPassRefNo || detail.transitPassQty || detail.transitPassValue) {
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <span class="app-section-header__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M10 7v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <h2>Transit Pass</h2>
+          </header>
+          <div class="org-view__grid">
+            <div class="org-list-table__expanded-field">
+              <span>Transit Pass Ref No</span>
+              <strong>{{ detail.transitPassRefNo || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Transit Pass Qty</span>
+              <strong>{{ detail.transitPassQty !== null ? (detail.transitPassQty | number: '1.3-3') : '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Transit Pass Value</span>
+              <strong>{{ detail.transitPassValue !== null ? (detail.transitPassValue | number: '1.2-2') : '—' }}</strong>
+            </div>
+          </div>
+        </section>
+      }
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v10M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1-3 2.3c0 3 6 1.4 6 4.4 0 1.3-1.3 2.3-3 2.3s-3-1.1-3-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Bill Summary</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Subtotal</span>
+            <strong>{{ detail.subtotalAmount | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Tax</span>
+            <strong>{{ detail.taxAmount | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Other Charges</span>
+            <strong>{{ detail.otherCharges | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Round Off</span>
+            <strong>{{ detail.roundOff | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Grand Total</span>
+            <strong>{{ detail.grandTotal | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Supplier Invoice Value</span>
+            <strong>{{ detail.supplierInvoiceValue !== null ? (detail.supplierInvoiceValue | number: '1.2-2') : '—' }}</strong>
+          </div>
+          @if (detail.invoiceValueMismatch) {
+            <div class="org-list-table__expanded-field">
+              <span>Invoice Value Check</span>
+              <strong>⚠ Differs from grand total by more than 0.5</strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="6" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2" />
+              <path d="M3 10h18" stroke="currentColor" stroke-width="2" />
+              <path d="M7 14.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>Payment</h2>
+        </header>
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Status</span>
+            <strong>{{ detail.paymentStatus }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Amount Paid</span>
+            <strong>{{ detail.amountPaid | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Balance Payable</span>
+            <strong>{{ detail.balancePayable | number: '1.2-2' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Payment Mode / Reference</span>
+            <strong>{{ detail.paymentMode || '—' }} / {{ detail.paymentReference || '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Payment Terms / Credit Days</span>
+            <strong>{{ detail.paymentTerms || '—' }} / {{ detail.creditDays ?? '—' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Payment Due Date</span>
+            <strong>{{ (detail.paymentDueDate | date: 'd MMM y') || '—' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      @if (detail.notes) {
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <span class="app-section-header__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <h2>Notes</h2>
+          </header>
+          <p>{{ detail.notes }}</p>
+        </section>
+      }
+
+      <section class="org-view__section">
+        <header class="app-section-header">
+          <span class="app-section-header__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v5l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h2>Audit History</h2>
+        </header>
+        @if (detail.auditHistory.length > 0) {
+          <table class="app-data-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Previous Status</th>
+                <th>New Status</th>
+                <th>Performed By</th>
+                <th>Performed At</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of detail.auditHistory; track entry.id) {
+                <tr>
+                  <td>{{ entry.action }}</td>
+                  <td>{{ statusLabel(entry.previousStatus) }}</td>
+                  <td>{{ statusLabel(entry.newStatus) }}</td>
+                  <td>{{ entry.performedByName || '—' }}</td>
+                  <td>{{ entry.performedAt | date: 'd MMM y, h:mm a' }}</td>
+                  <td>{{ entry.remarks || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="app-data-table__empty">No activity has been recorded for this GRN yet.</p>
+        }
+
+        <div class="org-view__grid">
+          <div class="org-list-table__expanded-field">
+            <span>Created On</span>
+            <strong>{{ detail.createdAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+          <div class="org-list-table__expanded-field">
+            <span>Last Updated On</span>
+            <strong>{{ detail.updatedAt | date: 'd MMM y, h:mm a' }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>

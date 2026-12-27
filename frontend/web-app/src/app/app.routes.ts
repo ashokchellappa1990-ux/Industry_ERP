@@ -101,6 +101,13 @@ export const routes: Routes = [
         data: { requiredPermission: { module: 'WEIGHBRIDGE_SETTING', action: 'VIEW' } },
       },
       {
+        path: 'purchase-config',
+        loadComponent: () => import('./features/purchase-config/pages/purchase-config/purchase-config').then((m) => m.PurchaseConfigPage),
+        title: 'Purchase Config',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'PURCHASE_CONFIG', action: 'VIEW' } },
+      },
+      {
         path: 'warehouses',
         loadComponent: () =>
           import('./features/warehouse-management/pages/warehouse-list/warehouse-list').then((m) => m.WarehouseListPage),
@@ -321,6 +328,14 @@ export const routes: Routes = [
         data: { requiredPermission: { module: 'TRANSPORT_COMPANY', action: 'VIEW' } },
       },
       {
+        path: 'supplier-pp-configs',
+        loadComponent: () =>
+          import('./features/supplier-pp-config/pages/supplier-pp-config-list/supplier-pp-config-list').then((m) => m.SupplierPpConfigListPage),
+        title: 'Supplier PP Config',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'SUPPLIER_PP_CONFIG', action: 'VIEW' } },
+      },
+      {
         path: 'vehicles',
         loadComponent: () => import('./features/vehicle-management/pages/vehicle-list/vehicle-list').then((m) => m.VehicleListPage),
         title: 'Vehicle Master',
@@ -403,6 +418,34 @@ export const routes: Routes = [
         title: 'Edit First Weighment',
         canActivate: [permissionGuard],
         data: { requiredPermission: { module: 'FIRST_WEIGHMENT', action: 'EDIT' } },
+      },
+      {
+        path: 'grns',
+        loadComponent: () => import('./features/grn/pages/grn-list/grn-list').then((m) => m.GrnListPage),
+        title: 'Goods Receipt Note',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'GOODS_RECEIPT_NOTE', action: 'VIEW' } },
+      },
+      {
+        path: 'grns/create',
+        loadComponent: () => import('./features/grn/pages/grn-setup/grn-setup').then((m) => m.GrnSetupPage),
+        title: 'Goods Receipt Note Setup',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'GOODS_RECEIPT_NOTE', action: 'CREATE' } },
+      },
+      {
+        path: 'grns/:grnId/edit',
+        loadComponent: () => import('./features/grn/pages/grn-setup/grn-setup').then((m) => m.GrnSetupPage),
+        title: 'Goods Receipt Note Setup',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'GOODS_RECEIPT_NOTE', action: 'EDIT' } },
+      },
+      {
+        path: 'grns/:grnId/view',
+        loadComponent: () => import('./features/grn/pages/grn-view/grn-view').then((m) => m.GrnViewPage),
+        title: 'Goods Receipt Note Details',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'GOODS_RECEIPT_NOTE', action: 'VIEW' } },
       },
       {
         path: 'second-weighments',

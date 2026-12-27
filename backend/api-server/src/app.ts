@@ -22,15 +22,18 @@ import employeeManagementRoutes from './modules/employee-management/routes/emplo
 import firstWeighmentRoutes from './modules/first-weighment/routes/first-weighment.routes';
 import gateEntryRoutes from './modules/gate-entry/routes/gate-entry.routes';
 import generalSettingsRoutes from './modules/general-settings/routes/general-settings.routes';
+import grnRoutes from './modules/grn/routes/grn.routes';
 import authRoutes from './modules/identity/routes/auth.routes';
 import itemRoutes from './modules/item/routes/item.routes';
 import organizationRoutes from './modules/organization/routes/organization.routes';
 import platformRoutes from './modules/platform/routes/platform.routes';
+import purchaseConfigRoutes from './modules/purchase-config/routes/purchase-config.routes';
 import refNumberSettingRoutes from './modules/ref-number-setting/routes/ref-number-setting.routes';
 import roleManagementRoutes from './modules/role-management/routes/role.routes';
 import secondWeighmentRoutes from './modules/second-weighment/routes/second-weighment.routes';
 import storageLocationRoutes from './modules/storage-location/routes/storage-location.routes';
 import supplierRoutes from './modules/supplier/routes/supplier.routes';
+import supplierPpConfigRoutes from './modules/supplier-pp-config/routes/supplier-pp-config.routes';
 import transportCompanyRoutes from './modules/transport-company/routes/transport-company.routes';
 import userManagementRoutes from './modules/user-management/routes/user-management.routes';
 import vehicleRoutes from './modules/vehicle/routes/vehicle.routes';
@@ -131,6 +134,9 @@ export function createApp(): Express {
   app.use('/api/v1/gate-entries', gateEntryRoutes);
   app.use('/api/v1/first-weighments', firstWeighmentRoutes);
   app.use('/api/v1/second-weighments', secondWeighmentRoutes);
+  app.use('/api/v1/grns', grnRoutes);
+  app.use('/api/v1/supplier-pp-configs', supplierPpConfigRoutes);
+  app.use('/api/v1/purchase-config', purchaseConfigRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

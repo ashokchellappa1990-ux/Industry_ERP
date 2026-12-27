@@ -497,6 +497,31 @@
   font-size: 0.875rem;
 }
 
+// Divides several logical groups sharing one merged .org-setup-section card (e.g. GRN's Supplier
+// Invoice Details / Item, Price & Tax / Transit Pass / ... all in a single card) instead of giving
+// each its own card - reuses the exact icon-badge + title look of .org-setup-section__header
+// itself (see .org-setup-section__title-group/__icon/__title above), just placed inline within the
+// body's own grid instead of flush against the card's edges, with generous spacing above so each
+// group reads as its own visual block rather than crowding into the fields around it.
+.org-setup-section__header--inline {
+  grid-column: 1 / -1;
+  padding: 0 0 var(--app-spacing-4);
+  margin: var(--app-spacing-6) 0 var(--app-spacing-2);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+// A short explanatory note placed beside a .org-setup-section__header--inline's own title (e.g.
+// Transit Pass's "optional" hint) instead of stacked on its own line below the fields.
+.org-setup-section__header-note {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--app-color-text-muted);
+  text-align: right;
+}
+
 .org-setup-page__actions {
   display: flex;
   justify-content: space-between;
@@ -687,6 +712,114 @@
   flex: 0 1 calc((100% - var(--app-spacing-5)) / 2);
 }
 
+// Wraps two sibling step-cards (Payment / Bill Summary) in a single row of equal-width columns
+// instead of the layout's usual full-width stack - used by GRN Setup to match the "parallel
+// cards" layout the source system's screen uses. Each child keeps its own .org-setup-section
+// styling; this only arranges them side by side.
+.org-setup-parallel-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-spacing-5);
+  align-items: start;
+}
+
+// Payment/Bill Summary no longer have their own .org-setup-section__body card each - this is the
+// same auto-fill field grid reused unpadded, so fields inside each parallel column still line up
+// the same way every other field in the merged card does.
+.org-setup-parallel-sections__column {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  column-gap: var(--app-spacing-5);
+  align-content: start;
+}
+
+@media (max-width: 1023.98px) {
+  .org-setup-parallel-sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+// A plain three-button toggle standing in for a <select> where there's a small, fixed set of
+// choices meant to read as a single control (e.g. GRN Payment Status) - no shared component exists
+// for this (checked frontend/web-app/src/app/shared/components first per AGENTS.md rule 6), so
+// it's plain markup + these classes rather than a new Angular component.
+.org-setup-segmented {
+  display: flex;
+  gap: var(--app-spacing-2);
+  flex-wrap: wrap;
+}
+
+.org-setup-segmented__option {
+  flex: 1 1 0;
+  padding: var(--app-spacing-2) var(--app-spacing-3);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-color-surface);
+  color: var(--app-color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--app-transition-fast), color var(--app-transition-fast), background-color var(--app-transition-fast);
+
+  &:hover {
+    border-color: var(--app-color-primary);
+    color: var(--app-color-text);
+  }
+
+  &--active {
+    border-color: var(--app-color-primary);
+    background: var(--app-color-primary);
+    color: #ffffff;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// The list wrapping the GRN Bill Summary preview's rows - resets the browser's default <dl>
+// margin so it doesn't add unwanted vertical space alongside the section's own padding.
+.org-setup-bill-summary {
+  margin: 0;
+}
+
+// A read-only label/value line inside the GRN Bill Summary preview card - value right-aligned,
+// label muted, with a stronger pair for the grand total line.
+.org-setup-bill-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-3);
+  padding: var(--app-spacing-1) 0;
+  font-size: 0.8125rem;
+
+  dt {
+    margin: 0;
+    color: var(--app-color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--app-color-text);
+  }
+}
+
+.org-setup-bill-summary__row--total {
+  padding-top: var(--app-spacing-3);
+  margin-top: var(--app-spacing-2);
+  border-top: 1px solid var(--app-color-border);
+
+  dt,
+  dd {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--app-color-text);
+  }
+}
+
 .org-setup-section__hint {
   grid-column: 1 / -1;
   color: var(--app-color-text-muted);
@@ -831,6 +964,38 @@
   dd {
     color: var(--app-color-primary);
   }
+}
+
+// Lays out two .app-pill badges side by side with proper spacing between them (e.g. GRN's Kg/Ton
+// quantity cell), instead of them sitting flush against each other. inline-flex (not applied
+// directly to the <td> itself) so the cell keeps its normal table-cell layout.
+.app-qty-split {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-spacing-2);
+}
+
+// A small pill-shaped label with a distinct background/text color pairing - sets a value apart
+// visually instead of rendering it as plain inline text (e.g. GRN's Kg vs Ton quantity badges, or
+// a storage location badge shown next to a vehicle number in the GRN Summary panel).
+.app-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem var(--app-spacing-2);
+  border-radius: var(--app-radius-pill, 999px);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.app-pill--teal {
+  background-color: var(--app-color-light-teal);
+  color: var(--app-color-secondary);
+}
+
+.app-pill--orange {
+  background-color: var(--app-color-light-orange);
+  color: var(--app-color-accent);
 }
 
 .org-tax-type {

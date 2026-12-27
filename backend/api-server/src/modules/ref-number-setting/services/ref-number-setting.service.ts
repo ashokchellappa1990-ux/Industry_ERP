@@ -63,6 +63,7 @@ function yearMonthToken(format: YearMonthFormat, now: Date): string | null {
  * only finding out it exists after the fact. */
 const KNOWN_TRANSACTION_TYPES: { code: string; name: string; defaultPrefix: string }[] = [
   { code: 'VEHICLE_GATE_ENTRY', name: 'Vehicle Gate Entry', defaultPrefix: 'GATE' },
+  { code: 'GOODS_RECEIPT_NOTE', name: 'Goods Receipt Note', defaultPrefix: 'GRN' },
 ];
 
 export class RefNumberSettingService {

@@ -11,6 +11,9 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           @if (required()) {
             <span class="app-field__required" aria-hidden="true">*</span>
           }
+          @if (labelSuffix()) {
+            <span class="app-field__label-suffix">{{ labelSuffix() }}</span>
+          }
         </label>
       }
       @if (hint()) {
@@ -28,6 +31,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           class="app-input"
           [class.is-invalid]="invalid()"
           [class.app-input--with-leading-icon]="leadingIcon()"
+          [class.app-input--with-counter]="maxLength()"
+          [class.app-input--num]="numeric()"
           [type]="type()"
           [placeholder]="placeholder()"
           [attr.autocomplete]="autocomplete()"
@@ -40,11 +45,15 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           (input)="onInput($event)"
           (blur)="onTouched()"
         />
+        @if (maxLength()) {
+          <span class="app-field__counter app-field__counter--inline">{{ value.length }} / {{ maxLength() }}</span>
+        }
       </div>
+      @if (belowHint()) {
+        <p class="app-field__hint app-field__hint--below" [title]="belowHint()">{{ belowHint() }}</p>
+      }
       @if (invalid() && errorMessage()) {
         <span class="app-field__error">{{ errorMessage() }}</span>
-      } @else if (maxLength()) {
-        <span class="app-field__counter">{{ value.length }} / {{ maxLength() }}</span>
       }
     </div>
   `,
@@ -60,6 +69,14 @@ export class TextInputComponent implements ControlValueAccessor {
   readonly label = input('');
   readonly ariaLabel = input<string | null>(null);
   readonly hint = input<string | null>(null);
+  // Rendered below the input itself (unlike hint(), which sits above it between the label and the
+  // input) - for a value that depends on what the user just typed (e.g. GRN's Transit Pass value
+  // calculation), where showing it above would visually misalign this field's input against
+  // sibling fields in the same row that have no hint of their own.
+  readonly belowHint = input<string | null>(null);
+  // A short note inline with the label itself (e.g. "Rate: ₹154/Kg") - distinct from hint()/
+  // belowHint(), which are both full-width lines of their own.
+  readonly labelSuffix = input<string | null>(null);
   readonly required = input(false);
   readonly leadingIcon = input(false);
   readonly type = input<'text' | 'email' | 'tel' | 'url' | 'date' | 'datetime-local'>('text');
@@ -73,6 +90,9 @@ export class TextInputComponent implements ControlValueAccessor {
   // if it doesn't match, so the field can never contain a disallowed character in the first place.
   readonly charPattern = input<RegExp | null>(null);
   readonly uppercase = input(false);
+  // Right-aligns the digits, for a numeric field sitting beside right-aligned computed columns
+  // (e.g. GRN's Rate (PP) next to Tax Value/Gross Value).
+  readonly numeric = input(false);
   readonly invalid = input(false);
   readonly errorMessage = input<string | null>(null);
   readonly inputId = input(`app-text-input-${Math.random().toString(36).slice(2)}`);

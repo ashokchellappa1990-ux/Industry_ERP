@@ -19,6 +19,15 @@
   font-weight: 700;
 }
 
+// A short note inline with the label text (e.g. "Rate: ₹154/Kg") - lighter weight than the label
+// itself so it reads as supporting context, not part of the field's name.
+.app-field__label-suffix {
+  margin-left: var(--app-spacing-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--app-color-text-muted);
+}
+
 // Explains why a field is needed, not what it looks like - sits between the label and the
 // control itself so it reads before the user starts typing. Clipped to one line by default; the
 // native [title] tooltip (set alongside this in each component's template) reveals the full text
@@ -30,6 +39,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+// Sits below the input instead of above it (see belowHint() on TextInputComponent) - same
+// negative top margin convention, just against the input-wrapper's bottom edge instead of the
+// label's.
+.app-field__hint--below {
+  margin: -0.125rem 0 0;
 }
 
 .app-input-wrapper {
@@ -74,6 +90,12 @@
   padding-right: 2.75rem;
 }
 
+// Leaves room for the inline character counter badge pinned to the field's own right edge (see
+// .app-field__counter--inline), so typed text never runs underneath it.
+.app-input--with-counter {
+  padding-right: 3.25rem;
+}
+
 // A select's own dropdown chevron and the trailing-action badge both want the field's right edge,
 // which otherwise overlaps them into one unreadable blob - push the chevron further left and widen
 // the reserved space to fit both.
@@ -84,6 +106,13 @@
 
 .app-input--with-leading-icon {
   padding-left: 2.875rem;
+}
+
+// Right-aligns the digits in a numeric field (e.g. Rate (PP)) so they line up the way the
+// right-aligned Tax Value/Gross Value columns beside it do, instead of the default left-aligned
+// text.
+.app-input--num {
+  text-align: right;
 }
 
 // A small square badge centered inside the field's left edge - teal background, bold
@@ -168,6 +197,17 @@
   align-self: flex-end;
   font-size: 0.75rem;
   color: var(--app-color-text-muted);
+}
+
+// Sits inside the input's own right edge instead of on its own line below the field, so a field
+// with a character limit takes up no more vertical space than one without.
+.app-field__counter--inline {
+  position: absolute;
+  right: var(--app-spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  align-self: unset;
+  pointer-events: none;
 }
 
 .app-checkbox {
