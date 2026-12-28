@@ -271,7 +271,13 @@ describe('First Weighment module (requires a reachable PostgreSQL database)', ()
     expect(missingGross.status).toBe(422);
     expect(missingGross.body.errors).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'grossWeight' })]));
 
-    const created = await primaryAgent.post('/api/v1/first-weighments').send({ gateEntryId: gateEntry.id, grossWeight: 15000 });
+    const missingSlipWeight = await primaryAgent.post('/api/v1/first-weighments').send({ gateEntryId: gateEntry.id, grossWeight: 15000 });
+    expect(missingSlipWeight.status).toBe(422);
+    expect(missingSlipWeight.body.errors).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'supplierSlipNetWeight' })]));
+
+    const created = await primaryAgent
+      .post('/api/v1/first-weighments')
+      .send({ gateEntryId: gateEntry.id, grossWeight: 15000, supplierSlipNetWeight: 14800 });
     expect(created.status).toBe(201);
     expect(created.body.data.firstWeighment.grossWeight).toBe(15000);
 
@@ -339,6 +345,7 @@ describe('First Weighment module (requires a reachable PostgreSQL database)', ()
     const created = await primaryAgent.post('/api/v1/first-weighments').send({
       gateEntryId: gateEntry.id,
       grossWeight: 15000,
+      supplierSlipNetWeight: 14800,
       weighbridgeId: weighbridgeMasterId,
       operator: 'R. Murthy',
     });
@@ -372,6 +379,7 @@ describe('First Weighment module (requires a reachable PostgreSQL database)', ()
 
     const updated = await primaryAgent.put(`/api/v1/first-weighments/${firstWeighmentId}`).send({
       grossWeight: 15500,
+      supplierSlipNetWeight: 15300,
       operator: 'S. Kannan',
       remarks: 'Corrected after re-check',
     });
@@ -454,7 +462,7 @@ describe('Second Weighment module (requires a reachable PostgreSQL database)', (
     const supplierId = await createSupplier(primaryAgent, primaryOrgId, 'WT2-SUP-01');
     const gateEntry = await createRawMaterialGateEntry(primaryAgent, primaryOrgId, branchId, vehicleId, supplierId);
 
-    await primaryAgent.post('/api/v1/first-weighments').send({ gateEntryId: gateEntry.id, grossWeight: 15000 });
+    await primaryAgent.post('/api/v1/first-weighments').send({ gateEntryId: gateEntry.id, grossWeight: 15000, supplierSlipNetWeight: 14800 });
 
     const tareExceedsGross = await primaryAgent.post('/api/v1/second-weighments').send({ gateEntryId: gateEntry.id, tareWeight: 16000 });
     expect(tareExceedsGross.status).toBe(422);

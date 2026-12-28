@@ -183,11 +183,12 @@
                 <div class="org-setup-field--full org-setup-row">
                   <app-text-input
                     label="Supplier Slip Weight (kg)"
-                    hint="The net weight stated on the supplier's own weighment slip, if any (optional)."
+                    [hint]="isRawMaterial() ? 'The net weight stated on the supplier\'s own weighment slip.' : 'The net weight stated on the supplier\'s own weighment slip, if any (optional).'"
                     inputMode="decimal"
                     formControlName="supplierSlipNetWeight"
                     [maxLength]="14"
                     [charPattern]="decimalCharPattern"
+                    [required]="isRawMaterial()"
                     [leadingIcon]="true"
                   >
                     <svg leading-icon viewBox="0 0 24 24" fill="none" aria-hidden="true">

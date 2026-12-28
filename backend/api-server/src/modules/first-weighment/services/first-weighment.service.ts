@@ -149,13 +149,23 @@ export class FirstWeighmentService {
     return updated;
   }
 
-  private requireWeightForEntryType(entryType: EntryType, input: { tareWeight?: number; grossWeight?: number }): void {
+  private requireWeightForEntryType(
+    entryType: EntryType,
+    input: { tareWeight?: number; grossWeight?: number; supplierSlipNetWeight?: number },
+  ): void {
     if (entryType === 'DISPATCH') {
       if (input.tareWeight === undefined) {
         throw new ValidationError([{ field: 'tareWeight', message: 'Tare weight (empty vehicle) is required before loading for a dispatch gate entry' }]);
       }
-    } else if (input.grossWeight === undefined) {
-      throw new ValidationError([{ field: 'grossWeight', message: 'Gross weight (loaded vehicle) is required before unloading for a raw material gate entry' }]);
+    } else {
+      if (input.grossWeight === undefined) {
+        throw new ValidationError([{ field: 'grossWeight', message: 'Gross weight (loaded vehicle) is required before unloading for a raw material gate entry' }]);
+      }
+      if (input.supplierSlipNetWeight === undefined) {
+        throw new ValidationError([
+          { field: 'supplierSlipNetWeight', message: "The supplier's weighment slip net weight is required for a raw material gate entry" },
+        ]);
+      }
     }
     if (input.tareWeight !== undefined && input.grossWeight !== undefined && input.tareWeight > input.grossWeight) {
       throw new ValidationError([{ field: 'tareWeight', message: 'Tare weight cannot exceed gross weight' }]);
