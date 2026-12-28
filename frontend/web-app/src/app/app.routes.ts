@@ -108,6 +108,14 @@ export const routes: Routes = [
         data: { requiredPermission: { module: 'PURCHASE_CONFIG', action: 'VIEW' } },
       },
       {
+        path: 'chart-of-accounts',
+        loadComponent: () =>
+          import('./features/chart-of-accounts/pages/chart-of-accounts-list/chart-of-accounts-list').then((m) => m.ChartOfAccountsListPage),
+        title: 'Chart of Accounts',
+        canActivate: [permissionGuard],
+        data: { requiredPermission: { module: 'CHART_OF_ACCOUNTS', action: 'VIEW' } },
+      },
+      {
         path: 'warehouses',
         loadComponent: () =>
           import('./features/warehouse-management/pages/warehouse-list/warehouse-list').then((m) => m.WarehouseListPage),

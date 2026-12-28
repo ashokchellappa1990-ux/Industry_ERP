@@ -65,6 +65,7 @@ export const NAV_SECTIONS: SidebarSection[] = [
           { kind: 'leaf', label: 'Vehicle Master', route: '/dashboard/vehicles', permission: 'VEHICLE' },
           { kind: 'leaf', label: 'Transport Company Master', route: '/dashboard/transport-companies', permission: 'TRANSPORT_COMPANY' },
           { kind: 'leaf', label: 'Supplier PP Config', route: '/dashboard/supplier-pp-configs', permission: 'SUPPLIER_PP_CONFIG' },
+          { kind: 'leaf', label: 'Chart of Accounts', route: '/dashboard/chart-of-accounts', permission: 'CHART_OF_ACCOUNTS' },
         ],
       },
     ],

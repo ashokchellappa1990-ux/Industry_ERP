@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import type { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -11,6 +11,8 @@ import { GrnService } from '../../../../core/services/grn.service';
 import { ItemService } from '../../../../core/services/item.service';
 import { OrganizationService } from '../../../../core/services/organization.service';
 import { PurchaseConfigService } from '../../../../core/services/purchase-config.service';
+import { PurchaseInvoiceService } from '../../../../core/services/purchase-invoice.service';
+import type { PurchaseInvoicePreview } from '../../../../shared/models/purchase-invoice.model';
 import { SupplierPpConfigService } from '../../../../core/services/supplier-pp-config.service';
 import { SupplierService } from '../../../../core/services/supplier.service';
 import { TransportCompanyService } from '../../../../core/services/transport-company.service';
@@ -75,7 +77,7 @@ function todayDateValue(): string {
 
 @Component({
   selector: 'app-grn-setup-page',
-  imports: [ReactiveFormsModule, DecimalPipe, AlertComponent, ButtonComponent, SelectComponent, TextInputComponent, PageHeaderComponent, ModalComponent, AppLoaderComponent],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, AlertComponent, ButtonComponent, SelectComponent, TextInputComponent, PageHeaderComponent, ModalComponent, AppLoaderComponent],
   templateUrl: './grn-setup.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -91,6 +93,7 @@ export class GrnSetupPage {
   private readonly grnService = inject(GrnService);
   private readonly supplierPpConfigService = inject(SupplierPpConfigService);
   private readonly purchaseConfigService = inject(PurchaseConfigService);
+  private readonly purchaseInvoiceService = inject(PurchaseInvoiceService);
   private readonly generalSettingsService = inject(GeneralSettingsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -169,7 +172,8 @@ export class GrnSetupPage {
   /** The PP rate is a convenience auto-fill from the Supplier PP Config master (resolved by
    * supplier + item + the GRN date, per AGENTS.md rule 1 - the "which rate applies" lookup stays
    * server-side), left editable afterwards rather than locked, same as Vehicle Type/Transport
-   * Company auto-fills elsewhere in this app. */
+   * Company auto-fills elsewhere in this app. Supplier PP Config itself stores a per-Kg rate (its
+   * own screen is unchanged), but this GRN screen's Rate (PP) is per-Ton - convert before filling. */
   private async refreshPurchaseRate(row: ReturnType<typeof this.createItemRow>): Promise<void> {
     const organizationId = this.organizationId();
     const supplierId = this.isGateEntrySourced() ? this.selectedGateEntry()?.supplierId : this.form.controls.supplierId.value;
@@ -182,7 +186,7 @@ export class GrnSetupPage {
       // Not emitEvent:false - billPreview's Tax/Gross Value preview depends on itemRows.valueChanges
       // (via billPreviewTrigger) to recompute; suppressing it here would leave Tax/Gross Value
       // showing a stale 0.00 even though the Rate (PP) input itself displays the new value.
-      if (rate) row.controls.purchaseRate.setValue(rate.ppRate);
+      if (rate) row.controls.purchaseRate.setValue(String(Number(rate.ppRate) * 1000));
     } catch {
       // Convenience auto-fill only - leave the field for manual entry if the lookup fails.
     }
@@ -243,8 +247,16 @@ export class GrnSetupPage {
 
   protected readonly gateEntryQuantityTons = computed(() => {
     const entry = this.selectedGateEntry();
-    const kg = entry?.netWeight ?? entry?.grossWeight;
+    const kg = entry?.netWeightAsPerBill ?? entry?.netWeight ?? entry?.grossWeight;
     return kg != null ? kg / 1000 : null;
+  });
+
+  // The item Qty is the supplier's weighment slip figure, not the weighbridge's second weighment -
+  // shown alongside it below the items table only as a reconciliation reference for the user.
+  protected readonly weightSlipVsWeighbridgeDifference = computed(() => {
+    const entry = this.selectedGateEntry();
+    if (entry?.netWeightAsPerBill == null || entry?.netWeight == null) return null;
+    return entry.netWeightAsPerBill - entry.netWeight;
   });
 
   protected readonly supplierOptions = computed<SelectOption[]>(() => toSupplierOptions(this.suppliers()));
@@ -259,6 +271,14 @@ export class GrnSetupPage {
   protected readonly savedSuccessfully = signal(false);
   protected readonly savedGrnNo = signal<string | null>(null);
   protected readonly savedGrnId = signal<string | null>(null);
+
+  protected readonly postInvoiceConfirmOpen = signal(false);
+  protected readonly postInvoiceSubmitting = signal(false);
+  protected readonly postInvoiceError = signal<string | null>(null);
+  protected readonly postInvoicePreview = signal<PurchaseInvoicePreview | null>(null);
+  protected readonly postInvoicePreviewLoading = signal(false);
+  protected readonly postInvoiceSuccessOpen = signal(false);
+  protected readonly postedPurchaseInvoiceNo = signal<string | null>(null);
 
   protected readonly isEditMode = signal(false);
   protected readonly loadingEditDetail = signal(true);
@@ -379,10 +399,11 @@ export class GrnSetupPage {
     if (this.isGateEntrySourced()) {
       const entry = this.selectedGateEntry();
       const row = this.itemRows.at(0).getRawValue();
-      const qty = Number(entry?.netWeight ?? entry?.grossWeight ?? 0);
+      const qty = Number(entry?.netWeightAsPerBill ?? entry?.netWeight ?? entry?.grossWeight ?? 0);
       const rate = Number(row.purchaseRate || 0);
       const taxPercent = Number(entry?.itemGstRatePercent ?? 0);
-      const lineAmount = qty * rate;
+      // qty is in Kg; Rate (PP) is a per-Ton rate.
+      const lineAmount = (qty / 1000) * rate;
       subtotal += lineAmount;
       tax += (lineAmount * taxPercent) / 100;
     } else {
@@ -392,7 +413,7 @@ export class GrnSetupPage {
         const rate = Number(rowValue.purchaseRate || 0);
         const item = this.items().find((candidate) => candidate.id === rowValue.itemId);
         const taxPercent = rowValue.taxPercent ? Number(rowValue.taxPercent) : Number(item?.gstRatePercent ?? 0);
-        const lineAmount = qty * rate;
+        const lineAmount = (qty / 1000) * rate;
         subtotal += lineAmount;
         tax += (lineAmount * taxPercent) / 100;
       }
@@ -418,7 +439,8 @@ export class GrnSetupPage {
     const qty = Number(row.quantity || 0);
     const rate = Number(row.purchaseRate || 0);
     const taxPercent = row.taxPercent ? Number(row.taxPercent) : Number(item?.gstRatePercent ?? 0);
-    return (qty * rate * taxPercent) / 100;
+    // qty is in Kg; Rate (PP) is a per-Ton rate.
+    return ((qty / 1000) * rate * taxPercent) / 100;
   }
 
   protected lineGrossValue(index: number): number {
@@ -426,7 +448,7 @@ export class GrnSetupPage {
     if (!row) return 0;
     const qty = Number(row.quantity || 0);
     const rate = Number(row.purchaseRate || 0);
-    return qty * rate + this.lineTaxValue(index);
+    return (qty / 1000) * rate + this.lineTaxValue(index);
   }
 
   private onGateEntryChange(gateEntryId: string): void {
@@ -436,7 +458,7 @@ export class GrnSetupPage {
 
     const row = this.itemRows.at(0);
     row.controls.itemId.setValue(entry.itemId ?? '', { emitEvent: false });
-    row.controls.quantity.setValue(String(entry.netWeight ?? entry.grossWeight ?? ''), { emitEvent: false });
+    row.controls.quantity.setValue(String(entry.netWeightAsPerBill ?? entry.netWeight ?? entry.grossWeight ?? ''), { emitEvent: false });
     row.controls.taxPercent.setValue(entry.itemGstRatePercent != null ? String(entry.itemGstRatePercent) : '', { emitEvent: false });
 
     // The weighment's storage location is branch-scoped and only optionally belongs to a
@@ -667,7 +689,13 @@ export class GrnSetupPage {
     const entry = this.selectedGateEntry();
 
     const items = isGateEntry
-      ? [{ itemId: entry?.itemId ?? '', quantity: Number(entry?.netWeight ?? entry?.grossWeight ?? 0), purchaseRate: Number(this.itemRows.at(0).getRawValue().purchaseRate) }]
+      ? [
+          {
+            itemId: entry?.itemId ?? '',
+            quantity: Number(entry?.netWeightAsPerBill ?? entry?.netWeight ?? entry?.grossWeight ?? 0),
+            purchaseRate: Number(this.itemRows.at(0).getRawValue().purchaseRate),
+          },
+        ]
       : this.itemRows.controls.map((row) => {
           const rowValue = row.getRawValue();
           return {
@@ -759,5 +787,61 @@ export class GrnSetupPage {
   protected async goToViewAfterSave(): Promise<void> {
     const grnId = this.savedGrnId();
     if (grnId) await this.router.navigate(['/dashboard/grns', grnId, 'view']);
+  }
+
+  protected openPostInvoiceConfirmation(): void {
+    const grnId = this.savedGrnId();
+    const organizationId = this.organizationId();
+    if (!grnId || !organizationId) return;
+
+    this.postInvoiceError.set(null);
+    this.postInvoicePreview.set(null);
+    this.postInvoiceConfirmOpen.set(true);
+    this.postInvoicePreviewLoading.set(true);
+
+    this.purchaseInvoiceService
+      .preview(organizationId, grnId)
+      .then((preview) => this.postInvoicePreview.set(preview))
+      .catch((error: HttpErrorResponse) => this.postInvoiceError.set(extractApiError(error).message))
+      .finally(() => this.postInvoicePreviewLoading.set(false));
+  }
+
+  protected closePostInvoiceConfirmation(): void {
+    this.postInvoiceConfirmOpen.set(false);
+  }
+
+  protected async confirmPostInvoice(): Promise<void> {
+    const grnId = this.savedGrnId();
+    const organizationId = this.organizationId();
+    if (!grnId || !organizationId) return;
+
+    this.postInvoiceSubmitting.set(true);
+    this.postInvoiceError.set(null);
+
+    try {
+      const purchaseInvoice = await this.purchaseInvoiceService.post(organizationId, grnId);
+      this.postedPurchaseInvoiceNo.set(purchaseInvoice.purchaseInvoiceNo);
+      this.postInvoiceConfirmOpen.set(false);
+      this.postInvoiceSuccessOpen.set(true);
+    } catch (error) {
+      this.postInvoiceError.set(extractApiError(error as HttpErrorResponse).message);
+    } finally {
+      this.postInvoiceSubmitting.set(false);
+    }
+  }
+
+  protected closePostInvoiceSuccess(): void {
+    this.postInvoiceSuccessOpen.set(false);
+  }
+
+  protected async goToViewAfterPostingInvoice(): Promise<void> {
+    this.postInvoiceSuccessOpen.set(false);
+    const grnId = this.savedGrnId();
+    if (grnId) await this.router.navigate(['/dashboard/grns', grnId, 'view']);
+  }
+
+  protected async goToListAfterPostingInvoice(): Promise<void> {
+    this.postInvoiceSuccessOpen.set(false);
+    await this.router.navigate(['/dashboard/grns']);
   }
 }

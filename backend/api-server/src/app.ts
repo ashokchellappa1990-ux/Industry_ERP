@@ -15,6 +15,7 @@ import { notFoundHandler } from './core/middleware/not-found';
 import { requestContext } from './core/middleware/request-context';
 import { logger } from './core/logging/logger';
 import { sendSuccess } from './core/utilities/api-response';
+import accountingRoutes from './modules/accounting/routes/accounting.routes';
 import branchRoutes from './modules/branch/routes/branch.routes';
 import customerRoutes from './modules/customer/routes/customer.routes';
 import discountRoutes from './modules/discount/routes/discount.routes';
@@ -28,6 +29,7 @@ import itemRoutes from './modules/item/routes/item.routes';
 import organizationRoutes from './modules/organization/routes/organization.routes';
 import platformRoutes from './modules/platform/routes/platform.routes';
 import purchaseConfigRoutes from './modules/purchase-config/routes/purchase-config.routes';
+import purchaseInvoiceRoutes from './modules/purchase-invoice/routes/purchase-invoice.routes';
 import refNumberSettingRoutes from './modules/ref-number-setting/routes/ref-number-setting.routes';
 import roleManagementRoutes from './modules/role-management/routes/role.routes';
 import secondWeighmentRoutes from './modules/second-weighment/routes/second-weighment.routes';
@@ -137,6 +139,8 @@ export function createApp(): Express {
   app.use('/api/v1/grns', grnRoutes);
   app.use('/api/v1/supplier-pp-configs', supplierPpConfigRoutes);
   app.use('/api/v1/purchase-config', purchaseConfigRoutes);
+  app.use('/api/v1/purchase-invoices', purchaseInvoiceRoutes);
+  app.use('/api/v1/chart-of-accounts', accountingRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -172,8 +172,9 @@ async function recordWeighments(
   itemId: string,
   grossWeight: number,
   tareWeight: number,
+  supplierSlipNetWeight: number = grossWeight - tareWeight,
 ) {
-  const firstWeighment = await agent.post('/api/v1/first-weighments').send({ gateEntryId, grossWeight, itemId });
+  const firstWeighment = await agent.post('/api/v1/first-weighments').send({ gateEntryId, grossWeight, itemId, supplierSlipNetWeight });
   expect(firstWeighment.status).toBe(201);
 
   const secondWeighment = await agent.post('/api/v1/second-weighments').send({ gateEntryId, tareWeight });
@@ -308,7 +309,8 @@ describe('Goods Receipt Note module (requires a reachable PostgreSQL database)',
       sourceType: 'MANUAL',
       supplierId,
       warehouseId,
-      items: [{ itemId, quantity: 10, purchaseRate: 100 }],
+      // quantity is in Kg (10000 = 10 Ton) and Rate (PP) is per-Ton, so lineAmount = 10 * 100 = 1000.
+      items: [{ itemId, quantity: 10000, purchaseRate: 100 }],
     });
     expect(created.status).toBe(201);
     expect(created.body.data.grn.grnNo).toMatch(/^GRN\//);
@@ -325,7 +327,7 @@ describe('Goods Receipt Note module (requires a reachable PostgreSQL database)',
     expect(viewResponse.body.data.grn.sourceType).toBe('MANUAL');
     expect(viewResponse.body.data.grn.items).toHaveLength(1);
     expect(viewResponse.body.data.grn.items[0]).toEqual(
-      expect.objectContaining({ itemId, quantity: 10, purchaseRate: 100, taxPercent: 18, lineAmount: 1000, lineTaxAmount: 180, lineTotal: 1180 }),
+      expect.objectContaining({ itemId, quantity: 10000, purchaseRate: 100, taxPercent: 18, lineAmount: 1000, lineTaxAmount: 180, lineTotal: 1180 }),
     );
     expect(viewResponse.body.data.grn.subtotalAmount).toBe(1000);
     expect(viewResponse.body.data.grn.taxAmount).toBe(180);
@@ -434,14 +436,25 @@ describe('Goods Receipt Note module (requires a reachable PostgreSQL database)',
       const vehicleId = await createVehicle(primaryAgent, primaryOrgId, 'TN31BB2002', { ownerType: 'Own' });
 
       const gateEntry = await createRawMaterialGateEntry(primaryAgent, primaryOrgId, branchId, vehicleId, supplierId);
-      const { netWeight } = await recordWeighments(primaryAgent, gateEntry.id, itemId, 15000, 8200);
+      // supplierSlipNetWeight (6700) deliberately differs from the weighbridge net weight (6800) -
+      // the GRN item qty must come from the slip weight, not the weighbridge second weighment.
+      const { netWeight } = await recordWeighments(primaryAgent, gateEntry.id, itemId, 15000, 8200, 6700);
       expect(netWeight).toBe(6800);
 
       const eligibleBefore = await primaryAgent.get('/api/v1/grns/eligible-gate-entries');
       expect(eligibleBefore.status).toBe(200);
       const eligibleEntry = eligibleBefore.body.data.items.find((entry: { id: string }) => entry.id === gateEntry.id);
       expect(eligibleEntry).toEqual(
-        expect.objectContaining({ id: gateEntry.id, supplierId, vehicleId, itemId, grossWeight: 15000, tareWeight: 8200, netWeight: 6800 }),
+        expect.objectContaining({
+          id: gateEntry.id,
+          supplierId,
+          vehicleId,
+          itemId,
+          grossWeight: 15000,
+          tareWeight: 8200,
+          netWeight: 6800,
+          netWeightAsPerBill: 6700,
+        }),
       );
 
       const created = await primaryAgent.post('/api/v1/grns').send({
@@ -467,16 +480,21 @@ describe('Goods Receipt Note module (requires a reachable PostgreSQL database)',
           grossWeight: 15000,
           tareWeight: 8200,
           netWeight: 6800,
+          netWeightAsPerBill: 6700,
           vehicleId,
           freightAmount: 0,
           freightPaidBy: null,
         }),
       );
       expect(viewResponse.body.data.grn.items).toHaveLength(1);
+      // quantity is the supplier slip weight (6700), not the weighbridge net weight (6800); Rate
+      // (PP) is per-Ton, so lineAmount = (6700 / 1000) * 9.5 = 63.65.
       expect(viewResponse.body.data.grn.items[0]).toEqual(
-        expect.objectContaining({ itemId, quantity: 6800, purchaseRate: 9.5, taxPercent: 12 }),
+        expect.objectContaining({ itemId, quantity: 6700, purchaseRate: 9.5, taxPercent: 12, lineAmount: 63.65, lineTaxAmount: 7.64, lineTotal: 71.29 }),
       );
-      expect(viewResponse.body.data.grn.subtotalAmount).toBe(64600);
+      expect(viewResponse.body.data.grn.subtotalAmount).toBe(63.65);
+      expect(viewResponse.body.data.grn.taxAmount).toBe(7.64);
+      expect(viewResponse.body.data.grn.grandTotal).toBe(71.29);
 
       const eligibleAfter = await primaryAgent.get('/api/v1/grns/eligible-gate-entries');
       expect(eligibleAfter.body.data.items.some((entry: { id: string }) => entry.id === gateEntry.id)).toBe(false);

@@ -22,6 +22,7 @@ function toListQuery(query: GrnListRequestQuery): GrnListQuery {
       sourceType: query.sourceType,
       grnStatus: query.grnStatus,
       paymentStatus: query.paymentStatus,
+      purchaseInvoiceStatus: query.purchaseInvoiceStatus,
       grnDateFrom: query.grnDateFrom,
       grnDateTo: query.grnDateTo,
     },

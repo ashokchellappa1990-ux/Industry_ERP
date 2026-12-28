@@ -44,6 +44,8 @@ export const GRN_ELIGIBLE_GATE_ENTRY_SORTABLE_COLUMNS = {
 
 export type GrnEligibleGateEntrySortColumn = keyof typeof GRN_ELIGIBLE_GATE_ENTRY_SORTABLE_COLUMNS;
 
+export type GrnPurchaseInvoiceStatus = 'NOT_POSTED' | 'POSTED' | 'CANCELLED';
+
 export interface GrnListItem {
   id: string;
   organizationId: string;
@@ -62,6 +64,9 @@ export interface GrnListItem {
   warehouseName: string | null;
   grnStatus: GrnStatus;
   paymentStatus: GrnPaymentStatus;
+  purchaseInvoiceStatus: GrnPurchaseInvoiceStatus;
+  supplierInvoiceNo: string | null;
+  purchaseInvoiceNo: string | null;
   totalQuantity: number;
   grandTotal: number;
   createdAt: Date;
@@ -76,6 +81,7 @@ export interface GrnListFilters {
   sourceType?: GrnSourceType;
   grnStatus?: GrnStatus;
   paymentStatus?: GrnPaymentStatus;
+  purchaseInvoiceStatus?: GrnPurchaseInvoiceStatus;
   grnDateFrom?: string;
   grnDateTo?: string;
 }

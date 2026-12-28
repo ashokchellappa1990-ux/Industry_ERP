@@ -494,6 +494,15 @@ $subheader-height: 3.25rem;
 
 .app-shell__main {
   flex: 1;
+  // A flex item's default min-width is auto, which resolves to its content's full min-content
+  // width - for a page whose content is wider than the available space (e.g. a list table with
+  // many columns), that silently grows this box past the sidebar+main row's width instead of
+  // shrinking to fit. With .app-shell/.app-shell__below both clipping overflow (see the comment
+  // on .app-shell above), that growth was invisible: no scrollbar, content just cut off at the
+  // viewport edge. min-width: 0 lets this box shrink to its allotted space as a normal flex item
+  // should, so a too-wide descendant's own overflow-x:auto (e.g. .org-list-table-scroll) is what
+  // handles it - a real, visible horizontal scrollbar on the table itself, not a silent clip here.
+  min-width: 0;
   overflow-y: auto;
   padding: var(--app-spacing-5);
 }

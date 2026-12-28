@@ -200,7 +200,7 @@
                       <th>#</th>
                       <th>Item Name</th>
                       <th>Qty (Net Weight) - Kgs/Tons</th>
-                      <th class="app-data-table__cell--num">Rate (PP) ({{ currencySymbol() }}/Kg)</th>
+                      <th class="app-data-table__cell--num">Rate (PP) ({{ currencySymbol() }}/Ton)</th>
                       <th>Tax %</th>
                       <th class="app-data-table__cell--num">Tax Value ({{ currencySymbol() }})</th>
                       <th class="app-data-table__cell--num">Gross Value ({{ currencySymbol() }})</th>
@@ -212,7 +212,7 @@
                   <tbody>
                     @if (isGateEntrySourced()) {
                       @if (selectedGateEntry(); as entry) {
-                        @let kgQty = entry.netWeight ?? entry.grossWeight;
+                        @let kgQty = entry.netWeightAsPerBill ?? entry.netWeight ?? entry.grossWeight;
                         <tr [formGroup]="itemRows.at(0)">
                           <td>1</td>
                           <td>{{ entry.itemName ?? '—' }}</td>
@@ -283,6 +283,22 @@
                   </tbody>
                 </table>
               </div>
+
+              @if (isGateEntrySourced() && selectedGateEntry(); as entry) {
+                <div class="org-setup-field--full app-field__hint">
+                  <p>Qty is displayed as per the weight slip weight.</p>
+                  <p class="app-qty-split">
+                    <span>Weight Slip Weight:</span>
+                    <span class="app-pill app-pill--teal">{{ entry.netWeightAsPerBill !== null ? (entry.netWeightAsPerBill | number: qtyDecimalFormat) : '—' }} Kg</span>
+                    <span>Weighbridge Net Weight:</span>
+                    <span class="app-pill app-pill--orange">{{ entry.netWeight !== null ? (entry.netWeight | number: qtyDecimalFormat) : '—' }} Kg</span>
+                    <span>Difference:</span>
+                    <span class="app-pill" [class.app-pill--success]="weightSlipVsWeighbridgeDifference() === 0" [class.app-pill--danger]="weightSlipVsWeighbridgeDifference() !== 0">
+                      {{ weightSlipVsWeighbridgeDifference() !== null ? (weightSlipVsWeighbridgeDifference() | number: qtyDecimalFormat) : '—' }} Kg
+                    </span>
+                  </p>
+                </div>
+              }
 
               @if (!isGateEntrySourced()) {
                 <app-button type="button" variant="outline" (click)="addItemRow()">+ Add Item Line</app-button>
@@ -587,11 +603,129 @@
     <div modal-footer>
       @if (savedSuccessfully()) {
         <app-button variant="outline" (click)="goToListAfterSave()">Back to List</app-button>
-        <app-button (click)="goToViewAfterSave()">View GRN</app-button>
+        <app-button variant="outline" (click)="goToViewAfterSave()">View GRN</app-button>
+        <app-button (click)="openPostInvoiceConfirmation()">Post Purchase Invoice</app-button>
       } @else {
         <app-button variant="outline" (click)="closeConfirmation()">Edit Details</app-button>
         <app-button [loading]="isSubmitting()" (click)="confirmAndSubmit()">Confirm & Save</app-button>
       }
+    </div>
+  </app-modal>
+
+  <app-modal [open]="postInvoiceConfirmOpen()" title="Post Purchase Invoice" size="large" (closed)="closePostInvoiceConfirmation()">
+    @if (postInvoiceError()) {
+      <app-alert [message]="postInvoiceError()!" />
+    }
+
+    @if (postInvoicePreviewLoading()) {
+      <app-loader size="small" label="Preparing purchase invoice preview…" />
+    } @else if (postInvoicePreview(); as preview) {
+      <p>Review the items, GST and payment/posting details below, then confirm to post this purchase invoice.</p>
+
+      <dl class="org-setup-confirm__list">
+        <dt>Supplier</dt>
+        <dd>{{ preview.supplierName }}</dd>
+        <dt>Supplier Invoice No / Date</dt>
+        <dd>{{ preview.supplierInvoiceNo || '—' }} / {{ (preview.supplierInvoiceDate | date: 'd MMM y') || '—' }}</dd>
+        <dt>Payment Due Date</dt>
+        <dd>{{ (preview.paymentDueDate | date: 'd MMM y') || '—' }}</dd>
+        <dt>Place of Supply</dt>
+        <dd>{{ preview.isIntraState ? 'Intra-State (CGST + SGST)' : 'Inter-State (IGST)' }}</dd>
+        <dt>Supplier GSTIN</dt>
+        <dd>{{ preview.supplierGstin }}</dd>
+        <dt>Recipient GSTIN</dt>
+        <dd>{{ preview.recipientGstin }}</dd>
+      </dl>
+
+      <table class="app-data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>UOM</th>
+            <th>Rate</th>
+            <th>Line Amount</th>
+            <th>Tax %</th>
+            <th>Total GST</th>
+            <th>CGST</th>
+            <th>SGST</th>
+            <th>IGST</th>
+            <th>Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of preview.items; track item.itemId) {
+            <tr>
+              <td>{{ item.itemCode }} - {{ item.itemName }}</td>
+              <td>{{ item.quantity | number: '1.3-3' }}</td>
+              <td>{{ item.uomCode || '—' }}</td>
+              <td>{{ item.purchaseRate | number: '1.2-2' }}</td>
+              <td>{{ item.lineAmount | number: '1.2-2' }}</td>
+              <td>{{ item.taxPercent | number: '1.2-2' }}</td>
+              <td>{{ item.lineTaxAmount | number: '1.2-2' }}</td>
+              <td>{{ item.cgstAmount | number: '1.2-2' }}</td>
+              <td>{{ item.sgstAmount | number: '1.2-2' }}</td>
+              <td>{{ item.igstAmount | number: '1.2-2' }}</td>
+              <td>{{ item.lineTotal | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <dl class="org-setup-confirm__list">
+        <dt>Subtotal</dt>
+        <dd>{{ preview.subtotalAmount | number: '1.2-2' }}</dd>
+        <dt>Freight</dt>
+        <dd>{{ preview.freightAmount | number: '1.2-2' }}</dd>
+        <dt>Other Charges</dt>
+        <dd>{{ preview.otherCharges | number: '1.2-2' }}</dd>
+        <dt>Round Off</dt>
+        <dd>{{ preview.roundOff | number: '1.2-2' }}</dd>
+        <dt>Total GST</dt>
+        <dd>{{ preview.taxAmount | number: '1.2-2' }}</dd>
+        <dt>Grand Total (Payable)</dt>
+        <dd>{{ preview.grandTotal | number: '1.2-2' }}</dd>
+      </dl>
+
+      <h3>Posting Details</h3>
+      <table class="app-data-table">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Debit</th>
+            <th>Credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of preview.journalLines; track line.accountCode) {
+            <tr>
+              <td>{{ line.accountName }}</td>
+              <td>{{ line.debitAmount ? (line.debitAmount | number: '1.2-2') : '—' }}</td>
+              <td>{{ line.creditAmount ? (line.creditAmount | number: '1.2-2') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="closePostInvoiceConfirmation()">No</app-button>
+      @if (postInvoicePreview()) {
+        <app-button [loading]="postInvoiceSubmitting()" (click)="confirmPostInvoice()">Yes, Post Purchase Invoice</app-button>
+      }
+    </div>
+  </app-modal>
+
+  <app-modal [open]="postInvoiceSuccessOpen()" title="Purchase Invoice Posted" (closed)="closePostInvoiceSuccess()">
+    <div class="org-setup-success">
+      <p>
+        Purchase Invoice <strong>{{ postedPurchaseInvoiceNo() }}</strong> was posted successfully.
+      </p>
+    </div>
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="goToListAfterPostingInvoice()">Back to List</app-button>
+      <app-button (click)="goToViewAfterPostingInvoice()">View GRN</app-button>
     </div>
   </app-modal>
 </div>

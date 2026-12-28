@@ -8,6 +8,7 @@ const idField = (label: string) =>
 const SOURCE_TYPES = ['MANUAL', 'GATE_ENTRY'] as const;
 const GRN_STATUSES = ['DRAFT', 'POSTED', 'CANCELLED'] as const;
 const PAYMENT_STATUSES = ['UNPAID', 'PARTIAL', 'PAID'] as const;
+const PURCHASE_INVOICE_STATUSES = ['NOT_POSTED', 'POSTED', 'CANCELLED'] as const;
 const FREIGHT_PAID_BY = ['SUPPLIER', 'SELF'] as const;
 const GRN_ACTIONS = ['post', 'cancel'] as const;
 
@@ -74,6 +75,7 @@ export const grnListQuerySchema = z.object({
   sourceType: z.enum(SOURCE_TYPES).optional(),
   grnStatus: z.enum(GRN_STATUSES).optional(),
   paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
+  purchaseInvoiceStatus: z.enum(PURCHASE_INVOICE_STATUSES).optional(),
   grnDateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A valid from date is required').optional(),
   grnDateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A valid to date is required').optional(),
   sortColumn: z.enum(['grnNo', 'grnDate', 'supplierName', 'grnStatus', 'grandTotal', 'createdAt']).default('grnDate'),

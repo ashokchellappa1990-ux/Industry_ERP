@@ -12,7 +12,7 @@ import { AppLoaderComponent } from '../../../../shared/components/loader/app-loa
 import { ModalComponent } from '../../../../shared/components/modals/modal/modal';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header';
 import { HoverCardPositionDirective } from '../../../../shared/directives/hover-card-position.directive';
-import { GRN_STATUS_LABELS } from '../../../../shared/models/grn.model';
+import { GRN_PURCHASE_INVOICE_STATUS_LABELS, GRN_STATUS_LABELS } from '../../../../shared/models/grn.model';
 import type {
   GrnEligibleGateEntry,
   GrnEligibleGateEntrySortColumn,
@@ -20,6 +20,7 @@ import type {
   GrnListItem,
   GrnListSortColumn,
   GrnPaymentStatus,
+  GrnPurchaseInvoiceStatus,
   GrnSourceType,
   GrnStatus,
 } from '../../../../shared/models/grn.model';
@@ -45,7 +46,7 @@ interface PendingColumnDef {
   width: string;
 }
 
-type FilterableProperty = 'sourceType' | 'grnStatus' | 'paymentStatus' | 'grnDate' | 'supplierName';
+type FilterableProperty = 'sourceType' | 'grnStatus' | 'paymentStatus' | 'purchaseInvoiceStatus' | 'grnDate' | 'supplierName';
 
 interface PropertyFilter {
   property: FilterableProperty;
@@ -59,14 +60,22 @@ interface DateRangeFilter {
   to: string;
 }
 
+// Same column-width convention every other list page uses (see branch-list.ts/customer-list.ts/
+// employee-list.ts etc.): a short structured code gets a fixed px width and truncates with an
+// ellipsis if needed (GRN No, Invoice No - full value is still on the hover card); a free-text name
+// field gets a bare fr share of whatever space is left (Supplier); and fixed-format values (date,
+// quantity, status, total) get a fixed px width sized to their content. On a narrow viewport the
+// table scrolls horizontally (shared .org-list-table-scroll fade-shadow cue) exactly like every
+// other multi-column list page already does - that's expected, not a bug to engineer around.
 const COLUMNS: ColumnDef[] = [
-  { key: 'grnNo', label: 'GRN No', sortable: true, width: '1.1fr' },
-  { key: 'grnDate', label: 'GRN Date', sortable: true, width: '130px' },
+  { key: 'grnNo', label: 'GRN No', sortable: true, width: '150px' },
+  { key: 'grnDate', label: 'GRN Date', sortable: true, width: '110px' },
   { key: 'supplierName', label: 'Supplier', sortable: true, width: '1.3fr' },
-  { key: 'totalQuantity', label: 'QTY (Kgs)', sortable: false, width: '130px' },
-  { key: 'grnStatus', label: 'Status', sortable: true, width: '120px' },
-  { key: 'paymentStatus', label: 'Payment', sortable: false, width: '120px' },
-  { key: 'grandTotal', label: 'Grand Total', sortable: true, width: '130px' },
+  { key: 'totalQuantity', label: 'QTY (Kgs)', sortable: false, width: '90px' },
+  { key: 'invoiceNo', label: 'Invoice No', sortable: false, width: '140px' },
+  // GRN Status sits on its own line; Payment + Purchase Invoice Status share the line below it.
+  { key: 'status', label: 'Status', sortable: false, width: '160px' },
+  { key: 'grandTotal', label: 'Grand Total', sortable: true, width: '120px' },
 ];
 
 const PENDING_COLUMNS: PendingColumnDef[] = [
@@ -101,11 +110,24 @@ const PAYMENT_STATUS_OPTIONS: FilterOption[] = [
   { value: 'PAID', label: 'Fully Paid' },
 ];
 
+const PAYMENT_STATUS_LABELS: Record<GrnPaymentStatus, string> = {
+  UNPAID: 'Unpaid',
+  PARTIAL: 'Partially Paid',
+  PAID: 'Fully Paid',
+};
+
+const PURCHASE_INVOICE_STATUS_OPTIONS: FilterOption[] = [
+  { value: 'NOT_POSTED', label: GRN_PURCHASE_INVOICE_STATUS_LABELS.NOT_POSTED },
+  { value: 'POSTED', label: GRN_PURCHASE_INVOICE_STATUS_LABELS.POSTED },
+  { value: 'CANCELLED', label: GRN_PURCHASE_INVOICE_STATUS_LABELS.CANCELLED },
+];
+
 const FILTERABLE_PROPERTIES: { key: FilterableProperty; label: string }[] = [
   { key: 'supplierName', label: 'Supplier' },
   { key: 'sourceType', label: 'Source' },
   { key: 'grnStatus', label: 'Status' },
   { key: 'paymentStatus', label: 'Payment' },
+  { key: 'purchaseInvoiceStatus', label: 'Purchase Invoice Status' },
   { key: 'grnDate', label: 'GRN Date' },
 ];
 
@@ -139,6 +161,7 @@ export class GrnListPage {
   protected readonly sourceTypeOptions = SOURCE_TYPE_OPTIONS;
   protected readonly grnStatusOptions = GRN_STATUS_OPTIONS;
   protected readonly paymentStatusOptions = PAYMENT_STATUS_OPTIONS;
+  protected readonly purchaseInvoiceStatusOptions = PURCHASE_INVOICE_STATUS_OPTIONS;
 
   protected readonly activeTab = signal<GrnListTab>('pending');
   protected readonly expandedId = signal<string | null>(null);
@@ -188,6 +211,7 @@ export class GrnListPage {
     if (property === 'sourceType') return this.sourceTypeOptions;
     if (property === 'grnStatus') return this.grnStatusOptions;
     if (property === 'paymentStatus') return this.paymentStatusOptions;
+    if (property === 'purchaseInvoiceStatus') return this.purchaseInvoiceStatusOptions;
     return [];
   });
 
@@ -246,6 +270,7 @@ export class GrnListPage {
       if (filter.property === 'sourceType') filters.sourceType = filter.value as GrnSourceType;
       else if (filter.property === 'grnStatus') filters.grnStatus = filter.value as GrnStatus;
       else if (filter.property === 'paymentStatus') filters.paymentStatus = filter.value as GrnPaymentStatus;
+      else if (filter.property === 'purchaseInvoiceStatus') filters.purchaseInvoiceStatus = filter.value as GrnPurchaseInvoiceStatus;
       else if (filter.property === 'supplierName') filters.supplierName = filter.value;
     }
 
@@ -370,6 +395,14 @@ export class GrnListPage {
 
   protected statusLabel(status: GrnStatus): string {
     return GRN_STATUS_LABELS[status] ?? status;
+  }
+
+  protected purchaseInvoiceStatusLabel(status: GrnPurchaseInvoiceStatus): string {
+    return GRN_PURCHASE_INVOICE_STATUS_LABELS[status] ?? status;
+  }
+
+  protected paymentStatusLabel(status: GrnPaymentStatus): string {
+    return PAYMENT_STATUS_LABELS[status] ?? status;
   }
 
   protected async goToCreateManualGrn(): Promise<void> {
@@ -554,14 +587,28 @@ export class GrnListPage {
       }),
     );
 
-    const headers = ['GRN No', 'GRN Date', 'Supplier', 'QTY (Kgs)', 'Status', 'Payment', 'Grand Total'];
+    const headers = [
+      'GRN No',
+      'GRN Date',
+      'Supplier',
+      'QTY (Kgs)',
+      'Supplier Invoice No',
+      'Purchase Invoice No',
+      'Status',
+      'Payment',
+      'Purchase Invoice Status',
+      'Grand Total',
+    ];
     const rows = result.items.map((item) => [
       item.grnNo,
       new Date(item.grnDate).toLocaleDateString(),
       item.supplierName,
       item.totalQuantity.toFixed(3),
+      item.supplierInvoiceNo ?? '',
+      item.purchaseInvoiceNo ?? '',
       this.statusLabel(item.grnStatus),
       item.paymentStatus,
+      this.purchaseInvoiceStatusLabel(item.purchaseInvoiceStatus),
       item.grandTotal.toFixed(2),
     ]);
 

@@ -493,7 +493,11 @@
               >
                 <span role="cell" class="org-list-table__serial">{{ (currentPage() - 1) * pageSize() + i + 1 }}</span>
                 @for (column of visibleColumns(); track column.key) {
-                  <span role="cell" [class.org-list-table__status-cell]="column.key === 'grnStatus'">
+                  <span
+                    role="cell"
+                    [class.org-list-table__status-cell]="column.key === 'status'"
+                    [class.org-list-table__cell--right]="column.key === 'grandTotal' || column.key === 'totalQuantity'"
+                  >
                     @switch (column.key) {
                       @case ('grnNo') {
                         {{ item.grnNo }}
@@ -507,11 +511,37 @@
                       @case ('totalQuantity') {
                         {{ item.totalQuantity | number: '1.3-3' }}
                       }
-                      @case ('grnStatus') {
-                        <span class="org-list-table__status" [class.org-list-table__status--inactive]="item.grnStatus === 'CANCELLED'">{{ statusLabel(item.grnStatus) }}</span>
+                      @case ('invoiceNo') {
+                        <span class="org-list-table__invoice-stack">
+                          <span title="Supplier Invoice No">{{ item.supplierInvoiceNo || '—' }}</span>
+                          <span title="Purchase Invoice No">{{ item.purchaseInvoiceNo || '—' }}</span>
+                        </span>
                       }
-                      @case ('paymentStatus') {
-                        {{ item.paymentStatus }}
+                      @case ('status') {
+                        <span class="org-list-table__status-stack">
+                          <span class="org-list-table__status-stack__row">
+                            <span
+                              class="org-list-table__status"
+                              [class.org-list-table__status--inactive]="item.grnStatus === 'CANCELLED'"
+                              [class.org-list-table__status--warning]="item.grnStatus === 'DRAFT'"
+                              title="GRN Status"
+                            >{{ statusLabel(item.grnStatus) }}</span>
+                          </span>
+                          <span class="org-list-table__status-stack__row">
+                            <span
+                              class="org-list-table__status"
+                              [class.org-list-table__status--inactive]="item.paymentStatus === 'UNPAID'"
+                              [class.org-list-table__status--warning]="item.paymentStatus === 'PARTIAL'"
+                              title="Payment Status"
+                            >{{ paymentStatusLabel(item.paymentStatus) }}</span>
+                            <span
+                              class="org-list-table__status"
+                              [class.org-list-table__status--inactive]="item.purchaseInvoiceStatus === 'CANCELLED'"
+                              [class.org-list-table__status--warning]="item.purchaseInvoiceStatus === 'NOT_POSTED'"
+                              title="Purchase Invoice Status"
+                            >{{ purchaseInvoiceStatusLabel(item.purchaseInvoiceStatus) }}</span>
+                          </span>
+                        </span>
                       }
                       @case ('grandTotal') {
                         {{ item.grandTotal | number: '1.2-2' }}
@@ -559,8 +589,34 @@
                     <dd>{{ item.supplierName }}</dd>
                     <dt>QTY (Kgs)</dt>
                     <dd>{{ item.totalQuantity | number: '1.3-3' }}</dd>
+                    <dt>Supplier Invoice No</dt>
+                    <dd>{{ item.supplierInvoiceNo || '—' }}</dd>
+                    <dt>Purchase Invoice No</dt>
+                    <dd>{{ item.purchaseInvoiceNo || '—' }}</dd>
                     <dt>Status</dt>
-                    <dd>{{ statusLabel(item.grnStatus) }}</dd>
+                    <dd>
+                      <span
+                        class="org-list-table__status"
+                        [class.org-list-table__status--inactive]="item.grnStatus === 'CANCELLED'"
+                        [class.org-list-table__status--warning]="item.grnStatus === 'DRAFT'"
+                      >{{ statusLabel(item.grnStatus) }}</span>
+                    </dd>
+                    <dt>Payment</dt>
+                    <dd>
+                      <span
+                        class="org-list-table__status"
+                        [class.org-list-table__status--inactive]="item.paymentStatus === 'UNPAID'"
+                        [class.org-list-table__status--warning]="item.paymentStatus === 'PARTIAL'"
+                      >{{ paymentStatusLabel(item.paymentStatus) }}</span>
+                    </dd>
+                    <dt>Purchase Invoice Status</dt>
+                    <dd>
+                      <span
+                        class="org-list-table__status"
+                        [class.org-list-table__status--inactive]="item.purchaseInvoiceStatus === 'CANCELLED'"
+                        [class.org-list-table__status--warning]="item.purchaseInvoiceStatus === 'NOT_POSTED'"
+                      >{{ purchaseInvoiceStatusLabel(item.purchaseInvoiceStatus) }}</span>
+                    </dd>
                     <dt>Grand Total</dt>
                     <dd>{{ item.grandTotal | number: '1.2-2' }}</dd>
                   </dl>
@@ -583,12 +639,42 @@
                       <strong>{{ item.totalQuantity | number: '1.3-3' }}</strong>
                     </div>
                     <div class="org-list-table__expanded-field">
+                      <span>Supplier Invoice No</span>
+                      <strong>{{ item.supplierInvoiceNo || '—' }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Purchase Invoice No</span>
+                      <strong>{{ item.purchaseInvoiceNo || '—' }}</strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
                       <span>Status</span>
-                      <strong>{{ statusLabel(item.grnStatus) }}</strong>
+                      <strong>
+                        <span
+                          class="org-list-table__status"
+                          [class.org-list-table__status--inactive]="item.grnStatus === 'CANCELLED'"
+                          [class.org-list-table__status--warning]="item.grnStatus === 'DRAFT'"
+                        >{{ statusLabel(item.grnStatus) }}</span>
+                      </strong>
                     </div>
                     <div class="org-list-table__expanded-field">
                       <span>Payment</span>
-                      <strong>{{ item.paymentStatus }}</strong>
+                      <strong>
+                        <span
+                          class="org-list-table__status"
+                          [class.org-list-table__status--inactive]="item.paymentStatus === 'UNPAID'"
+                          [class.org-list-table__status--warning]="item.paymentStatus === 'PARTIAL'"
+                        >{{ paymentStatusLabel(item.paymentStatus) }}</span>
+                      </strong>
+                    </div>
+                    <div class="org-list-table__expanded-field">
+                      <span>Purchase Invoice Status</span>
+                      <strong>
+                        <span
+                          class="org-list-table__status"
+                          [class.org-list-table__status--inactive]="item.purchaseInvoiceStatus === 'CANCELLED'"
+                          [class.org-list-table__status--warning]="item.purchaseInvoiceStatus === 'NOT_POSTED'"
+                        >{{ purchaseInvoiceStatusLabel(item.purchaseInvoiceStatus) }}</span>
+                      </strong>
                     </div>
                     <div class="org-list-table__expanded-field">
                       <span>Grand Total</span>

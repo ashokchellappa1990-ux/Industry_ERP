@@ -74,6 +74,7 @@ export class GrnService {
     if (filters.sourceType) params = params.set('sourceType', filters.sourceType);
     if (filters.grnStatus) params = params.set('grnStatus', filters.grnStatus);
     if (filters.paymentStatus) params = params.set('paymentStatus', filters.paymentStatus);
+    if (filters.purchaseInvoiceStatus) params = params.set('purchaseInvoiceStatus', filters.purchaseInvoiceStatus);
     if (filters.grnDateFrom) params = params.set('grnDateFrom', filters.grnDateFrom);
     if (filters.grnDateTo) params = params.set('grnDateTo', filters.grnDateTo);
 

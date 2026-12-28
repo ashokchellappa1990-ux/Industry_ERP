@@ -8,6 +8,7 @@ import { ChangeDetectionStrategy, Component, HostListener, input, output } from 
 export class ModalComponent {
   readonly open = input(false);
   readonly title = input('');
+  readonly size = input<'default' | 'large'>('default');
   readonly closed = output<void>();
 
   @HostListener('document:keydown.escape')

@@ -190,6 +190,14 @@ export interface GrnViewDetail extends GrnEditDetail {
   updatedAt: string;
 }
 
+export type GrnPurchaseInvoiceStatus = 'NOT_POSTED' | 'POSTED' | 'CANCELLED';
+
+export const GRN_PURCHASE_INVOICE_STATUS_LABELS: Record<GrnPurchaseInvoiceStatus, string> = {
+  NOT_POSTED: 'Not Posted',
+  POSTED: 'Posted',
+  CANCELLED: 'Cancelled',
+};
+
 /** A GRN row for the list page. */
 export interface GrnListItem {
   id: string;
@@ -209,6 +217,9 @@ export interface GrnListItem {
   warehouseName: string | null;
   grnStatus: GrnStatus;
   paymentStatus: GrnPaymentStatus;
+  purchaseInvoiceStatus: GrnPurchaseInvoiceStatus;
+  supplierInvoiceNo: string | null;
+  purchaseInvoiceNo: string | null;
   totalQuantity: number;
   grandTotal: number;
   createdAt: string;
@@ -223,6 +234,7 @@ export interface GrnListFilters {
   sourceType?: GrnSourceType;
   grnStatus?: GrnStatus;
   paymentStatus?: GrnPaymentStatus;
+  purchaseInvoiceStatus?: GrnPurchaseInvoiceStatus;
   grnDateFrom?: string;
   grnDateTo?: string;
 }

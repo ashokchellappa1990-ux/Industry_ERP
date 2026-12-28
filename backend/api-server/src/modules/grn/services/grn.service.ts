@@ -122,7 +122,10 @@ export class GrnService {
       grossWeight = eligible.grossWeight;
       netWeight = eligible.netWeight;
       netWeightAsPerBill = eligible.netWeightAsPerBill;
-      items = [{ itemId: eligible.itemId, quantity: eligible.netWeight ?? eligible.grossWeight ?? 0, purchaseRate: userLine.purchaseRate }];
+      // Item qty is the supplier's own weighment slip figure (net_weight_as_per_bill), not the
+      // weighbridge's second weighment (net_weight) - the slip is what the supplier bills against,
+      // the weighbridge reading is kept alongside it only as a reconciliation reference for the user.
+      items = [{ itemId: eligible.itemId, quantity: eligible.netWeightAsPerBill ?? eligible.netWeight ?? eligible.grossWeight ?? 0, purchaseRate: userLine.purchaseRate }];
     }
 
     await this.requireValidSupplier(supplierId, organization.id, 'supplierId');
@@ -394,7 +397,8 @@ export class GrnService {
       const itemDetail = await this.requireValidItem(item.itemId, organizationId, 'items');
       const uomId = item.uomId ?? itemDetail.baseUomId;
       const taxPercent = isGateEntrySourced ? (itemDetail.gstRatePercent ?? 0) : (item.taxPercent ?? itemDetail.gstRatePercent ?? 0);
-      const lineAmount = round2(item.quantity * item.purchaseRate);
+      // quantity is stored/entered in Kg; Rate (PP) is a per-Ton purchase rate, so convert before multiplying.
+      const lineAmount = round2((item.quantity / 1000) * item.purchaseRate);
       const lineTaxAmount = round2((lineAmount * taxPercent) / 100);
       const lineTotal = round2(lineAmount + lineTaxAmount);
       lines.push({ itemId: item.itemId, quantity: item.quantity, uomId, purchaseRate: item.purchaseRate, taxPercent, lineAmount, lineTaxAmount, lineTotal });

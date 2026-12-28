@@ -53,6 +53,9 @@ interface GrnListRow {
   warehouse_name: string | null;
   grn_status: GrnStatus;
   payment_status: GrnListItem['paymentStatus'];
+  purchase_invoice_status: GrnListItem['purchaseInvoiceStatus'];
+  supplier_invoice_no: string | null;
+  purchase_invoice_no: string | null;
   total_quantity: string;
   grand_total: string;
   created_at: Date;
@@ -77,6 +80,9 @@ function mapListRow(row: GrnListRow): GrnListItem {
     warehouseName: row.warehouse_name,
     grnStatus: row.grn_status,
     paymentStatus: row.payment_status,
+    purchaseInvoiceStatus: row.purchase_invoice_status,
+    supplierInvoiceNo: row.supplier_invoice_no,
+    purchaseInvoiceNo: row.purchase_invoice_no,
     totalQuantity: toNumber(row.total_quantity),
     grandTotal: toNumber(row.grand_total),
     createdAt: row.created_at,
@@ -403,6 +409,7 @@ export class PostgresGrnRepository implements GrnRepository {
       filters.grnDateFrom ?? null,
       filters.grnDateTo ?? null,
       filters.supplierName ? `%${filters.supplierName}%` : null,
+      filters.purchaseInvoiceStatus ?? null,
     ];
 
     const [listResult, countResult] = await Promise.all([

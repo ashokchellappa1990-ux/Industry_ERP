@@ -21,7 +21,9 @@ export type ModuleCode =
   | 'WEIGHBRIDGE_SETTING'
   | 'GOODS_RECEIPT_NOTE'
   | 'SUPPLIER_PP_CONFIG'
-  | 'PURCHASE_CONFIG';
+  | 'PURCHASE_CONFIG'
+  | 'PURCHASE_INVOICE'
+  | 'CHART_OF_ACCOUNTS';
 
 /** Every action code seeded into the backend's `permissions` registry. */
 export type PermissionAction = 'VIEW' | 'CREATE' | 'EDIT' | 'STATUS_TOGGLE';

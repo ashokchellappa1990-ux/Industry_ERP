@@ -972,6 +972,7 @@
 .app-qty-split {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--app-spacing-2);
 }
 
@@ -996,6 +997,16 @@
 .app-pill--orange {
   background-color: var(--app-color-light-orange);
   color: var(--app-color-accent);
+}
+
+.app-pill--success {
+  background-color: var(--app-color-success-subtle);
+  color: var(--app-color-success);
+}
+
+.app-pill--danger {
+  background-color: var(--app-color-danger-subtle);
+  color: var(--app-color-danger);
 }
 
 .org-tax-type {

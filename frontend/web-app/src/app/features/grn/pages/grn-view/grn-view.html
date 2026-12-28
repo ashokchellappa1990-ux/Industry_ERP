@@ -23,8 +23,8 @@
     @if (detail() && canEdit() && detail()!.grnStatus === 'DRAFT') {
       <app-button page-header-actions variant="outline" (click)="goToEdit()">Edit</app-button>
     }
-    @if (detail() && canEdit() && canCancel()) {
-      <app-button page-header-actions variant="outline" [loading]="actionSubmitting()" (click)="cancelGrn()">Cancel</app-button>
+    @if (showPostPurchaseInvoiceButton()) {
+      <app-button page-header-actions (click)="openPostInvoiceConfirmation()">Post Purchase Invoice</app-button>
     }
   </app-page-header>
 
@@ -33,11 +33,33 @@
   } @else if (loadError(); as message) {
     <app-alert [message]="message" />
   } @else if (detail(); as detail) {
-    @if (actionError()) {
-      <app-alert [message]="actionError()!" />
-    }
-
     <div class="org-view">
+      <div class="org-list-entry-type-row org-list-entry-type-row--tabs">
+        <div class="org-list-entry-type-toggle org-list-entry-type-toggle--tabs" role="tablist" aria-label="GRN view sections">
+          <button
+            type="button"
+            class="org-list-entry-type-toggle__option"
+            [class.org-list-entry-type-toggle__option--active]="activeTab() === 'grn'"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'grn'"
+            (click)="switchTab('grn')"
+          >
+            GRN
+          </button>
+          <button
+            type="button"
+            class="org-list-entry-type-toggle__option"
+            [class.org-list-entry-type-toggle__option--active]="activeTab() === 'purchaseInvoice'"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'purchaseInvoice'"
+            (click)="switchTab('purchaseInvoice')"
+          >
+            Purchase Invoice
+          </button>
+        </div>
+      </div>
+
+      @if (activeTab() === 'grn') {
       <section class="org-view__section">
         <header class="app-section-header">
           <span class="app-section-header__icon" aria-hidden="true">
@@ -180,7 +202,7 @@
               <th>Item</th>
               <th>Quantity</th>
               <th>UOM</th>
-              <th>Purchase Rate</th>
+              <th>Purchase Rate (Per Ton)</th>
               <th>Tax %</th>
               <th>Line Amount</th>
               <th>Tax Amount</th>
@@ -202,6 +224,22 @@
             }
           </tbody>
         </table>
+
+        @if (detail.gateEntryNo) {
+          <div class="app-field__hint">
+            <p>Qty is displayed as per the weight slip weight.</p>
+            <p class="app-qty-split">
+              <span>Weight Slip Weight:</span>
+              <span class="app-pill app-pill--teal">{{ detail.netWeightAsPerBill !== null ? (detail.netWeightAsPerBill | number: '1.3-3') : '—' }} Kg</span>
+              <span>Weighbridge Net Weight:</span>
+              <span class="app-pill app-pill--orange">{{ detail.netWeight !== null ? (detail.netWeight | number: '1.3-3') : '—' }} Kg</span>
+              <span>Difference:</span>
+              <span class="app-pill" [class.app-pill--success]="weightDifference() === 0" [class.app-pill--danger]="weightDifference() !== 0">
+                {{ weightDifference() !== null ? (weightDifference() | number: '1.3-3') : '—' }} Kg
+              </span>
+            </p>
+          </div>
+        }
       </section>
 
       <section class="org-view__section">
@@ -314,7 +352,221 @@
           }
         </div>
       </section>
+      }
 
+      @if (activeTab() === 'purchaseInvoice') {
+      @if (purchaseInvoice(); as invoice) {
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <span class="app-section-header__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M6 3h7l5 5v13H6V3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M13 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M9 13h6M9 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <h2>Purchase Invoice</h2>
+          </header>
+          <div class="org-view__grid">
+            <div class="org-list-table__expanded-field">
+              <span>Purchase Invoice No</span>
+              <strong>{{ invoice.purchaseInvoiceNo }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Invoice Date</span>
+              <strong>{{ invoice.invoiceDate | date: 'd MMM y' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Supplier Invoice No / Date</span>
+              <strong>{{ invoice.supplierInvoiceNo || '—' }} / {{ (invoice.supplierInvoiceDate | date: 'd MMM y') || '—' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Status</span>
+              <strong>
+                <span class="app-pill" [class.app-pill--success]="invoice.invoiceStatus === 'POSTED'" [class.app-pill--danger]="invoice.invoiceStatus === 'CANCELLED'">
+                  {{ invoice.invoiceStatus === 'POSTED' ? 'Posted' : 'Cancelled' }}
+                </span>
+              </strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Place of Supply</span>
+              <strong>{{ invoice.isIntraState ? 'Intra-State (CGST + SGST)' : 'Inter-State (IGST)' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Supplier GSTIN</span>
+              <strong>{{ invoice.supplierGstin }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Recipient GSTIN</span>
+              <strong>{{ invoice.recipientGstin }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Grand Total</span>
+              <strong>{{ invoice.grandTotal | number: '1.2-2' }}</strong>
+            </div>
+            <div class="org-list-table__expanded-field">
+              <span>Posted By</span>
+              <strong>{{ invoice.postedByName || '—' }}</strong>
+            </div>
+            @if (invoice.invoiceStatus === 'CANCELLED') {
+              <div class="org-list-table__expanded-field">
+                <span>Cancelled By</span>
+                <strong>{{ invoice.cancelledByName || '—' }} ({{ (invoice.cancelledAt | date: 'd MMM y, h:mm a') || '—' }})</strong>
+              </div>
+              <div class="org-list-table__expanded-field">
+                <span>Cancellation Remarks</span>
+                <strong>{{ invoice.cancellationRemarks || '—' }}</strong>
+              </div>
+            }
+          </div>
+
+          <table class="app-data-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Quantity (Ton)</th>
+                <th>UOM</th>
+                <th>Purchase Rate</th>
+                <th>Amount</th>
+                <th>Tax %</th>
+                <th>Total GST</th>
+                <th>CGST %</th>
+                <th>CGST</th>
+                <th>SGST %</th>
+                <th>SGST</th>
+                <th>IGST %</th>
+                <th>IGST</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Quantity is stored/entered in Kg; Purchase Rate is always a per-Ton rate (see
+                   grn.service.ts), so the quantity shown here is converted to Ton to match it. -->
+              @for (item of invoice.items; track item.id) {
+                <tr>
+                  <td>{{ item.itemCode }} - {{ item.itemName }}</td>
+                  <td>{{ item.quantity / 1000 | number: '1.3-3' }}</td>
+                  <td>Ton</td>
+                  <td>{{ item.purchaseRate | number: '1.2-2' }}</td>
+                  <td>{{ item.lineAmount | number: '1.2-2' }}</td>
+                  <td>{{ item.taxPercent | number: '1.2-2' }}</td>
+                  <td>{{ item.lineTaxAmount | number: '1.2-2' }}</td>
+                  <td>{{ item.cgstPercent | number: '1.2-2' }}</td>
+                  <td>{{ item.cgstAmount | number: '1.2-2' }}</td>
+                  <td>{{ item.sgstPercent | number: '1.2-2' }}</td>
+                  <td>{{ item.sgstAmount | number: '1.2-2' }}</td>
+                  <td>{{ item.igstPercent | number: '1.2-2' }}</td>
+                  <td>{{ item.igstAmount | number: '1.2-2' }}</td>
+                  <td>{{ item.lineTotal | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <span class="app-section-header__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                <path d="M12 7v10M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1-3 2.3c0 3 6 1.4 6 4.4 0 1.3-1.3 2.3-3 2.3s-3-1.1-3-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <h2>GST Summary</h2>
+          </header>
+          <table class="app-data-table">
+            <thead>
+              <tr>
+                <th>Taxable Amount</th>
+                <th>CGST</th>
+                <th>SGST</th>
+                <th>IGST</th>
+                <th>Total GST</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ invoice.subtotalAmount | number: '1.2-2' }}</td>
+                <td>{{ invoice.cgstAmount | number: '1.2-2' }}</td>
+                <td>{{ invoice.sgstAmount | number: '1.2-2' }}</td>
+                <td>{{ invoice.igstAmount | number: '1.2-2' }}</td>
+                <td>{{ invoice.taxAmount | number: '1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="org-view__section">
+          <header class="app-section-header">
+            <span class="app-section-header__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M3 16V7a1 1 0 0 1 1-1h9v10M3 16h10m0 0h3m-3-10h4l3 3v4h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="2" />
+                <circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </span>
+            <h2>Journal Entry</h2>
+          </header>
+          <table class="app-data-table">
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Debit</th>
+                <th>Credit</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of invoice.journalLines; track line.accountCode) {
+                <tr>
+                  <td>{{ line.accountNumber }} - {{ line.accountName }}</td>
+                  <td>{{ line.debitAmount ? (line.debitAmount | number: '1.2-2') : '—' }}</td>
+                  <td>{{ line.creditAmount ? (line.creditAmount | number: '1.2-2') : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        @if (invoice.reversalJournalLines; as reversalLines) {
+          <section class="org-view__section">
+            <header class="app-section-header">
+              <span class="app-section-header__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 16V7a1 1 0 0 1 1-1h9v10M3 16h10m0 0h3m-3-10h4l3 3v4h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="2" />
+                  <circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </span>
+              <h2>Reversal Journal Entry</h2>
+            </header>
+            <table class="app-data-table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Debit</th>
+                  <th>Credit</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of reversalLines; track line.accountCode) {
+                  <tr>
+                    <td>{{ line.accountNumber }} - {{ line.accountName }}</td>
+                    <td>{{ line.debitAmount ? (line.debitAmount | number: '1.2-2') : '—' }}</td>
+                    <td>{{ line.creditAmount ? (line.creditAmount | number: '1.2-2') : '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+      } @else {
+        <section class="org-view__section">
+          <p class="app-data-table__empty">No purchase invoice has been posted for this GRN yet.</p>
+        </section>
+      }
+      }
+
+      @if (activeTab() === 'grn') {
       <section class="org-view__section">
         <header class="app-section-header">
           <span class="app-section-header__icon" aria-hidden="true">
@@ -419,6 +671,150 @@
           </div>
         </div>
       </section>
+      }
     </div>
   }
+
+  <app-modal [open]="postInvoiceConfirmOpen()" title="Post Purchase Invoice" size="large" (closed)="closePostInvoiceConfirmation()">
+    @if (postInvoiceError()) {
+      <app-alert [message]="postInvoiceError()!" />
+    }
+
+    @if (postInvoicePreviewLoading()) {
+      <app-loader size="small" label="Preparing purchase invoice preview…" />
+    } @else if (postInvoicePreview(); as preview) {
+      <p>Review the items, GST and payment/posting details below, then confirm to post this purchase invoice.</p>
+
+      <div class="org-view__grid">
+        <div class="org-list-table__expanded-field">
+          <span>Supplier</span>
+          <strong>{{ preview.supplierName }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Supplier Invoice No / Date</span>
+          <strong>{{ preview.supplierInvoiceNo || '—' }} / {{ (preview.supplierInvoiceDate | date: 'd MMM y') || '—' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Payment Due Date</span>
+          <strong>{{ (preview.paymentDueDate | date: 'd MMM y') || '—' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Place of Supply</span>
+          <strong>{{ preview.isIntraState ? 'Intra-State (CGST + SGST)' : 'Inter-State (IGST)' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Supplier GSTIN</span>
+          <strong>{{ preview.supplierGstin }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Recipient GSTIN</span>
+          <strong>{{ preview.recipientGstin }}</strong>
+        </div>
+      </div>
+
+      <table class="app-data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>UOM</th>
+            <th>Rate</th>
+            <th>Line Amount</th>
+            <th>Tax %</th>
+            <th>Total GST</th>
+            <th>CGST</th>
+            <th>SGST</th>
+            <th>IGST</th>
+            <th>Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of preview.items; track item.itemId) {
+            <tr>
+              <td>{{ item.itemCode }} - {{ item.itemName }}</td>
+              <td>{{ item.quantity | number: '1.3-3' }}</td>
+              <td>{{ item.uomCode || '—' }}</td>
+              <td>{{ item.purchaseRate | number: '1.2-2' }}</td>
+              <td>{{ item.lineAmount | number: '1.2-2' }}</td>
+              <td>{{ item.taxPercent | number: '1.2-2' }}</td>
+              <td>{{ item.lineTaxAmount | number: '1.2-2' }}</td>
+              <td>{{ item.cgstAmount | number: '1.2-2' }}</td>
+              <td>{{ item.sgstAmount | number: '1.2-2' }}</td>
+              <td>{{ item.igstAmount | number: '1.2-2' }}</td>
+              <td>{{ item.lineTotal | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="org-view__grid">
+        <div class="org-list-table__expanded-field">
+          <span>Subtotal</span>
+          <strong>{{ preview.subtotalAmount | number: '1.2-2' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Freight</span>
+          <strong>{{ preview.freightAmount | number: '1.2-2' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Other Charges</span>
+          <strong>{{ preview.otherCharges | number: '1.2-2' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Round Off</span>
+          <strong>{{ preview.roundOff | number: '1.2-2' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Total GST</span>
+          <strong>{{ preview.taxAmount | number: '1.2-2' }}</strong>
+        </div>
+        <div class="org-list-table__expanded-field">
+          <span>Grand Total (Payable)</span>
+          <strong>{{ preview.grandTotal | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <header class="app-section-header">
+        <h2>Posting Details</h2>
+      </header>
+      <table class="app-data-table">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Debit</th>
+            <th>Credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of preview.journalLines; track line.accountCode) {
+            <tr>
+              <td>{{ line.accountName }}</td>
+              <td>{{ line.debitAmount ? (line.debitAmount | number: '1.2-2') : '—' }}</td>
+              <td>{{ line.creditAmount ? (line.creditAmount | number: '1.2-2') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="closePostInvoiceConfirmation()">No</app-button>
+      @if (postInvoicePreview()) {
+        <app-button [loading]="postInvoiceSubmitting()" (click)="confirmPostInvoice()">Yes, Post Purchase Invoice</app-button>
+      }
+    </div>
+  </app-modal>
+
+  <app-modal [open]="postInvoiceSuccessOpen()" title="Purchase Invoice Posted" (closed)="closePostInvoiceSuccess()">
+    <div class="org-setup-success">
+      <p>
+        Purchase Invoice <strong>{{ purchaseInvoice()?.purchaseInvoiceNo }}</strong> was posted successfully.
+      </p>
+    </div>
+
+    <div modal-footer>
+      <app-button variant="outline" (click)="goToListAfterPostingInvoice()">Back to List</app-button>
+      <app-button (click)="closePostInvoiceSuccess()">View GRN</app-button>
+    </div>
+  </app-modal>
 </div>

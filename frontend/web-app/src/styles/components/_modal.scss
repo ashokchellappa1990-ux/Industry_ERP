@@ -23,6 +23,12 @@
   overflow: hidden;
 }
 
+// For modals whose body hosts tables (e.g. a posting preview's items/GST/journal breakdown) that
+// would otherwise be cramped at the default width.
+.app-modal--large {
+  max-width: 64rem;
+}
+
 .app-modal__header {
   position: relative;
   display: flex;

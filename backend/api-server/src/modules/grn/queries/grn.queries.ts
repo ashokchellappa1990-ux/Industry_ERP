@@ -1,8 +1,8 @@
 // grns/grn_items/grn_audit_log belong to this module; gate_entries/first_weighments/
 // second_weighments/vehicles/suppliers/transport_companies/warehouses/items/common_masters/
-// tax_registrations/contacts are read-only cross-module joins here (AGENTS.md rule 5 permits
-// cross-module reads via SQL inside a module's own query file - only cross-module writes are
-// forbidden).
+// tax_registrations/contacts/purchase_invoices are read-only cross-module joins here (AGENTS.md
+// rule 5 permits cross-module reads via SQL inside a module's own query file - only cross-module
+// writes are forbidden; this module never writes to purchase_invoices).
 
 export const GrnQueries = {
   findAccessibleOrganizationForUser: `
@@ -104,13 +104,14 @@ export const GrnQueries = {
   `,
 
   // $1 userId, $2 organizationId, $3 branchId, $4 supplierId, $5 sourceType, $6 grnStatus,
-  // $7 paymentStatus, $8 search, $9 grnDateFrom, $10 grnDateTo, $11 supplierName, then (list only)
-  // $12 pageSize, $13 offset.
+  // $7 paymentStatus, $8 search, $9 grnDateFrom, $10 grnDateTo, $11 supplierName,
+  // $12 purchaseInvoiceStatus, then (list only) $13 pageSize, $14 offset.
   list: (orderByColumn: string, direction: 'ASC' | 'DESC') => `
     SELECT g.id, g.organization_id, o.organization_name, o.organization_code, g.branch_id, b.branch_name,
            g.source_type, g.gate_entry_id, ge.gate_entry_no, g.grn_no, g.grn_date,
            g.supplier_id, s.supplier_name, g.warehouse_id, w.warehouse_name,
-           g.grn_status, g.payment_status,
+           g.grn_status, g.payment_status, COALESCE(pi.invoice_status, 'NOT_POSTED') AS purchase_invoice_status,
+           g.supplier_invoice_no, pi.purchase_invoice_no,
            (SELECT COALESCE(SUM(gi.quantity), 0) FROM grn_items gi WHERE gi.grn_id = g.id) AS total_quantity,
            g.grand_total, g.created_at
     FROM grns g
@@ -119,6 +120,7 @@ export const GrnQueries = {
     JOIN suppliers s ON s.id = g.supplier_id
     LEFT JOIN warehouses w ON w.id = g.warehouse_id
     LEFT JOIN gate_entries ge ON ge.id = g.gate_entry_id
+    LEFT JOIN purchase_invoices pi ON pi.grn_id = g.id
     JOIN user_organization_memberships uom ON uom.organization_id = g.organization_id
     WHERE uom.user_id = $1
       AND uom.membership_status = 'active'
@@ -132,8 +134,9 @@ export const GrnQueries = {
       AND ($9::date IS NULL OR g.grn_date::date >= $9::date)
       AND ($10::date IS NULL OR g.grn_date::date <= $10::date)
       AND ($11::text IS NULL OR s.supplier_name ILIKE $11)
+      AND ($12::varchar IS NULL OR COALESCE(pi.invoice_status, 'NOT_POSTED') = $12::varchar)
     ORDER BY ${orderByColumn} ${direction}
-    LIMIT $12 OFFSET $13
+    LIMIT $13 OFFSET $14
   `,
 
   count: `
@@ -141,6 +144,7 @@ export const GrnQueries = {
     FROM grns g
     JOIN suppliers s ON s.id = g.supplier_id
     LEFT JOIN gate_entries ge ON ge.id = g.gate_entry_id
+    LEFT JOIN purchase_invoices pi ON pi.grn_id = g.id
     JOIN user_organization_memberships uom ON uom.organization_id = g.organization_id
     WHERE uom.user_id = $1
       AND uom.membership_status = 'active'
@@ -154,6 +158,7 @@ export const GrnQueries = {
       AND ($9::date IS NULL OR g.grn_date::date >= $9::date)
       AND ($10::date IS NULL OR g.grn_date::date <= $10::date)
       AND ($11::text IS NULL OR s.supplier_name ILIKE $11)
+      AND ($12::varchar IS NULL OR COALESCE(pi.invoice_status, 'NOT_POSTED') = $12::varchar)
   `,
 
   summaryCounts: `
@@ -173,7 +178,8 @@ export const GrnQueries = {
     SELECT g.id, g.organization_id, o.organization_name, o.organization_code, g.branch_id, b.branch_name,
            g.source_type, g.gate_entry_id, ge.gate_entry_no, g.grn_no, g.grn_date,
            g.supplier_id, s.supplier_name, g.warehouse_id, w.warehouse_name,
-           g.grn_status, g.payment_status,
+           g.grn_status, g.payment_status, COALESCE(pi.invoice_status, 'NOT_POSTED') AS purchase_invoice_status,
+           g.supplier_invoice_no, pi.purchase_invoice_no,
            (SELECT COALESCE(SUM(gi.quantity), 0) FROM grn_items gi WHERE gi.grn_id = g.id) AS total_quantity,
            g.grand_total, g.created_at
     FROM grns g
@@ -182,6 +188,7 @@ export const GrnQueries = {
     JOIN suppliers s ON s.id = g.supplier_id
     LEFT JOIN warehouses w ON w.id = g.warehouse_id
     LEFT JOIN gate_entries ge ON ge.id = g.gate_entry_id
+    LEFT JOIN purchase_invoices pi ON pi.grn_id = g.id
     WHERE g.id = $1
       AND g.organization_id = $2
   `,
